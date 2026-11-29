@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>第 5 课声音实验室</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap">
+<style>
+:root{--bg:#fff6e5;--fg:#1a1f4b;--card:#fffdf8;--line:#e6dcc6;--soft:#5a5f8a;--accent:#e85d00;--btn:#1a1f4b;--btnfg:#fff6e5;--chip:#e3ebff;--ok:#1c8c4e;--okbg:#dff5e3;--bad:#d63333;--badbg:#ffe1e1;--hi:#fff0b8;--room:#f4ead2;--wall:#e9dcc0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12152e;--fg:#f3ecdc;--card:#1b1f40;--line:#2e3463;--soft:#b8bce0;--accent:#ff9a4a;--btn:#ffd23f;--btnfg:#1a1f4b;--chip:#28306a;--ok:#5fd393;--okbg:#173a2a;--bad:#ff7d7d;--badbg:#3d1d24;--hi:#3d3412;--room:#22264a;--wall:#2a2f5a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12152e;--fg:#f3ecdc;--card:#1b1f40;--line:#2e3463;--soft:#b8bce0;--accent:#ff9a4a;--btn:#ffd23f;--btnfg:#1a1f4b;--chip:#28306a;--ok:#5fd393;--okbg:#173a2a;--bad:#ff7d7d;--badbg:#3d1d24;--hi:#3d3412;--room:#22264a;--wall:#2a2f5a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6}
+.wrap{max-width:1100px;margin:0 auto;padding-block:24px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.12em;font-size:13px}
+h1{font-size:clamp(28px,5vw,44px);margin:4px 0 6px;line-height:1.2;text-wrap:balance}
+.lead{color:var(--soft);margin:0 0 16px;max-width:65ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.tabs a{background:var(--chip);color:var(--fg);text-decoration:none;font-weight:700;padding:8px 16px;border-radius:999px}
+.tabs a[aria-current="true"]{background:var(--btn);color:var(--btnfg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin:0 0 18px}
+.card h2{margin:0 0 4px;font-size:24px}.card h3{margin:0 0 8px;font-size:18px}
+.hint{color:var(--soft);font-size:14px;margin:0 0 12px}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:10px 16px;cursor:pointer;background:var(--chip);color:var(--fg);min-height:44px}
+button.main{background:var(--btn);color:var(--btnfg)}
+button:disabled{opacity:.5;cursor:default}
+.mic{display:flex;align-items:center;gap:10px;font-size:20px;padding:14px 24px}
+.mic .dot{width:14px;height:14px;border-radius:50%;background:currentColor;opacity:.4}
+.mic.on .dot{background:var(--bad);opacity:1;animation:p 1s infinite}
+@keyframes p{50%{opacity:.3}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.big{font-size:clamp(24px,4vw,40px);font-weight:900;min-height:1.6em;line-height:1.35;word-break:break-all}
+.partial{color:var(--soft)}
+.target{font-size:clamp(22px,3.4vw,34px);font-weight:900;background:var(--hi);border-radius:14px;padding:10px 16px}
+.cmp{font-size:clamp(22px,3.4vw,34px);font-weight:900;letter-spacing:.04em;word-break:break-all}
+.cmp .ok{color:var(--ok)}.cmp .x{color:var(--bad);background:var(--badbg);border-radius:6px;text-decoration:underline}
+.score{font-size:48px;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums}
+select,input[type=text],textarea{font:inherit;font-size:18px;border:2px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;padding:8px 12px;max-width:100%}
+textarea{width:100%;min-height:90px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+.room{background:var(--room);border-radius:18px;padding:10px;overflow-x:auto}
+.room svg{display:block;width:100%;height:auto;min-width:0}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:340px;overflow:auto}
+.log li{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.log .heard{font-weight:700}.log .act{color:var(--ok);font-weight:700}.log .miss{color:var(--bad);font-weight:700}
+.cmds{display:flex;flex-wrap:wrap;gap:6px}.cmds span{background:var(--chip);border-radius:999px;padding:4px 10px;font-size:14px;font-weight:700}
+.note{background:var(--hi);border-radius:14px;padding:10px 14px;font-size:15px}
+.badge{display:inline-block;background:var(--chip);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;color:var(--soft)}
+.toggle{display:flex;align-items:center;gap:8px;font-weight:700}
+.toggle input{width:22px;height:22px}
+[hidden]{display:none!important}
+</style></head><body><a href="./" style="position:fixed;right:max(10px,env(safe-area-inset-right,0px));top:max(10px,env(safe-area-inset-top,0px));z-index:999;background:#1a1f4b;color:#fff6e5;font:700 14px sans-serif;padding:8px 14px;border-radius:999px;text-decoration:none;opacity:.85">← 返回本课</a><div class="wrap">
+<div class="eyebrow">AI 探险队 · 第 5 课 · 声音与语言</div>
+<h1>第 5 课声音实验室</h1>
+<p class="lead">投在大屏幕上用。老师点麦克风说话，全班一起看 AI 怎么“听”、怎么“说”。如果这台设备不能用麦克风，就在输入框里打字代替说话，效果一样。</p>
+<nav class="tabs" id="tabs"><a href="#dictation">① AI 听写赛</a><a href="#classroom">② 声控智慧教室</a><a href="#speak">③ AI 说话</a></nav>
+<p class="note" id="nomic" hidden>这台设备现在不能用语音识别（要用老师自己的账号，在电脑版 Chrome 浏览器或 Claude 桌面版主窗口里打开）。下面的输入框可以打字代替说话。</p>
+
+<section id="v-dictation">
+<div class="card"><h2>AI 听写赛：AI 和同学，谁听得更准？</h2>
+<p class="hint">选一句话，请一位同学念。AI 用语音识别写下来，台下同学用笔写下来，最后对一对。</p>
+<div class="row" style="margin-bottom:12px"><label for="sent" class="badge">要念的句子</label><select id="sent"></select><button id="shuffle">换一句</button></div>
+<p class="target" id="target"></p>
+<div class="row" style="margin:14px 0"><button class="main mic" id="mic1"><span class="dot"></span><span>开始听</span></button><button id="clear1">清空</button>
+<input type="text" id="type1" placeholder="打字代替说话，按回车" style="flex:1;min-width:200px"></div>
+<p class="hint">AI 听到的：</p>
+<p class="big" id="heard1"><span id="final1"></span><span class="partial" id="part1"></span></p>
+</div>
+<div class="card" id="result1" hidden><h2>对一对</h2>
+<div class="row" style="gap:24px;align-items:flex-end"><div><div class="hint">字正确率</div><div class="score" id="score1">0%</div></div><div style="flex:1;min-width:240px"><div class="hint">AI 写的（红色 = 和原句不一样）</div><div class="cmp" id="cmp1"></div></div></div>
+<p class="hint" style="margin-top:12px">想一想：AI 错在哪里？是同音字、说得太快、有噪音，还是这个词它没见过？</p></div>
+</section>
+
+<section id="v-classroom" hidden>
+<div class="grid2">
+<div class="card"><h2>声控智慧教室</h2>
+<p class="hint">对着麦克风说口令，教室里的东西就会动起来。</p>
+<div class="room"><svg id="roomsvg" viewBox="0 0 600 380" aria-label="一间教室：灯、风扇、窗帘、投影、音乐和门">
+<rect x="0" y="0" width="600" height="380" fill="var(--wall)"/>
+<rect x="0" y="300" width="600" height="80" fill="var(--line)"/>
+<g id="win"><rect x="40" y="70" width="150" height="130" rx="6" fill="#8fd0ff" stroke="var(--fg)" stroke-width="4"/><line x1="115" y1="70" x2="115" y2="200" stroke="var(--fg)" stroke-width="3"/><circle cx="160" cy="105" r="16" fill="#ffd23f"/>
+<rect id="curL" x="36" y="62" width="40" height="146" fill="#e85d00" opacity=".9"/><rect id="curR" x="154" y="62" width="40" height="146" fill="#e85d00" opacity=".9"/></g>
+<g id="screen"><rect x="230" y="60" width="200" height="130" rx="6" fill="var(--card)" stroke="var(--fg)" stroke-width="4"/><text id="scrtext" x="330" y="132" text-anchor="middle" font-size="22" font-weight="900" fill="var(--soft)">投影：关</text></g>
+<g id="lamp"><line x1="330" y1="0" x2="330" y2="22" stroke="var(--fg)" stroke-width="3"/><circle id="glow" cx="330" cy="30" r="60" fill="#ffd23f" opacity="0"/><path d="M305 22h50l-8 18h-34z" fill="var(--fg)"/><circle id="bulb" cx="330" cy="44" r="10" fill="#9aa0c0"/></g>
+<g id="fan" transform="translate(500 50)"><line x1="0" y1="-50" x2="0" y2="-10" stroke="var(--fg)" stroke-width="3"/><g id="blades"><ellipse cx="-34" cy="0" rx="34" ry="8" fill="var(--soft)"/><ellipse cx="34" cy="0" rx="34" ry="8" fill="var(--soft)"/><circle r="9" fill="var(--fg)"/></g></g>
+<g id="door"><rect x="480" y="150" width="90" height="150" fill="#8a5a3c" stroke="var(--fg)" stroke-width="4"/><rect id="doorleaf" x="480" y="150" width="90" height="150" fill="#b77b50" stroke="var(--fg)" stroke-width="3" style="transform-origin:480px 225px;transition:transform .6s"/><circle cx="558" cy="228" r="5" fill="var(--fg)"/></g>
+<g id="desk"><rect x="60" y="250" width="140" height="18" rx="4" fill="#b77b50"/><rect x="250" y="250" width="140" height="18" rx="4" fill="#b77b50"/></g>
+<g id="music" opacity="0"><text x="420" y="250" font-size="40">♪</text><text x="440" y="220" font-size="30">♫</text><text x="400" y="215" font-size="26">♪</text></g>
+<text id="status" x="300" y="352" text-anchor="middle" font-size="22" font-weight="900" fill="var(--fg)">等待口令……</text>
+</svg></div>
+<div class="row" style="margin-top:12px"><button class="main mic" id="mic2"><span class="dot"></span><span>开始听</span></button>
+<input type="text" id="type2" placeholder="打字代替说话，按回车" style="flex:1;min-width:200px"></div>
+<p class="big" style="font-size:24px;margin:10px 0 0"><span class="partial" id="part2"></span></p>
+</div>
+<div class="card"><h3>小帮手会听这些口令</h3>
+<div class="cmds" id="cmdlist"></div>
+<label class="toggle" style="margin:14px 0 6px"><input type="checkbox" id="wake"> 要先叫名字“小智”才执行（唤醒词）</label>
+<p class="hint">打开以后，只有“小智，开灯”才会开灯；只说“开灯”不理你。想一想：为什么真的智能音箱要有唤醒词？</p>
+<h3 style="margin-top:14px">听到了什么、做了什么</h3>
+<ul class="log" id="log2"></ul></div>
+</div>
+</section>
+
+<section id="v-speak" hidden>
+<div class="card"><h2>AI 说话：语音合成</h2>
+<p class="hint">输入一句话，让 AI 读出来。这是电脑合成的声音，不是真人录音。</p>
+<textarea id="say">同学们好！欢迎来到智慧校园。现在是下课时间，请注意安全。</textarea>
+<div class="row" style="margin:12px 0"><span class="badge">声音</span><select id="voice"><option value="buttery">声音 A</option><option value="airy">声音 B</option><option value="glassy">声音 C</option><option value="rounded">声音 D</option></select>
+<span class="badge">语速</span><select id="rate"><option value="0.75">慢</option><option value="1" selected>正常</option><option value="1.3">快</option></select>
+<button class="main" id="play">▶ 读出来</button><button id="stop">■ 停</button></div>
+<div class="row" id="egs"></div>
+<p class="note" id="ttsnote" style="margin-top:12px">课堂讨论：同一句话，换不同的声音、不同的语速，听起来有什么不同？如果有人用 AI 合成别人的声音，该怎么让大家知道这是合成的？</p>
+<p class="hint" id="ttsmsg"></p></div>
+</section>
+</div>
+<script>/* 浏览器语音适配：在 Chrome / Edge 中用浏览器自带的语音识别和朗读 */
+(function(){if(window.claude&&window.claude.use)return;var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+window.claude={use:async function(cap){
+if(cap=="dictation"){if(!SR)return null;var r=null,cb={p:[],f:[],s:[]},on=false;function emit(k,v){cb[k].forEach(function(f){try{f(v)}catch(e){}})}
+function mk(){r=new SR();r.lang="zh-CN";r.continuous=true;r.interimResults=true;
+r.onstart=function(){emit("s",{state:"listening"})};r.onend=function(){if(on){try{r.start();return}catch(e){}}emit("s",{state:"idle"})};
+r.onerror=function(e){if(e.error=="not-allowed"){on=false;emit("s",{state:"idle"})}};
+r.onresult=function(e){var fin="",part="";for(var i=e.resultIndex;i<e.results.length;i++){var t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else part+=t}if(part)emit("p",{text:part});if(fin)emit("f",{text:fin})}}
+return{onPartial:function(f){cb.p.push(f)},onFinal:function(f){cb.f.push(f)},onState:function(f){cb.s.push(f)},
+start:function(){on=true;if(!r)mk();try{r.start()}catch(e){}return Promise.resolve()},stop:function(){on=false;try{r&&r.stop()}catch(e){}return Promise.resolve()}}}
+if(cap=="tts"){if(!window.speechSynthesis)return null;return{speak:function(t){return new Promise(function(res){var u=new SpeechSynthesisUtterance(t);u.lang="zh-CN";u.onend=res;u.onerror=res;speechSynthesis.speak(u)})},stop:function(){speechSynthesis.cancel()}}}
+return null}}})();</script><script>
+var SENT=["今天天气很好，我们去操场跑步。","学校离家很近，我走路去上学。","我想吃一个梨，不想离开教室。","四是四，十是十，十四是十四，四十是四十。","黑化肥发灰，灰化肥发黑。","请把投影打开，然后关上窗帘。","人工智能可以听懂我们说的话。","小明和小红在图书馆里看书。"];
+var EGS=["上课了，请同学们回到座位。","下雨了，请记得带伞。","我是智慧校园小帮手，有什么可以帮你？","四是四，十是十。"];
+function $(i){return document.getElementById(i)}
+var mode="dictation",dict=null,listening=false,tts=null;
+var sel=$("sent");SENT.forEach(function(s,i){var o=document.createElement("option");o.value=i;o.textContent=(i+1)+". "+s.slice(0,12)+(s.length>12?"…":"");sel.appendChild(o)});
+function setTarget(){$("target").textContent=SENT[+sel.value];score1()}
+sel.addEventListener("change",setTarget);$("shuffle").addEventListener("click",function(){sel.value=(+sel.value+1)%SENT.length;setTarget()});
+function norm(s){return (s||"").replace(/[\s，。！？、,.!?；;：:“”"'（）()]/g,"")}
+function score1(){var a=norm(SENT[+sel.value]),b=norm($("final1").textContent);if(!b){$("result1").hidden=true;return}
+var n=a.length,m=b.length,D=[];for(var i=0;i<=n;i++){D.push([i]);for(var j=1;j<=m;j++)D[i].push(i?0:j)}
+for(i=1;i<=n;i++)for(j=1;j<=m;j++)D[i][j]=Math.min(D[i-1][j]+1,D[i][j-1]+1,D[i-1][j-1]+(a[i-1]==b[j-1]?0:1));
+var ok=new Array(m).fill(false);i=n;j=m;while(i>0&&j>0){if(a[i-1]==b[j-1]&&D[i][j]==D[i-1][j-1]){ok[j-1]=true;i--;j--}else if(D[i][j]==D[i-1][j-1]+1){i--;j--}else if(D[i][j]==D[i-1][j]+1){i--}else{j--}}
+var acc=Math.max(0,Math.round((1-D[n][m]/Math.max(1,n))*100));$("score1").textContent=acc+"%";
+var c=$("cmp1");c.textContent="";for(var k=0;k<m;k++){var s=document.createElement("span");s.className=ok[k]?"ok":"x";s.textContent=b[k];c.appendChild(s)}$("result1").hidden=false}
+$("clear1").addEventListener("click",function(){$("final1").textContent="";$("part1").textContent="";score1()});
+$("type1").addEventListener("keydown",function(e){if(e.key=="Enter"){$("final1").textContent+=this.value;this.value="";score1()}});
+// classroom
+var ST={light:false,fan:false,cur:true,proj:false,music:false,door:false},fanA=0;
+var CMDS=[[/开灯|打开灯|灯打开|开一下灯|把灯开/,"light",true,"开灯"],[/关灯|关掉灯|灯关|把灯关/,"light",false,"关灯"],[/开风扇|打开风扇|风扇打开/,"fan",true,"开风扇"],[/关风扇|关掉风扇|风扇关/,"fan",false,"关风扇"],
+[/拉开窗帘|打开窗帘|窗帘打开|开窗帘/,"cur",false,"打开窗帘"],[/关窗帘|拉上窗帘|关上窗帘|窗帘关/,"cur",true,"关上窗帘"],[/开投影|打开投影|投影打开/,"proj",true,"打开投影"],[/关投影|关掉投影|投影关/,"proj",false,"关投影"],
+[/放音乐|播放音乐|来点音乐|开音乐/,"music",true,"播放音乐"],[/停止音乐|关音乐|别放了|停音乐/,"music",false,"停止音乐"],[/开门|打开门/,"door",true,"开门"],[/关门|把门关/,"door",false,"关门"]];
+var cl=$("cmdlist");CMDS.forEach(function(c){var s=document.createElement("span");s.textContent=c[3];cl.appendChild(s)});
+function draw(){$("glow").setAttribute("opacity",ST.light?.45:0);$("bulb").setAttribute("fill",ST.light?"#ffd23f":"#9aa0c0");
+$("curL").setAttribute("width",ST.cur?40:10);$("curR").setAttribute("x",ST.cur?154:184);$("curR").setAttribute("width",ST.cur?40:10);
+$("scrtext").textContent=ST.proj?"欢迎来到智慧校园":"投影：关";$("scrtext").setAttribute("fill",ST.proj?"#1f55c9":"var(--soft)");
+$("music").setAttribute("opacity",ST.music?1:0);$("doorleaf").style.transform=ST.door?"scaleX(.25)":"none"}
+(function spin(){if(ST.fan){fanA=(fanA+14)%360}$("blades").setAttribute("transform","rotate("+fanA+")");requestAnimationFrame(spin)})();
+function addLog(heard,act,ok){var li=document.createElement("li");var a=document.createElement("div");a.className="heard";a.textContent="听到：“"+heard+"”";var b=document.createElement("div");b.className=ok?"act":"miss";b.textContent=act;li.appendChild(a);li.appendChild(b);$("log2").prepend(li)}
+function command(text){var t=norm(text);if(!t)return;if($("wake").checked&&!/小智|小志|小知/.test(t)){addLog(text,"没听到唤醒词“小智”，不理你",false);$("status").textContent="（没叫我的名字）";return}
+var done=[];var rest=t;CMDS.forEach(function(c){if(c[0].test(rest)){ST[c[1]]=c[2];done.push(c[3]);rest=rest.replace(c[0],"")}});
+if(done.length){addLog(text,"执行："+done.join("、"),true);$("status").textContent="好的："+done.join("、")}else{addLog(text,"没听懂：口令表里没有这句",false);$("status").textContent="没听懂，请再说一遍"}draw()}
+$("type2").addEventListener("keydown",function(e){if(e.key=="Enter"){command(this.value);this.value=""}});draw();
+// tabs
+function route(){var h=location.hash.slice(1);if(["dictation","classroom","speak"].indexOf(h)<0)h="dictation";mode=h;["dictation","classroom","speak"].forEach(function(k){$("v-"+k).hidden=k!=h});
+document.querySelectorAll("#tabs a").forEach(function(a){a.setAttribute("aria-current",a.getAttribute("href")=="#"+h?"true":"false")});if(listening&&dict){try{dict.stop()}catch(e){}}}
+window.addEventListener("hashchange",route);route();
+// dictation
+function micUI(){["mic1","mic2"].forEach(function(id){var b=$(id);b.classList.toggle("on",listening);b.lastChild.textContent=listening?"正在听… 点一下停止":"开始听";b.disabled=!dict})}
+micUI();
+function micClick(){if(!dict)return;if(listening){dict.stop().catch(function(){});return}
+var p=dict.start();if(p&&p.catch)p.catch(function(e){var c=e&&(e.code||e.message||e);if(c=="not_granted"){$("nomic").hidden=false;dict=null;micUI()}})}
+$("mic1").addEventListener("click",micClick);$("mic2").addEventListener("click",micClick);
+(async function(){try{if(!window.claude||!window.claude.use){$("nomic").hidden=false;return}
+dict=await window.claude.use("dictation");if(!dict){$("nomic").hidden=false;micUI();return}micUI();
+dict.onPartial(function(e){if(mode=="dictation")$("part1").textContent=e.text;else $("part2").textContent=e.text});
+dict.onFinal(function(e){if(mode=="dictation"){$("final1").textContent+=e.text;$("part1").textContent="";score1()}else{$("part2").textContent="";command(e.text)}});
+dict.onState(function(e){listening=e.state=="listening";micUI()})}catch(err){$("nomic").hidden=false}})();
+// tts
+EGS.forEach(function(s){var b=document.createElement("button");b.textContent=s.length>10?s.slice(0,10)+"…":s;b.addEventListener("click",function(){$("say").value=s});$("egs").appendChild(b)});
+(async function(){try{if(window.claude&&window.claude.use)tts=await window.claude.use("tts")}catch(e){tts=null}})();
+$("play").addEventListener("click",function(){var s=$("say").value.trim();if(!s)return;$("ttsmsg").textContent="";var rate=+$("rate").value;
+if(tts){tts.speak(s,{voice:$("voice").value,rate:rate,language:"zh"}).catch(function(e){var c=e&&e.code;if(c=="busy")$("ttsmsg").textContent="正在听写时不能说话，先停止麦克风。";else if(c=="rate_limited")$("ttsmsg").textContent="说得太频繁了，稍等一下再试。";else fallback(s,rate)});return}
+fallback(s,rate)});
+function fallback(s,rate){try{var u=new SpeechSynthesisUtterance(s);u.lang="zh-CN";u.rate=rate;speechSynthesis.cancel();speechSynthesis.speak(u);$("ttsmsg").textContent="（这台设备用的是浏览器自带的合成声音）"}catch(e){$("ttsmsg").textContent="这台设备不能播放合成声音。"}}
+$("stop").addEventListener("click",function(){try{if(tts)tts.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}});
+setTarget();
+</script></body></html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>声控校园保卫战</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap">
+<style>
+:root{--bg:#fff6e5;--fg:#1a1f4b;--card:#fffdf8;--line:#e6dcc6;--soft:#5a5f8a;--accent:#e85d00;--btn:#1a1f4b;--btnfg:#fff6e5;--chip:#e3ebff;--ok:#1c8c4e;--okbg:#dff5e3;--bad:#d63333;--badbg:#ffe1e1;--hi:#fff0b8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12152e;--fg:#f3ecdc;--card:#1b1f40;--line:#2e3463;--soft:#b8bce0;--accent:#ff9a4a;--btn:#ffd23f;--btnfg:#1a1f4b;--chip:#28306a;--ok:#5fd393;--okbg:#173a2a;--bad:#ff7d7d;--badbg:#3d1d24;--hi:#3d3412;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12152e;--fg:#f3ecdc;--card:#1b1f40;--line:#2e3463;--soft:#b8bce0;--accent:#ff9a4a;--btn:#ffd23f;--btnfg:#1a1f4b;--chip:#28306a;--ok:#5fd393;--okbg:#173a2a;--bad:#ff7d7d;--badbg:#3d1d24;--hi:#3d3412;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto;padding-block:16px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.12em;font-size:13px}
+h1{font-size:clamp(26px,4.5vw,40px);margin:2px 0 4px;line-height:1.2}
+.lead{color:var(--soft);margin:0 0 12px;max-width:80ch}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;min-width:0}
+.card h3{margin:0 0 8px;font-size:18px}
+canvas{display:block;width:100%;height:auto;border-radius:14px;cursor:pointer;touch-action:manipulation}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:8px 14px;cursor:pointer;background:var(--chip);color:var(--fg);min-height:42px}
+button.main{background:var(--btn);color:var(--btnfg)}button:disabled{opacity:.45;cursor:default}
+button.sel{outline:3px solid var(--accent)}
+.mic{display:flex;align-items:center;gap:10px;font-size:19px;padding:12px 20px}
+.mic .dot{width:14px;height:14px;border-radius:50%;background:currentColor;opacity:.4}
+.mic.on .dot{background:var(--bad);opacity:1;animation:p 1s infinite}@keyframes p{50%{opacity:.3}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=text]{font:inherit;font-size:17px;border:2px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;padding:8px 12px;min-width:0;flex:1}
+.heard{font-size:24px;font-weight:900;min-height:1.5em;margin:8px 0 0;word-break:break-all}
+.partial{color:var(--soft)}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto}
+.log li{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px}
+.log .a{color:var(--ok);font-weight:700}.log .m{color:var(--bad);font-weight:700}.log .f{color:var(--accent);font-weight:700}
+.unit{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.unit:last-child{border:0}.unit canvas{width:44px;height:44px;flex:none;border-radius:8px;cursor:default}
+.unit b{font-size:16px}.unit span{font-size:13px;color:var(--soft)}
+.say{background:var(--hi);border-radius:12px;padding:8px 12px;font-size:15px}
+.toggle{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}.toggle input{width:18px;height:18px}
+.note{background:var(--hi);border-radius:12px;padding:8px 12px;font-size:14px}
+[hidden]{display:none!important}
+</style></head><body><a href="./" style="position:fixed;right:max(10px,env(safe-area-inset-right,0px));top:max(10px,env(safe-area-inset-top,0px));z-index:999;background:#1a1f4b;color:#fff6e5;font:700 14px sans-serif;padding:8px 14px;border-radius:999px;text-decoration:none;opacity:.85">← 返回本课</a><div class="wrap">
+<div class="eyebrow">AI 探险队 · 第 5 课 · 声音与语言 · 课堂游戏</div>
+<h1>声控校园保卫战</h1>
+<p class="lead">噪音怪从右边冲进校园！用嘴指挥：说“<b>二行三列放声波炮</b>”就在第 2 行第 3 格放一门炮。能量会自动收集，不用点。老师投屏，同学轮流当“指挥官”到麦克风前下命令。</p>
+<p class="note" id="nomic" hidden>这台设备现在用不了语音识别（要用老师自己的账号，在电脑版 Chrome 或 Claude 桌面版主窗口里打开）。可以在下面打字代替说话，或者先点选守卫、再点格子。</p>
+<div class="layout">
+<div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+<div class="card" style="padding:10px"><canvas id="cv" width="1100" height="660" aria-label="游戏画面：5 行 9 列的校园草地，左边是守卫，右边是噪音怪"></canvas></div>
+<div class="card">
+<div class="row"><button class="main mic" id="mic"><span class="dot"></span><span>开始听</span></button>
+<button id="start" class="main">▶ 开始</button><button id="pause">⏸ 暂停</button><button id="restart">↺ 重来</button>
+<span class="toggle" style="margin-left:auto">速度 <button id="slow">慢</button><button id="norm" class="sel">正常</button></span></div>
+<div class="row" style="margin-top:8px"><input type="text" id="typed" placeholder="打字代替说话，例如：三行二列放能量板"><span class="toggle">点格子放：</span><span id="pickers" class="row"></span></div>
+<p class="heard"><span id="fin"></span><span class="partial" id="part"></span></p>
+</div></div>
+<div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+<div class="card"><h3>守卫（说名字就能放）</h3><div id="units"></div></div>
+<div class="card"><h3>怎么说</h3>
+<p class="say">“<b>二行三列 声波炮</b>”<br>“第一行第二格放能量板”<br>“四行一列放墙，五行一列放墙”<br>“拆掉三行二列”　“暂停”　“继续”</p>
+<label class="toggle" style="margin-top:8px"><input type="checkbox" id="fix" checked> 智能纠错（把“三航”猜成“三行”）</label>
+<label class="toggle"><input type="checkbox" id="wake"> 唤醒词：先说“小智”才执行</label></div>
+<div class="card"><h3>AI 听到了什么、做了什么</h3><ul class="log" id="log"></ul></div>
+</div></div></div>
+<script>/* 浏览器语音适配：在 Chrome / Edge 中用浏览器自带的语音识别和朗读 */
+(function(){if(window.claude&&window.claude.use)return;var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+window.claude={use:async function(cap){
+if(cap=="dictation"){if(!SR)return null;var r=null,cb={p:[],f:[],s:[]},on=false;function emit(k,v){cb[k].forEach(function(f){try{f(v)}catch(e){}})}
+function mk(){r=new SR();r.lang="zh-CN";r.continuous=true;r.interimResults=true;
+r.onstart=function(){emit("s",{state:"listening"})};r.onend=function(){if(on){try{r.start();return}catch(e){}}emit("s",{state:"idle"})};
+r.onerror=function(e){if(e.error=="not-allowed"){on=false;emit("s",{state:"idle"})}};
+r.onresult=function(e){var fin="",part="";for(var i=e.resultIndex;i<e.results.length;i++){var t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else part+=t}if(part)emit("p",{text:part});if(fin)emit("f",{text:fin})}}
+return{onPartial:function(f){cb.p.push(f)},onFinal:function(f){cb.f.push(f)},onState:function(f){cb.s.push(f)},
+start:function(){on=true;if(!r)mk();try{r.start()}catch(e){}return Promise.resolve()},stop:function(){on=false;try{r&&r.stop()}catch(e){}return Promise.resolve()}}}
+if(cap=="tts"){if(!window.speechSynthesis)return null;return{speak:function(t){return new Promise(function(res){var u=new SpeechSynthesisUtterance(t);u.lang="zh-CN";u.onend=res;u.onerror=res;speechSynthesis.speak(u)})},stop:function(){speechSynthesis.cancel()}}}
+return null}}})();</script><script>
+function $(i){return document.getElementById(i)}
+var cv=$("cv"),x=cv.getContext("2d"),F='"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+var ROWS=5,COLS=9,GX=90,GY=96,CW=110,CH=108,W=1100,H=660;
+var U={panel:{name:"能量板",cost:50,hp:300,col:"#ffd23f",desc:"每 8 秒产生 25 能量",kw:/能量|太阳|电板|发电|板子|充电/},
+cannon:{name:"声波炮",cost:100,hp:300,col:"#4c8dff",desc:"向右发射声波，打噪音怪",kw:/声波|炮|发射|射击|喇叭/},
+wall:{name:"隔音墙",cost:50,hp:1600,col:"#b77b50",desc:"很结实，挡住噪音怪",kw:/墙|挡|盾|隔音|砖/},
+double:{name:"双声波炮",cost:175,hp:300,col:"#8a3fd1",desc:"一次射两发",kw:/双|两发|超级|大炮/}};
+var ORDER=["panel","cannon","wall","double"];
+var E={blob:{name:"噪音怪",hp:200,spd:9,col:"#e85d00",bite:30},big:{name:"大噪音怪",hp:520,spd:7,col:"#d63333",bite:45},fly:{name:"嗡嗡怪",hp:120,spd:17,col:"#1c8c4e",bite:25}};
+var S;
+function reset(){S={grid:[],en:[],bul:[],fx:[],energy:150,t:0,run:false,over:false,win:false,hearts:3,spawn:[],next:0,rate:1,msg:"说“开始”或点 ▶ 开始",msgT:99,kills:0,cmds:0};
+for(var r=0;r<ROWS;r++){S.grid.push([]);for(var c=0;c<COLS;c++)S.grid[r].push(null)}
+var t=18,list=[];for(var i=0;i<26;i++){var ty=i<6?"blob":i<12?(i%3==2?"fly":"blob"):(i%4==0?"big":i%4==1?"fly":"blob");list.push({t:t,ty:ty,row:Math.floor(Math.random()*ROWS)});t+=i<6?12:i<12?8:i==12?10:5}
+list.push({t:t+2,ty:"big",row:0,wave:1});for(var k=0;k<8;k++)list.push({t:t+3+k*1.2,ty:k%3?"blob":"fly",row:k%ROWS});S.spawn=list;S.total=list.length}
+var sel="cannon";
+// pickers & unit list
+ORDER.forEach(function(k){var b=document.createElement("button");b.textContent=U[k].name;b.dataset.k=k;if(k==sel)b.classList.add("sel");b.addEventListener("click",function(){sel=k;document.querySelectorAll("#pickers button").forEach(function(z){z.classList.toggle("sel",z.dataset.k==k)})});$("pickers").appendChild(b);
+var d=document.createElement("div");d.className="unit";var c=document.createElement("canvas");c.width=88;c.height=88;var g=c.getContext("2d");drawUnit(g,k,44,48,0.8,0);d.appendChild(c);var tx=document.createElement("div");tx.innerHTML="<b></b> <span></span><br><span></span>";tx.children[0].textContent=U[k].name;tx.children[1].textContent=U[k].cost+" 能量";tx.children[3].textContent=U[k].desc;d.appendChild(tx);$("units").appendChild(d)});
+function rr(g,a,b,w,h,r,f){g.beginPath();g.moveTo(a+r,b);g.arcTo(a+w,b,a+w,b+h,r);g.arcTo(a+w,b+h,a,b+h,r);g.arcTo(a,b+h,a,b,r);g.arcTo(a,b,a+w,b,r);g.closePath();g.fillStyle=f;g.fill()}
+function T(s,X,Y,sz,c,al,wt){x.font=(wt||800)+" "+sz+"px "+F;x.fillStyle=c;x.textAlign=al||"center";x.textBaseline="middle";x.fillText(s,X,Y)}
+function drawUnit(g,k,X,Y,s,t){g.save();g.translate(X,Y);g.scale(s,s);
+if(k=="panel"){g.fillStyle="#5a5f8a";g.fillRect(-4,10,8,30);g.save();g.rotate(-0.25);rr(g,-38,-28,76,46,6,"#1f3c8a");g.strokeStyle="#8fb0ff";g.lineWidth=2;for(var i=1;i<4;i++){g.beginPath();g.moveTo(-38+i*19,-28);g.lineTo(-38+i*19,18);g.stroke()}g.beginPath();g.moveTo(-38,-5);g.lineTo(38,-5);g.stroke();g.restore();
+g.fillStyle="rgba(255,210,63,"+(0.5+0.5*Math.sin(t*4))+")";g.beginPath();g.arc(28,-34,8,0,7);g.fill()}
+if(k=="cannon"||k=="double"){var c=k=="double"?"#8a3fd1":"#4c8dff";rr(g,-30,-6,44,44,12,c);g.fillStyle="#1a1f4b";g.beginPath();g.moveTo(10,0);g.lineTo(40,-18);g.lineTo(40,30);g.lineTo(10,24);g.closePath();g.fill();
+g.fillStyle="#fff";g.beginPath();g.arc(-14,10,6,0,7);g.arc(0,10,6,0,7);g.fill();g.fillStyle="#1a1f4b";g.beginPath();g.arc(-13,11,3,0,7);g.arc(1,11,3,0,7);g.fill();
+if(k=="double"){g.strokeStyle="#ffd23f";g.lineWidth=3;g.beginPath();g.arc(44,6,8,-1,1);g.stroke()}g.fillStyle="#2a3070";g.fillRect(-26,38,36,6)}
+if(k=="wall"){for(var r=0;r<4;r++)for(var q=0;q<3;q++){rr(g,-36+q*24+(r%2?12:0)-6,-38+r*20,22,18,3,"#b77b50")}g.strokeStyle="#5a3a20";g.lineWidth=2;g.strokeRect(-36,-38,72,80)}
+g.restore()}
+function drawEnemy(e){var X=e.x,Y=GY+e.row*CH+CH/2+8,d=E[e.ty],wob=Math.sin(S.t*8+e.id)*4;x.save();x.translate(X,Y);if(e.slow>0)x.globalAlpha=.85;
+if(e.ty=="fly"){x.fillStyle="rgba(200,230,255,.8)";x.beginPath();x.ellipse(-6,-30+wob,16,8,-.5,0,7);x.ellipse(10,-30-wob,16,8,.5,0,7);x.fill();x.fillStyle=d.col;x.beginPath();x.ellipse(0,-6,22,18,0,0,7);x.fill()}
+else{var R=e.ty=="big"?40:32;x.fillStyle=d.col;x.beginPath();for(var i=0;i<=16;i++){var a=i/16*Math.PI*2,rr2=R+(i%2?6:0)+Math.sin(S.t*6+i)*2;x.lineTo(Math.cos(a)*rr2,Math.sin(a)*rr2*0.95-6)}x.closePath();x.fill()}
+x.fillStyle="#fff";x.beginPath();x.arc(-10,-12,7,0,7);x.arc(8,-12,7,0,7);x.fill();x.fillStyle="#1a1f4b";x.beginPath();x.arc(-12,-12,3.5,0,7);x.arc(6,-12,3.5,0,7);x.fill();
+x.strokeStyle="#1a1f4b";x.lineWidth=3;x.beginPath();x.moveTo(-12,6);for(var j=0;j<5;j++)x.lineTo(-12+j*6+3,j%2?6:12);x.stroke();
+if(e.eat){x.strokeStyle="#fff";x.lineWidth=3;x.beginPath();x.moveTo(-40,-30);x.lineTo(-30,-40);x.stroke();T("嗷!",-34,-50,16,"#fff","center",900)}
+var p=e.hp/e.max;rr(x,-26,-58,52,7,3,"rgba(0,0,0,.35)");rr(x,-26,-58,52*p,7,3,p>.5?"#5fd393":"#ffd23f");x.restore()}
+function draw(){x.clearRect(0,0,W,H);var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#bfe7ff");g.addColorStop(.14,"#e8f6ff");g.addColorStop(.14,"#7bc96f");g.addColorStop(1,"#5aa84f");x.fillStyle=g;x.fillRect(0,0,W,H);
+// school on left
+rr(x,0,GY-6,GX-8,CH*ROWS+12,8,"#f4e3c3");x.fillStyle="#d9534f";x.fillRect(0,GY-14,GX-8,10);for(var r=0;r<ROWS;r++){rr(x,14,GY+r*CH+30,GX-36,40,6,"#7ec8ff")}
+T("学校",(GX-8)/2,GY-22,22,"#1a1f4b","center",900);
+for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){x.fillStyle=(r+c)%2?"rgba(255,255,255,.10)":"rgba(0,0,0,.05)";x.fillRect(GX+c*CW,GY+r*CH,CW,CH)}
+x.strokeStyle="rgba(255,255,255,.35)";x.lineWidth=1.5;for(var r=0;r<=ROWS;r++){x.beginPath();x.moveTo(GX,GY+r*CH);x.lineTo(GX+COLS*CW,GY+r*CH);x.stroke()}
+for(var c=0;c<COLS;c++)T(""+(c+1),GX+c*CW+CW/2,GY-18,24,"#1a1f4b","center",900);
+for(var r=0;r<ROWS;r++){rr(x,GX+COLS*CW+4,GY+r*CH+CH/2-20,0,0,0,"#000");T((r+1)+"行",GX-26+0,GY+r*CH+16,18,"#1a1f4b","center",900)}
+
+for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){var u=S.grid[r][c];if(!u)continue;var X=GX+c*CW+CW/2,Y=GY+r*CH+CH/2;if(u.flash>0){x.fillStyle="rgba(255,255,255,"+u.flash+")";x.fillRect(GX+c*CW,GY+r*CH,CW,CH)}
+drawUnit(x,u.k,X,Y+4,1,S.t);if(u.hp<U[u.k].hp){var p=u.hp/U[u.k].hp;rr(x,X-30,Y+44,60,6,3,"rgba(0,0,0,.3)");rr(x,X-30,Y+44,60*p,6,3,"#5fd393")}}
+S.bul.forEach(function(b){x.strokeStyle=b.col;x.lineWidth=4;for(var i=0;i<3;i++){x.globalAlpha=1-i*.3;x.beginPath();x.arc(b.x-i*9,GY+b.row*CH+CH/2+4,10+i*3,-0.9,0.9);x.stroke()}x.globalAlpha=1});
+S.en.slice().sort(function(a,b){return a.row-b.row}).forEach(drawEnemy);
+S.fx.forEach(function(f){x.globalAlpha=Math.max(0,f.life);T(f.txt,f.x,f.y,f.sz||24,f.col,"center",900);x.globalAlpha=1});
+// top HUD
+rr(x,10,8,250,62,16,"rgba(26,31,75,.85)");x.fillStyle="#ffd23f";x.beginPath();x.arc(42,39,16,0,7);x.fill();T("能量 "+S.energy,150,40,28,"#fff","center",900);
+rr(x,270,8,170,62,16,"rgba(26,31,75,.85)");T("❤".repeat(S.hearts)+"♡".repeat(3-S.hearts),355,40,28,"#ff7d9c","center",900);
+var prog=Math.min(1,S.next/S.total);rr(x,450,8,280,62,16,"rgba(26,31,75,.85)");T("进度",490,40,20,"#c9cdf2","center",800);rr(x,525,32,190,16,8,"#454c8a");rr(x,525,32,Math.max(4,190*prog),16,8,"#ff7a1a");
+rr(x,740,8,350,62,16,"rgba(26,31,75,.85)");T(S.msg,915,40,S.msg.length>14?19:22,"#ffd23f","center",900);
+if(!S.run||S.over){x.fillStyle="rgba(10,14,40,.55)";x.fillRect(GX,GY,COLS*CW,ROWS*CH);T(S.over?(S.win?"校园保卫成功！":"噪音怪冲进学校了……"):"暂停中",GX+COLS*CW/2,GY+ROWS*CH/2-20,56,S.win?"#ffd23f":"#fff","center",900);
+T(S.over?"消灭 "+S.kills+" 只噪音怪 · 下了 "+S.cmds+" 条命令 · 说“重来”再玩一次":"说“开始”或“继续”",GX+COLS*CW/2,GY+ROWS*CH/2+40,26,"#fff","center",800)}}
+var last=performance.now(),eid=1;
+function step(dt){dt*=S.rate;S.t+=dt;
+while(S.next<S.spawn.length&&S.spawn[S.next].t<=S.t){var s=S.spawn[S.next++],d=E[s.ty];if(s.wave)say("一大波噪音怪来了！");S.en.push({id:eid++,ty:s.ty,row:s.row,x:GX+COLS*CW+30,hp:d.hp,max:d.hp,eat:false,slow:0})}
+S.energyT=(S.energyT||0)+dt;if(S.energyT>10){S.energyT=0;S.energy+=25;fx("+25",120,90,"#ffd23f")}
+for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){var u=S.grid[r][c];if(!u)continue;u.cd-=dt;if(u.flash>0)u.flash-=dt*2;
+if(u.k=="panel"&&u.cd<=0){u.cd=8;S.energy+=25;fx("+25",GX+c*CW+CW/2,GY+r*CH+20,"#ffd23f")}
+if((u.k=="cannon"||u.k=="double")&&u.cd<=0){var X0=GX+c*CW+CW/2;if(S.en.some(function(e){return e.row==r&&e.x>X0-10&&e.x<GX+COLS*CW+10})){u.cd=1.5;S.bul.push({row:r,x:X0+30,dmg:20,col:u.k=="double"?"#c9a2ff":"#8fd0ff"});if(u.k=="double")S.bul.push({row:r,x:X0+5,dmg:20,col:"#c9a2ff"})}}}
+S.bul.forEach(function(b){b.x+=420*dt;var hit=null;S.en.forEach(function(e){if(e.row==b.row&&Math.abs(e.x-b.x)<26&&(!hit||e.x<hit.x))hit=e});if(hit){hit.hp-=b.dmg;b.dead=true;if(hit.hp<=0){hit.dead=true;S.kills++;fx("消灭！",hit.x,GY+hit.row*CH+20,"#fff")}}if(b.x>W)b.dead=true});
+S.en.forEach(function(e){if(e.dead)return;var c=Math.floor((e.x-GX-20)/CW),u=(c>=0&&c<COLS)?S.grid[e.row][c]:null;
+if(u&&e.x-(GX+c*CW+CW/2)<48){e.eat=true;u.hp-=E[e.ty].bite*dt;u.flash=0.4;if(u.hp<=0){S.grid[e.row][c]=null;fx("被吵坏了",GX+c*CW+CW/2,GY+e.row*CH+30,"#ff7d9c")}}
+else{e.eat=false;e.x-=E[e.ty].spd*dt*1.15}
+if(e.x<GX-10){e.dead=true;S.hearts--;say("噪音怪冲进了第 "+(e.row+1)+" 行！");if(S.hearts<=0){S.over=true;S.run=false}}});
+S.en=S.en.filter(function(e){return!e.dead});S.bul=S.bul.filter(function(b){return!b.dead});
+S.fx.forEach(function(f){f.life-=dt*0.8;f.y-=20*dt});S.fx=S.fx.filter(function(f){return f.life>0});
+S.msgT-=dt;if(S.msgT<0)S.msg="能量够就说：几行几列 + 守卫名字";
+if(S.next>=S.spawn.length&&!S.en.length&&!S.over){S.over=true;S.win=true;S.run=false}}
+function fx(t,X,Y,c,sz){S.fx.push({txt:t,x:X,y:Y,col:c,life:1.2,sz:sz})}
+function say(m){S.msg=m;S.msgT=4}
+function loop(n){var dt=Math.min(0.05,(n-last)/1000);last=n;if(S.run&&!S.over)step(dt);draw();requestAnimationFrame(loop)}
+reset();requestAnimationFrame(loop);
+// commands
+function norm(s){return (s||"").replace(/[\s。！？、.!?；;：:“”"'（）()…]/g,"")}
+var CN={"一":1,"二":2,"两":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9,"1":1,"2":2,"3":3,"4":4,"5":5,"6":6,"7":7,"8":8,"9":9};
+var FIXW=[[/航|杭|横|形|型|号/g,"行"],[/烈|裂|猎|劣|例/g,"列"]],FIXN={"儿":"二","而":"二","伞":"三","散":"三","山":"三","似":"四","寺":"四","无":"五","舞":"五","吴":"五","武":"五","溜":"六","期":"七","巴":"八","久":"九","酒":"九"};
+function log(h,m,c){var li=document.createElement("li");var a=document.createElement("div");a.textContent="听到：“"+h+"”";var b=document.createElement("div");b.className=c;b.textContent=m;li.appendChild(a);li.appendChild(b);$("log").prepend(li)}
+function place(k,r,c,src){if(r<1||r>ROWS||c<1||c>COLS)return "第 "+r+" 行第 "+c+" 列不在地图上（1–5 行，1–9 列）";var u=U[k];
+if(S.grid[r-1][c-1])return r+"行"+c+"列已经有守卫了";if(S.energy<u.cost)return "能量不够："+u.name+"要 "+u.cost+"，现在只有 "+S.energy;
+S.energy-=u.cost;S.grid[r-1][c-1]={k:k,hp:u.hp,cd:k=="panel"?4:0.3,flash:1};S.cmds++;fx(u.name+"！",GX+(c-1)*CW+CW/2,GY+(r-1)*CH+14,"#fff",22);return ""}
+function command(text){var t=norm(text);if(!t)return;var fixed=[];
+if($("wake").checked&&!/小智|小志|小知|晓智/.test(t)){log(text,"没叫“小智”，不执行","m");return}
+if(/重来|重新开始|再玩一次/.test(t)){reset();log(text,"重新开始","a");return}
+if(/暂停|停一下|等一下/.test(t)){S.run=false;log(text,"暂停","a");return}
+if(/开始|继续|出发/.test(t)&&!/行|列|格/.test(t)){if(!S.over){S.run=true;log(text,"开始！","a")}else log(text,"游戏结束了，说“重来”","m");return}
+if(/慢一点|慢点|减速/.test(t)){setRate(0.6);log(text,"变慢","a");return}if(/快一点|快点|加速|正常/.test(t)){setRate(1);log(text,"正常速度","a");return}
+if($("fix").checked){FIXW.forEach(function(f){var n=t.replace(f[0],f[1]);if(n!=t){fixed.push("→"+f[1]);t=n}});
+t=t.replace(/(.)(?=[行列格])/g,function(ch){if(FIXN[ch]){fixed.push(ch+"→"+FIXN[ch]);return FIXN[ch]}return ch})}
+t=t.replace(/[一1两]个/g,"");var segs=t.split(/然后|再|还有|和|，|,|另外/).filter(Boolean),lastK=null,out=[],bad=[];
+segs.forEach(function(s){var rem=/铲|拆|移除|拿走|删|去掉/.test(s),k=null;ORDER.slice().reverse().forEach(function(q){if(!k&&U[q].kw.test(s))k=q});if(k)lastK=k;else k=lastK;
+var r=null,c=null,m=s.match(/([一二两三四五六七八九1-9])行/),n=s.match(/([一二两三四五六七八九1-9])(列|格|个格)/);if(m)r=CN[m[1]];if(n)c=CN[n[1]];
+if(r==null||c==null){var nums=(s.replace(/[行列格第]/g," ").match(/[一二两三四五六七八九1-9]/g)||[]).map(function(z){return CN[z]});if(r==null&&c==null){r=nums[0];c=nums[1]}else if(r==null)r=nums.find(function(v){return v!=c});else c=nums.find(function(v){return v!=r})}
+if(!r||!c){if(k||rem)bad.push("没听清是几行几列");return}
+if(rem){if(S.grid[r-1]&&S.grid[r-1][c-1]){S.grid[r-1][c-1]=null;S.cmds++;out.push("拆掉"+r+"行"+c+"列")}else bad.push(r+"行"+c+"列本来就是空的");return}
+if(!k){bad.push("没听出要放什么守卫");return}var err=place(k,r,c);if(err)bad.push(err);else out.push(r+"行"+c+"列放"+U[k].name)});
+if(out.length){if(!S.run&&!S.over){S.run=true}log(text,"执行："+out.join("；")+(fixed.length?"（纠错 "+fixed.join(" ")+"）":"")+(bad.length?"｜"+bad.join("；"):""),fixed.length?"f":"a");say(out[out.length-1])}
+else{log(text,"没执行："+(bad.join("；")||"要说“几行几列 + 守卫名字”"),"m");say(bad[0]||"没听懂，再说一遍")}}
+function setRate(r){S.rate=r;$("slow").classList.toggle("sel",r<1);$("norm").classList.toggle("sel",r==1)}
+$("slow").addEventListener("click",function(){setRate(0.6)});$("norm").addEventListener("click",function(){setRate(1)});
+$("start").addEventListener("click",function(){if(!S.over)S.run=true});$("pause").addEventListener("click",function(){S.run=false});$("restart").addEventListener("click",reset);
+$("typed").addEventListener("keydown",function(e){if(e.key=="Enter"){command(this.value);$("fin").textContent=this.value;this.value=""}});
+cv.addEventListener("click",function(e){var b=cv.getBoundingClientRect(),X=(e.clientX-b.left)*W/b.width,Y=(e.clientY-b.top)*H/b.height,c=Math.floor((X-GX)/CW)+1,r=Math.floor((Y-GY)/CH)+1;
+if(r>=1&&r<=ROWS&&c>=1&&c<=COLS){var err=place(sel,r,c);log("（点了 "+r+"行"+c+"列）",err?"没放："+err:"放下"+U[sel].name,err?"m":"a");if(!err&&!S.run&&!S.over)S.run=true}});
+// dictation
+var dict=null,listening=false;
+function micUI(){var b=$("mic");b.classList.toggle("on",listening);b.lastChild.textContent=listening?"正在听… 点一下停止":"开始听";b.disabled=!dict}
+$("mic").addEventListener("click",function(){if(!dict)return;if(listening){dict.stop().catch(function(){});return}var p=dict.start();if(p&&p.catch)p.catch(function(e){if((e&&(e.code||e))=="not_granted"){$("nomic").hidden=false;dict=null;micUI()}})});
+micUI();
+(async function(){try{if(!window.claude||!window.claude.use){$("nomic").hidden=false;return}dict=await window.claude.use("dictation");if(!dict){$("nomic").hidden=false;micUI();return}micUI();
+dict.onPartial(function(e){$("part").textContent=e.text});dict.onFinal(function(e){$("part").textContent="";$("fin").textContent=e.text;command(e.text)});dict.onState(function(e){listening=e.state=="listening";micUI()})}catch(err){$("nomic").hidden=false}})();
+</script></body></html>

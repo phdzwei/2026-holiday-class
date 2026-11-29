@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>声控闯关游戏</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap">
+<style>
+:root{--bg:#fff6e5;--fg:#1a1f4b;--card:#fffdf8;--line:#e6dcc6;--soft:#5a5f8a;--accent:#e85d00;--btn:#1a1f4b;--btnfg:#fff6e5;--chip:#e3ebff;--ok:#1c8c4e;--okbg:#dff5e3;--bad:#d63333;--badbg:#ffe1e1;--hi:#fff0b8;--floor:#f4ead2;--wall:#3a4170;--gold:#e0a800;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12152e;--fg:#f3ecdc;--card:#1b1f40;--line:#2e3463;--soft:#b8bce0;--accent:#ff9a4a;--btn:#ffd23f;--btnfg:#1a1f4b;--chip:#28306a;--ok:#5fd393;--okbg:#173a2a;--bad:#ff7d7d;--badbg:#3d1d24;--hi:#3d3412;--floor:#22264a;--wall:#8a90c8;--gold:#ffd23f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12152e;--fg:#f3ecdc;--card:#1b1f40;--line:#2e3463;--soft:#b8bce0;--accent:#ff9a4a;--btn:#ffd23f;--btnfg:#1a1f4b;--chip:#28306a;--ok:#5fd393;--okbg:#173a2a;--bad:#ff7d7d;--badbg:#3d1d24;--hi:#3d3412;--floor:#22264a;--wall:#8a90c8;--gold:#ffd23f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.55}
+.wrap{max-width:1200px;margin:0 auto;padding-block:20px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.12em;font-size:13px}
+h1{font-size:clamp(28px,5vw,44px);margin:4px 0 6px;line-height:1.2}
+.lead{color:var(--soft);margin:0 0 14px;max-width:70ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.tabs a{background:var(--chip);color:var(--fg);text-decoration:none;font-weight:700;padding:8px 16px;border-radius:999px}
+.tabs a[aria-current="true"]{background:var(--btn);color:var(--btnfg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;min-width:0}
+.card h2{margin:0 0 6px;font-size:24px}.card h3{margin:0 0 8px;font-size:18px}
+.hint{color:var(--soft);font-size:14px;margin:0 0 10px}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:10px 16px;cursor:pointer;background:var(--chip);color:var(--fg);min-height:44px}
+button.main{background:var(--btn);color:var(--btnfg)}button:disabled{opacity:.45;cursor:default}
+button.okb{background:var(--okbg);color:var(--ok)}button.badb{background:var(--badbg);color:var(--bad)}
+.mic{display:flex;align-items:center;gap:10px;font-size:20px;padding:14px 22px}
+.mic .dot{width:14px;height:14px;border-radius:50%;background:currentColor;opacity:.4}
+.mic.on .dot{background:var(--bad);opacity:1;animation:p 1s infinite}@keyframes p{50%{opacity:.3}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+@media (max-width:820px){.grid2{grid-template-columns:1fr}}
+input[type=text],select{font:inherit;font-size:18px;border:2px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;padding:8px 12px;min-width:0}
+.heard{font-size:clamp(22px,3vw,30px);font-weight:900;min-height:1.5em;word-break:break-all}
+.partial{color:var(--soft)}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
+.log li{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-size:15px}
+.log .a{color:var(--ok);font-weight:700}.log .m{color:var(--bad);font-weight:700}.log .f{color:var(--accent);font-weight:700}
+.boardwrap{background:var(--floor);border-radius:18px;padding:10px;overflow-x:auto}
+#board{display:block;width:100%;height:auto}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.team{border-radius:16px;padding:10px 12px;background:var(--chip);border:3px solid transparent;cursor:pointer;text-align:left}
+.team.on{border-color:var(--accent)}
+.team .nm{font-weight:900;font-size:18px}.team .pt{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums}
+.stat{display:flex;gap:16px;flex-wrap:wrap;font-weight:700}.stat b{font-size:24px;color:var(--accent);font-variant-numeric:tabular-nums}
+.toggle{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}.toggle input{width:20px;height:20px}
+.note{background:var(--hi);border-radius:14px;padding:10px 14px;font-size:15px}
+.banner{border-radius:16px;padding:12px 16px;font-size:20px;font-weight:900;text-align:center}
+.banner.ok{background:var(--okbg);color:var(--ok)}.banner.bad{background:var(--badbg);color:var(--bad)}.banner.info{background:var(--hi);color:var(--fg)}
+.q{font-size:clamp(28px,5vw,56px);font-weight:900;text-align:center;line-height:1.3;margin:6px 0;word-break:break-all}
+.qtype{display:inline-block;background:var(--chip);border-radius:999px;padding:4px 14px;font-weight:900;color:var(--soft)}
+.timer{font-size:48px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--accent);text-align:center}
+.pic{display:flex;justify-content:center}.pic svg{width:180px;height:180px}
+.cmp span.ok{color:var(--ok)}.cmp span.x{color:var(--bad);text-decoration:underline}
+.cmp{font-size:28px;font-weight:900;word-break:break-all}
+[hidden]{display:none!important}
+</style></head><body><a href="./" style="position:fixed;right:max(10px,env(safe-area-inset-right,0px));top:max(10px,env(safe-area-inset-top,0px));z-index:999;background:#1a1f4b;color:#fff6e5;font:700 14px sans-serif;padding:8px 14px;border-radius:999px;text-decoration:none;opacity:.85">← 返回本课</a><div class="wrap">
+<div class="eyebrow">AI 探险队 · 第 5 课 · 声音与语言</div>
+<h1>声控闯关游戏</h1>
+<p class="lead">投到大屏幕上玩：同学轮流到电脑麦克风前说话，AI 听懂了才算数。先选队伍，再点“开始听”。麦克风不能用时，可以在输入框里打字代替说话。</p>
+<nav class="tabs" id="tabs"><a href="#robot">① 声控机器人寻宝</a><a href="#quiz">② 口令抢答闯关</a><a href="#teams">队伍和计分</a></nav>
+<p class="note" id="nomic" hidden>这台设备现在用不了语音识别（要用老师自己的账号，在电脑版 Chrome 或 Claude 桌面版主窗口里打开）。可以在输入框里打字代替说话，游戏照样能玩。</p>
+
+<section id="v-robot">
+<div class="grid2">
+<div class="card">
+<div class="row" style="justify-content:space-between"><h2 id="lvtitle">第 1 关</h2><div class="row"><button id="prevlv">← 上一关</button><button id="nextlv">下一关 →</button><button id="resetlv">重来</button></div></div>
+<p class="hint" id="lvdesc"></p>
+<div class="boardwrap"><svg id="board" viewBox="0 0 700 500" aria-label="迷宫地图：机器人、墙、星星、门和宝箱"></svg></div>
+<div class="row" style="margin-top:10px"><button class="main mic" id="mic1"><span class="dot"></span><span>开始听</span></button>
+<input type="text" id="type1" placeholder="打字代替说话，例如：向右走三步" style="flex:1;min-width:200px"></div>
+<p class="heard"><span id="fin1"></span><span class="partial" id="part1"></span></p>
+<div id="ban1" class="banner info">现在轮到：<span class="curteam"></span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+<div class="card"><h3>怎么说</h3>
+<p style="margin:0 0 6px">方向 + 步数：“<b>向右走三步</b>”“<b>下两步</b>”“<b>左 1</b>”</p>
+<p style="margin:0 0 6px">一句话可以说几步：“<b>右三，下二</b>”</p>
+<p style="margin:0" id="pwtip">遇到门，说出门上的密码</p>
+<label class="toggle" style="margin-top:10px"><input type="checkbox" id="wake1"> 唤醒词：先说“小智”才执行</label>
+<label class="toggle"><input type="checkbox" id="fix1" checked> 智能纠错：把“又三步”猜成“右三步”</label>
+</div>
+<div class="card"><div class="stat"><span>说了 <b id="nUtt">0</b> 次</span><span>用时 <b id="tUse">0</b> 秒</span><span>星星 <b id="nStar">0</b></span></div>
+<p class="hint" style="margin-top:6px">过关得分 = 10 + 每颗星 3 分 − 每多说一次 1 分（最少 3 分）</p></div>
+<div class="card"><h3>AI 听到了什么、做了什么</h3><ul class="log" id="log1"></ul></div>
+</div></div>
+</section>
+
+<section id="v-quiz" hidden>
+<div class="grid2">
+<div class="card">
+<div class="row" style="justify-content:space-between"><span class="qtype" id="qtype">准备</span><span id="qnum" class="hint" style="margin:0"></span></div>
+<div class="pic" id="qpic"></div>
+<p class="q" id="qtext">点“出题”开始</p>
+<p class="hint" id="qhint" style="text-align:center"></p>
+<div class="timer" id="timer">20</div>
+<div class="row" style="justify-content:center;margin:8px 0"><button class="main" id="newq">出题</button><button id="readq">🔊 AI 读题</button><button class="main mic" id="mic2"><span class="dot"></span><span>开始听</span></button></div>
+<div class="row"><input type="text" id="type2" placeholder="打字代替说话，按回车" style="flex:1;min-width:200px"></div>
+<p class="heard"><span id="fin2"></span><span class="partial" id="part2"></span></p>
+<div id="ban2" class="banner info">现在轮到：<span class="curteam"></span></div>
+<div class="cmp" id="cmp2" style="margin-top:8px"></div>
+<div class="row" style="margin-top:10px"><span class="hint" style="margin:0">AI 判错了？老师可以改：</span><button class="okb" id="judgeok">判对 +分</button><button class="badb" id="judgebad">判错</button><button id="passq">换下一队</button></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+<div class="card"><h3>题型</h3>
+<label class="toggle"><input type="checkbox" class="qt" value="math" checked> 口算：说出答案</label>
+<label class="toggle"><input type="checkbox" class="qt" value="anti" checked> 反义词：说出相反的词</label>
+<label class="toggle"><input type="checkbox" class="qt" value="pic" checked> 看图说名字</label>
+<label class="toggle"><input type="checkbox" class="qt" value="tw" checked> 绕口令：读得越准分越高</label>
+<label class="toggle"><input type="checkbox" class="qt" value="homo" checked> 同音字：说出整句，AI 要写对</label>
+<p class="hint" style="margin-top:8px">答对 5 分，越快越多（最多再加 3 分）；绕口令按 AI 写对的比例给 0–8 分。</p></div>
+<div class="card"><h3>每一题的记录</h3><ul class="log" id="log2"></ul></div>
+</div></div>
+</section>
+
+<section id="v-teams" hidden>
+<div class="card"><h2>队伍和计分</h2><p class="hint">点一个队伍，就轮到这一队。两个游戏的分数加在一起。</p>
+<div class="row" style="margin-bottom:12px"><label class="badge" for="nteam">队伍数</label><select id="nteam"><option>2</option><option selected>3</option><option>4</option></select><button id="resetscore">分数清零</button></div>
+<div class="teams" id="teamsbig"></div></div>
+</section>
+<div class="card" style="margin-top:16px"><div class="teams" id="teamsbar"></div></div>
+</div>
+<script>/* 浏览器语音适配：在 Chrome / Edge 中用浏览器自带的语音识别和朗读 */
+(function(){if(window.claude&&window.claude.use)return;var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+window.claude={use:async function(cap){
+if(cap=="dictation"){if(!SR)return null;var r=null,cb={p:[],f:[],s:[]},on=false;function emit(k,v){cb[k].forEach(function(f){try{f(v)}catch(e){}})}
+function mk(){r=new SR();r.lang="zh-CN";r.continuous=true;r.interimResults=true;
+r.onstart=function(){emit("s",{state:"listening"})};r.onend=function(){if(on){try{r.start();return}catch(e){}}emit("s",{state:"idle"})};
+r.onerror=function(e){if(e.error=="not-allowed"){on=false;emit("s",{state:"idle"})}};
+r.onresult=function(e){var fin="",part="";for(var i=e.resultIndex;i<e.results.length;i++){var t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else part+=t}if(part)emit("p",{text:part});if(fin)emit("f",{text:fin})}}
+return{onPartial:function(f){cb.p.push(f)},onFinal:function(f){cb.f.push(f)},onState:function(f){cb.s.push(f)},
+start:function(){on=true;if(!r)mk();try{r.start()}catch(e){}return Promise.resolve()},stop:function(){on=false;try{r&&r.stop()}catch(e){}return Promise.resolve()}}}
+if(cap=="tts"){if(!window.speechSynthesis)return null;return{speak:function(t){return new Promise(function(res){var u=new SpeechSynthesisUtterance(t);u.lang="zh-CN";u.onend=res;u.onerror=res;speechSynthesis.speak(u)})},stop:function(){speechSynthesis.cancel()}}}
+return null}}})();</script><script>
+function $(i){return document.getElementById(i)}
+function norm(s){return (s||"").replace(/[\s，。！？、,.!?；;：:“”"'（）()…]/g,"")}
+var COLORS=["#1f55c9","#e85d00","#1c8c4e","#8a3fd1"],TN=["蓝队","橙队","绿队","紫队"];
+var teams=[],cur=0;
+function setTeams(n){var old=teams;teams=[];for(var i=0;i<n;i++)teams.push({name:TN[i],pts:old[i]?old[i].pts:0,col:COLORS[i]});if(cur>=n)cur=0;drawTeams()}
+function drawTeams(){["teamsbar","teamsbig"].forEach(function(id){var box=$(id);box.textContent="";teams.forEach(function(t,i){var b=document.createElement("button");b.className="team"+(i==cur?" on":"");b.style.background=i==cur?"var(--hi)":"var(--chip)";
+var a=document.createElement("div");a.className="nm";a.style.color=t.col;a.textContent=t.name+(i==cur?"（现在）":"");var c=document.createElement("div");c.className="pt";c.textContent=t.pts+" 分";b.appendChild(a);b.appendChild(c);b.addEventListener("click",function(){cur=i;drawTeams()});box.appendChild(b)})});
+document.querySelectorAll(".curteam").forEach(function(e){e.textContent=teams[cur].name;e.style.color=teams[cur].col})}
+function addPts(n){teams[cur].pts+=n;drawTeams()}
+function nextTeam(){cur=(cur+1)%teams.length;drawTeams()}
+$("nteam").addEventListener("change",function(){setTeams(+this.value)});$("resetscore").addEventListener("click",function(){teams.forEach(function(t){t.pts=0});drawTeams()});
+setTeams(3);
+function logTo(id,heard,msg,cls){var li=document.createElement("li");var a=document.createElement("div");a.textContent="听到：“"+heard+"”";var b=document.createElement("div");b.className=cls;b.textContent=msg;li.appendChild(a);li.appendChild(b);$(id).prepend(li)}
+function banner(id,cls,txt){var b=$(id);b.className="banner "+cls;b.textContent=txt}
+
+// ===== Game 1: robot =====
+var LV=[{name:"第 1 关：热身",desc:"把机器人带到宝箱。试试一句话说两步：“右三，下二”。",g:["S...#","###.#","....#",".####","....T"]},
+{name:"第 2 关：捡星星",desc:"撞到墙会停下。捡到星星每颗加 3 分，说的话越少越好。",g:["S..#...","##.#.*.",".....#.","*##.##.","...#...",".#.*.#T"]},
+{name:"第 3 关：密码门",desc:"小心水坑（会掉回起点）。走到门旁边，说出门上的密码才能开门。",g:["S...#.....",".##.#.###.",".#..*.#*..","#..###.#.#","..*#...#..",".###.#.##D","....X#.##T"],pw:"芝麻开门"}];
+var PWS=["芝麻开门","天天向上","人工智能","智慧校园"];
+var lv=0,R,stars,got,done,doorOpen,nUtt,t0,tick,pw,busy=false,queue=[];
+function cell(r,c){var g=LV[lv].g;if(r<0||c<0||r>=g.length||c>=g[0].length)return "#";if(g[r][c]=="D"&&doorOpen)return ".";return g[r][c]}
+function loadLv(i){lv=i;var g=LV[lv].g;stars={};got=0;done=false;doorOpen=false;nUtt=0;t0=0;queue=[];busy=false;pw=LV[lv].pw?PWS[Math.floor(Math.random()*PWS.length)]:null;
+g.forEach(function(row,r){row.split("").forEach(function(ch,c){if(ch=="S")R={r:r,c:c,start:{r:r,c:c},dir:1};if(ch=="*")stars[r+","+c]=true})});
+$("lvtitle").textContent=LV[lv].name;$("lvdesc").textContent=LV[lv].desc;$("pwtip").textContent=pw?"门的密码是：“"+pw+"”（走到门旁边再说）":"遇到门，说出门上的密码";
+$("log1").textContent="";$("fin1").textContent="";banner("ban1","info","现在轮到："+teams[cur].name);stat();draw()}
+function stat(){$("nUtt").textContent=nUtt;$("nStar").textContent=got;$("tUse").textContent=t0?Math.round((Date.now()-t0)/1000):0}
+setInterval(function(){if(t0&&!done)stat()},500);
+var NS="http://www.w3.org/2000/svg";function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);(p||$("board")).appendChild(e);return e}
+function draw(){var g=LV[lv].g,H=g.length,W=g[0].length,cs=Math.min(700/W,500/H),ox=(700-cs*W)/2,oy=(500-cs*H)/2,b=$("board");b.textContent="";
+for(var r=0;r<H;r++)for(var c=0;c<W;c++){var ch=cell(r,c),x=ox+c*cs,y=oy+r*cs;
+el("rect",{x:x+1,y:y+1,width:cs-2,height:cs-2,rx:8,fill:ch=="#"?"var(--wall)":"var(--card)",stroke:"var(--line)"});
+if(ch=="*"&&stars[r+","+c])el("path",{d:star(x+cs/2,y+cs/2,cs*0.3),fill:"#ffd23f",stroke:"#b88a00","stroke-width":2});
+if(ch=="X"){el("ellipse",{cx:x+cs/2,cy:y+cs/2,rx:cs*0.38,ry:cs*0.25,fill:"#4aa8ff",opacity:.8});var tx=el("text",{x:x+cs/2,y:y+cs*0.88,"text-anchor":"middle","font-size":cs*0.18,"font-weight":900,fill:"var(--soft)"});tx.textContent="水坑"}
+if(g[r][c]=="D"){if(!doorOpen){el("rect",{x:x+4,y:y+4,width:cs-8,height:cs-8,rx:6,fill:"#b77b50",stroke:"#5a3a20","stroke-width":3});el("circle",{cx:x+cs*0.75,cy:y+cs/2,r:cs*0.06,fill:"#ffd23f"});var t2=el("text",{x:x+cs/2,y:y+cs*0.3,"text-anchor":"middle","font-size":cs*0.17,"font-weight":900,fill:"#fff6e5"});t2.textContent="密码门"}}
+if(ch=="T"||g[r][c]=="T"){el("rect",{x:x+cs*0.2,y:y+cs*0.35,width:cs*0.6,height:cs*0.45,rx:6,fill:"#c27c2c",stroke:"#6b3e10","stroke-width":3});el("rect",{x:x+cs*0.2,y:y+cs*0.35,width:cs*0.6,height:cs*0.14,fill:"#ffd23f"});}}
+var rx=ox+R.c*cs+cs/2,ry=oy+R.r*cs+cs/2,gg=el("g",{transform:"translate("+rx+" "+ry+")"});
+el("rect",{x:-cs*0.3,y:-cs*0.28,width:cs*0.6,height:cs*0.56,rx:cs*0.14,fill:teams[cur].col,stroke:"#fff","stroke-width":3},gg);
+el("rect",{x:-cs*0.2,y:-cs*0.16,width:cs*0.4,height:cs*0.16,rx:cs*0.06,fill:"#fff"},gg);el("circle",{cx:-cs*0.08,cy:-cs*0.08,r:cs*0.035,fill:"#1a1f4b"},gg);el("circle",{cx:cs*0.08,cy:-cs*0.08,r:cs*0.035,fill:"#1a1f4b"},gg);
+el("line",{x1:0,y1:-cs*0.28,x2:0,y2:-cs*0.4,stroke:"#fff","stroke-width":3},gg);el("circle",{cx:0,cy:-cs*0.42,r:cs*0.05,fill:"#ffd23f"},gg);
+if(done){var t3=el("text",{x:350,y:260,"text-anchor":"middle","font-size":64,"font-weight":900,fill:"#e85d00",stroke:"#fff","stroke-width":2});t3.textContent="过关！"}}
+function star(cx,cy,R0){var p="";for(var k=0;k<10;k++){var r=k%2?R0*0.45:R0,a=-Math.PI/2+k*Math.PI/5;p+=(k?"L":"M")+(cx+Math.cos(a)*r).toFixed(1)+" "+(cy+Math.sin(a)*r).toFixed(1)}return p+"Z"}
+var NUM={"一":1,"二":2,"两":2,"俩":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9,"十":10};
+var DIRS=[["上",[-1,0]],["下",[1,0]],["左",[0,-1]],["右",[0,1]],["北",[-1,0]],["南",[1,0]],["西",[0,-1]],["东",[0,1]]];
+var FIX={"又":"右","有":"右","友":"右","幼":"右","佑":"右","做":"左","作":"左","坐":"左","昨":"左","夏":"下","吓":"下","虾":"下","尚":"上","商":"上","伤":"上","赏":"上"};
+function parse(text,fixOn){var t=norm(text),fixed=[];if(fixOn){t=t.split("").map(function(ch,i,arr){if(FIX[ch]){var nx=arr[i+1]||"";if(/[一二两俩三四五六七八九十\d步格边]/.test(nx)||i==0||/[向往走]/.test(arr[i-1]||"")){fixed.push(ch+"→"+FIX[ch]);return FIX[ch]}}return ch}).join("")}
+var acts=[],re=/(上|下|左|右|北|南|西|东)[^上下左右北南西东\d一二两俩三四五六七八九十]{0,3}([\d]+|[一二两俩三四五六七八九十]+)?/g,m;
+while((m=re.exec(t))){var d=DIRS.filter(function(x){return x[0]==m[1]})[0][1],n=1;if(m[2]){if(/^\d+$/.test(m[2]))n=+m[2];else{var s=m[2];n=s=="十"?10:s.length==2&&s[0]=="十"?10+NUM[s[1]]:s.length==2&&s[1]=="十"?NUM[s[0]]*10:NUM[s[0]]||1}}acts.push({d:d,n:Math.min(n,12),w:m[1]})}
+return {acts:acts,fixed:fixed,t:t}}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+async function command(text){if(done||!text.trim())return;if(!t0)t0=Date.now();nUtt++;stat();
+var t=norm(text);if($("wake1").checked&&!/小智|小志|小知|晓智/.test(t)){logTo("log1",text,"没听到唤醒词“小智”，不动",'m');banner("ban1","bad","要先叫“小智”");return}
+if(pw&&!doorOpen&&t.indexOf(norm(pw))>=0){var near=[[-1,0],[1,0],[0,-1],[0,1]].some(function(d){return LV[lv].g[R.r+d[0]]&&LV[lv].g[R.r+d[0]][R.c+d[1]]=="D"});
+if(near){doorOpen=true;logTo("log1",text,"密码正确，门开了！",'a');banner("ban1","ok","芝麻开门成功！");draw();return}else{logTo("log1",text,"密码对了，但要先走到门旁边",'f');return}}
+var P=parse(text,$("fix1").checked);if(!P.acts.length){logTo("log1",text,"没听懂：要说方向和步数，比如“右三步”",'m');banner("ban1","bad","没听懂，请再说一遍");return}
+logTo("log1",text,"执行："+P.acts.map(function(a){return a.w+a.n}).join("，")+(P.fixed.length?"（纠错："+P.fixed.join("，")+"）":""),P.fixed.length?'f':'a');
+for(var i=0;i<P.acts.length;i++){var a=P.acts[i];for(var k=0;k<a.n;k++){var nr=R.r+a.d[0],nc=R.c+a.d[1],ch=cell(nr,nc);
+if(ch=="#"||ch=="D"){banner("ban1","bad",ch=="D"?"门锁着：说出密码":"撞墙了！停下");draw();return}
+R.r=nr;R.c=nc;if(stars[nr+","+nc]){delete stars[nr+","+nc];got++;stat()}draw();await wait(260);
+if(ch=="X"){banner("ban1","bad","掉进水坑，回到起点！");await wait(500);R.r=R.start.r;R.c=R.start.c;draw();return}
+if(ch=="T"){done=true;var sc=Math.max(3,10+got*3-Math.max(0,nUtt-1));addPts(sc);stat();draw();banner("ban1","ok",teams[cur].name+" 过关！得 "+sc+" 分（说了 "+nUtt+" 次，"+Math.round((Date.now()-t0)/1000)+" 秒）");return}}}
+banner("ban1","info","好的，继续！")}
+$("type1").addEventListener("keydown",function(e){if(e.key=="Enter"){command(this.value);this.value=""}});
+$("resetlv").addEventListener("click",function(){loadLv(lv)});$("nextlv").addEventListener("click",function(){loadLv((lv+1)%LV.length)});$("prevlv").addEventListener("click",function(){loadLv((lv+LV.length-1)%LV.length)});
+loadLv(0);
+
+// ===== Game 2: quiz =====
+var PICS={苹果:'<circle cx="90" cy="100" r="58" fill="#e23d3d"/><path d="M90 45q5-20 22-25" stroke="#6b3e10" stroke-width="6" fill="none"/><ellipse cx="112" cy="35" rx="16" ry="8" fill="#1c8c4e"/>',
+猫:'<circle cx="90" cy="100" r="55" fill="#ff9a3d"/><path d="M45 70l5-45 30 30zM135 70l-5-45-30 30z" fill="#ff9a3d"/><circle cx="70" cy="95" r="7" fill="#1a1f4b"/><circle cx="110" cy="95" r="7" fill="#1a1f4b"/><path d="M80 120q10 8 20 0" stroke="#1a1f4b" stroke-width="4" fill="none"/>',
+太阳:'<circle cx="90" cy="90" r="40" fill="#ffd23f"/><g stroke="#ffb300" stroke-width="8" stroke-linecap="round"><path d="M90 20v20M90 140v20M20 90h20M140 90h20M40 40l14 14M126 126l14 14M140 40l-14 14M54 126l-14 14"/></g>',
+鱼:'<ellipse cx="85" cy="90" rx="55" ry="32" fill="#4aa8ff"/><path d="M135 90l35-30v60z" fill="#4aa8ff"/><circle cx="60" cy="82" r="6" fill="#1a1f4b"/>',
+房子:'<path d="M30 90l60-55 60 55z" fill="#d9534f"/><rect x="45" y="88" width="90" height="70" fill="#f4e3c3" stroke="#1a1f4b" stroke-width="3"/><rect x="78" y="115" width="24" height="43" fill="#8b5a2b"/>',
+雨伞:'<path d="M20 90a70 70 0 0 1 140 0z" fill="#8a3fd1"/><path d="M90 90v55q0 15-15 12" stroke="#1a1f4b" stroke-width="6" fill="none"/>',
+汽车:'<rect x="20" y="85" width="140" height="45" rx="14" fill="#1f55c9"/><path d="M50 85l18-30h45l20 30z" fill="#8fb0ff"/><circle cx="55" cy="135" r="15" fill="#1a1f4b"/><circle cx="125" cy="135" r="15" fill="#1a1f4b"/>',
+星星:'<path d="M90 20l20 45 50 5-38 33 12 49-44-26-44 26 12-49-38-33 50-5z" fill="#ffd23f" stroke="#b88a00" stroke-width="4"/>'};
+var ALIAS={苹果:["苹果","平果"],猫:["猫","猫咪","小猫"],太阳:["太阳"],鱼:["鱼","小鱼","鱼儿"],房子:["房子","房屋","家"],雨伞:["雨伞","伞"],汽车:["汽车","车","小汽车","小车"],星星:["星星","星","五角星"]};
+var CN=["零","一","二","三","四","五","六","七","八","九","十","十一","十二","十三","十四","十五","十六","十七","十八","十九","二十"];
+var ANTI=[["大","小"],["高","矮"],["快","慢"],["冷","热"],["上","下"],["开","关"],["黑","白"],["长","短"],["多","少"],["哭","笑"],["胖","瘦"],["前","后"]];
+var TW=["四是四，十是十，十四是十四，四十是四十。","吃葡萄不吐葡萄皮，不吃葡萄倒吐葡萄皮。","红凤凰，粉凤凰，红粉凤凰花凤凰。","黑化肥发灰，灰化肥发黑。","八百标兵奔北坡，炮兵并排北边跑。"];
+var HOMO=["学校离家很近","我想吃一个梨","今天天气很好","我们去公园玩","他是一位老师","语音识别很有趣"];
+var Q=null,qn=0,tLeft=0,tmr=null,answered=false,qStart=0;
+function types(){return Array.from(document.querySelectorAll(".qt")).filter(function(c){return c.checked}).map(function(c){return c.value})}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function makeQ(){var ty=types();if(!ty.length)ty=["math"];var t=pick(ty);
+if(t=="math"){var op=Math.random()<.5?"+":"-",a,b,ans;if(op=="+"){a=1+Math.floor(Math.random()*9);b=1+Math.floor(Math.random()*(20-a>10?9:20-a));ans=a+b}else{a=5+Math.floor(Math.random()*15);b=1+Math.floor(Math.random()*a);ans=a-b}
+return {type:"口算",text:a+(op=="+"?" + ":" − ")+b+" = ？",say:a+(op=="+"?"加":"减")+b+"等于几？",hint:"说出答案，例如“七”",ans:[String(ans),CN[ans]],sec:12}}
+if(t=="anti"){var p=pick(ANTI);return {type:"反义词",text:"“"+p[0]+"” 的反义词？",say:p[0]+"的反义词是什么？",hint:"说出一个字",ans:[p[1]],sec:10}}
+if(t=="pic"){var k=pick(Object.keys(PICS));return {type:"看图说名字",text:"这是什么？",say:"这是什么？",pic:k,hint:"说出它的名字",ans:ALIAS[k],sec:10}}
+if(t=="tw"){var s=pick(TW);return {type:"绕口令",text:s,say:s,hint:"大声、清楚地读一遍，AI 写对越多分越高",tw:true,ans:[s],sec:20}}
+var h=pick(HOMO);return {type:"同音字",text:h,say:h,hint:"读出整句，AI 要把每个字都写对才算",exact:true,ans:[h],sec:15}}
+function newQ(){Q=makeQ();qn++;answered=false;$("qtype").textContent=Q.type;$("qnum").textContent="第 "+qn+" 题";$("qtext").textContent=Q.text;$("qtext").style.fontSize=Q.tw?"clamp(24px,3.6vw,40px)":"";$("qhint").textContent=Q.hint;
+$("qpic").innerHTML=Q.pic?'<svg viewBox="0 0 180 180" aria-label="一张图">'+PICS[Q.pic]+'</svg>':"";$("fin2").textContent="";$("part2").textContent="";$("cmp2").textContent="";banner("ban2","info","现在轮到："+teams[cur].name+" · 点“开始听”回答");
+tLeft=Q.sec;$("timer").textContent=tLeft;clearInterval(tmr);qStart=Date.now();tmr=setInterval(function(){tLeft--;$("timer").textContent=Math.max(0,tLeft);if(tLeft<=0){clearInterval(tmr);if(!answered){answered=true;banner("ban2","bad","时间到！答案："+Q.ans[0]);logTo("log2","（没回答）",teams[cur].name+"："+Q.text+" → 超时",'m')}}},1000)}
+function lcsAcc(a,b){a=norm(a);b=norm(b);var n=a.length,m=b.length,D=[];for(var i=0;i<=n;i++){D.push([i]);for(var j=1;j<=m;j++)D[i].push(i?0:j)}for(i=1;i<=n;i++)for(j=1;j<=m;j++)D[i][j]=Math.min(D[i-1][j]+1,D[i][j-1]+1,D[i-1][j-1]+(a[i-1]==b[j-1]?0:1));
+var ok=new Array(m).fill(false);i=n;j=m;while(i>0&&j>0){if(a[i-1]==b[j-1]&&D[i][j]==D[i-1][j-1]){ok[j-1]=true;i--;j--}else if(D[i][j]==D[i-1][j-1]+1){i--;j--}else if(D[i][j]==D[i-1][j]+1){i--}else{j--}}return {acc:Math.max(0,1-D[n][m]/Math.max(1,n)),ok:ok,b:b}}
+function showCmp(r){var c=$("cmp2");c.textContent="";r.b.split("").forEach(function(ch,k){var s=document.createElement("span");s.className=r.ok[k]?"ok":"x";s.textContent=ch;c.appendChild(s)})}
+function answer(text){if(!Q||answered||!text.trim())return;var t=norm(text),spd=Math.max(0,Math.round(3*tLeft/Q.sec));
+if(Q.tw||Q.exact){var r=lcsAcc(Q.ans[0],t);showCmp(r);answered=true;clearInterval(tmr);var pts=Q.tw?Math.round(r.acc*8):(r.acc>=0.999?5+spd:0);
+addPts(pts);banner("ban2",pts>0?"ok":"bad",Q.tw?"AI 写对了 "+Math.round(r.acc*100)+"% → 得 "+pts+" 分":(pts?"每个字都对！得 "+pts+" 分":"AI 写成了别的字，没有得分（"+Math.round(r.acc*100)+"%）"));logTo("log2",text,teams[cur].name+"："+Q.type+" → "+pts+" 分",pts?'a':'m');return}
+var ok=Q.ans.some(function(a){return t.indexOf(norm(a))>=0});
+if(ok){answered=true;clearInterval(tmr);addPts(5+spd);banner("ban2","ok","答对了！得 "+(5+spd)+" 分");logTo("log2",text,teams[cur].name+"："+Q.text+" → 答对 +"+(5+spd),'a')}
+else{banner("ban2","bad","AI 听到的不是答案，还有时间可以再说一次");logTo("log2",text,teams[cur].name+"：没听到正确答案",'m')}}
+$("newq").addEventListener("click",newQ);$("type2").addEventListener("keydown",function(e){if(e.key=="Enter"){answer(this.value);this.value=""}});
+$("judgeok").addEventListener("click",function(){if(!Q)return;var was=answered;answered=true;clearInterval(tmr);addPts(5);banner("ban2","ok","老师判对：+5 分");logTo("log2","（老师判定）",teams[cur].name+"：判对 +5",'a')});
+$("judgebad").addEventListener("click",function(){if(!Q)return;answered=true;clearInterval(tmr);banner("ban2","bad","老师判错");logTo("log2","（老师判定）",teams[cur].name+"：判错",'m')});
+$("passq").addEventListener("click",function(){nextTeam();if(Q)newQ()});
+
+// ===== tabs =====
+var mode="robot";function route(){var h=location.hash.slice(1);if(["robot","quiz","teams"].indexOf(h)<0)h="robot";mode=h;["robot","quiz","teams"].forEach(function(k){$("v-"+k).hidden=k!=h});
+document.querySelectorAll("#tabs a").forEach(function(a){a.setAttribute("aria-current",a.getAttribute("href")=="#"+h?"true":"false")});if(listening&&dict){try{dict.stop()}catch(e){}}if(h=="robot")draw()}
+// ===== dictation & tts =====
+var dict=null,listening=false,tts=null;
+function micUI(){["mic1","mic2"].forEach(function(id){var b=$(id);b.classList.toggle("on",listening);b.lastChild.textContent=listening?"正在听… 点一下停止":"开始听";b.disabled=!dict})}
+function micClick(){if(!dict)return;if(listening){dict.stop().catch(function(){});return}var p=dict.start();if(p&&p.catch)p.catch(function(e){var c=e&&(e.code||e);if(c=="not_granted"){$("nomic").hidden=false;dict=null;micUI()}})}
+$("mic1").addEventListener("click",micClick);$("mic2").addEventListener("click",micClick);
+window.addEventListener("hashchange",route);route();micUI();
+(async function(){try{if(!window.claude||!window.claude.use){$("nomic").hidden=false;return}dict=await window.claude.use("dictation");if(!dict){$("nomic").hidden=false;micUI();return}micUI();
+dict.onPartial(function(e){$(mode=="quiz"?"part2":"part1").textContent=e.text});
+dict.onFinal(function(e){if(mode=="quiz"){$("part2").textContent="";$("fin2").textContent=e.text;answer(e.text)}else{$("part1").textContent="";$("fin1").textContent=e.text;command(e.text)}});
+dict.onState(function(e){listening=e.state=="listening";micUI()})}catch(err){$("nomic").hidden=false}})();
+(async function(){try{if(window.claude&&window.claude.use)tts=await window.claude.use("tts")}catch(e){tts=null}})();
+$("readq").addEventListener("click",function(){if(!Q)return;var s=Q.say;if(tts){tts.speak(s,{language:"zh"}).catch(function(){fb(s)});return}fb(s)});
+function fb(s){try{var u=new SpeechSynthesisUtterance(s);u.lang="zh-CN";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+</script></body></html>
