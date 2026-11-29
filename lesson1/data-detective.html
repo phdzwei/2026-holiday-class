@@ -1,0 +1,206 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><a href="./" style="position:fixed;right:max(10px,env(safe-area-inset-right,0px));top:max(10px,env(safe-area-inset-top,0px));z-index:999;background:#1a1f4b;color:#fff6e5;font:700 14px sans-serif;padding:8px 14px;border-radius:999px;text-decoration:none;opacity:.85">← 返回本课</a>
+<title>数据侦探实验室</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<style>
+/* A detective's case desk: four case files (tabs). Each file = left workbench + right findings panel. */
+:root{
+  --bg:#fff6e5; --panel:#fffdf8; --ink:#1a1f4b; --soft:#5a5f8a; --line:#d9cdb2;
+  --accent:#ff7a1a; --accent-ink:#b84a00; --hi:#ffd23f; --good:#1c8c4e; --bad:#d63333; --blue:#1f55c9;
+  --good-bg:#dff5e3; --bad-bg:#ffe1e1; --mix-bg:#fff0b8; --chip:#e3ebff; --plane:#c9cdf2;
+  --f-ui:'Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12152e; --panel:#1c2148; --ink:#f2ecdf; --soft:#aab0d6; --line:#353c72;
+  --accent:#ff8a33; --accent-ink:#ffb27a; --hi:#ffd23f; --good:#53d18b; --bad:#ff7676; --blue:#8fb0ff;
+  --good-bg:#173a2a; --bad-bg:#45202a; --mix-bg:#3e3720; --chip:#25306a; --plane:#3a4280; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12152e; --panel:#1c2148; --ink:#f2ecdf; --soft:#aab0d6; --line:#353c72;
+  --accent:#ff8a33; --accent-ink:#ffb27a; --hi:#ffd23f; --good:#53d18b; --bad:#ff7676; --blue:#8fb0ff;
+  --good-bg:#173a2a; --bad-bg:#45202a; --mix-bg:#3e3720; --chip:#25306a; --plane:#3a4280; color-scheme:dark}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--f-ui);font-size:16px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{margin:0;font-size:clamp(24px,4vw,34px);font-weight:900;line-height:1.15;text-wrap:balance}
+.eyebrow{margin:0;font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--accent-ink)}
+.goal{margin:4px 0 0;color:var(--soft);max-width:62ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel h2{margin:0;font-size:18px;font-weight:900}
+.hint{margin:0;font-size:14px;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:12px;padding:7px 12px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#1a1f4b}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.btn:focus-visible,.tabs button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.note{margin:0;padding:10px 12px;border-radius:12px;background:var(--chip);font-size:14px}
+.note.good{background:var(--good-bg)}.note.bad{background:var(--bad-bg)}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bl{display:grid;grid-template-columns:96px minmax(0,1fr) 54px;gap:8px;align-items:center;font-size:14px;font-weight:700}
+.track{height:22px;border-radius:6px;background:var(--bg);position:relative;overflow:hidden;border:1px solid var(--line)}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;transition:width .5s}
+.truth{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--ink)}
+table.t{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:6px;text-align:left}
+table.t td.c{cursor:pointer}
+table.t td.c:hover{background:var(--mix-bg)}
+table.t td.flag{background:var(--mix-bg);font-weight:900}
+table.t td.ok{background:var(--good-bg)} table.t td.miss{box-shadow:inset 0 0 0 2px var(--bad)}
+.tablewrap{overflow-x:auto}
+.plane{width:100%;max-width:520px;height:auto}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats div{border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.stats b{display:block;font-size:24px;font-weight:900}
+.stats span{font-size:12px;color:var(--soft)}
+.people{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.p{border:2px solid var(--line);border-radius:10px;padding:4px;font-size:11px;line-height:1.3;text-align:center;background:var(--bg)}
+.p.u{border-color:var(--bad);background:var(--bad-bg)}
+.p b{font-size:13px}
+label.tg{display:flex;align-items:center;gap:6px;font-size:15px;cursor:pointer}
+.log{font-size:13px;color:var(--soft);margin:0}
+@media (max-width:520px){.people{grid-template-columns:repeat(4,minmax(0,1fr))}.stats b{font-size:20px}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+<div class="wrap">
+<header>
+  <div>
+    <p class="eyebrow">AI 探险队 · 进阶第 1 课</p>
+    <h1>数据侦探实验室</h1>
+    <p class="goal">四个案件，四种会骗人的数据：抽样偏差、幸存者偏差、脏数据、以为匿名其实不匿名。每个案件都来自真实的历史故事。</p>
+  </div>
+  <div class="tabs" role="group" aria-label="案件">
+    <button type="button" id="t0" aria-pressed="true">① 抽样</button>
+    <button type="button" id="t1" aria-pressed="false">② 弹孔</button>
+    <button type="button" id="t2" aria-pressed="false">③ 清洗</button>
+    <button type="button" id="t3" aria-pressed="false">④ 隐私</button>
+  </div>
+</header>
+
+<section id="m0" class="grid">
+  <div class="panel">
+    <h2>案件 ①：全校最爱的午餐是什么？</h2>
+    <p class="hint">全校有 1000 名同学。你没有时间问每一个人，只能挑一部分来问。选一种方法，看看结果像不像真相（黑线 = 全校真实比例，按“揭晓真相”才出现）。</p>
+    <div class="row" id="methods"></div>
+    <div class="bars" id="bars"></div>
+    <div class="row"><button type="button" class="btn primary" id="again">再调查一次</button><button type="button" class="btn" id="truthBtn">揭晓真相</button></div>
+    <p class="log" id="log"></p>
+  </div>
+  <div class="panel">
+    <h2>侦探笔记</h2>
+    <p class="note" id="n0">先选一种调查方法。</p>
+    <p class="note">挑战：① 哪两种方法会得出错的冠军？为什么？② 随机抽 50 人和 300 人，多按几次“再调查一次”，哪一种的结果跳得比较厉害？</p>
+    <p class="hint">真实故事：1936 年，《文学文摘》收回约 240 万份问卷，名单却来自电话簿和汽车登记，结果猜错了美国总统选举。</p>
+  </div>
+</section>
+
+<section id="m1" class="grid" hidden>
+  <div class="panel">
+    <h2>案件 ②：装甲加在哪里？</h2>
+    <p class="hint">每按一次，就派 50 架轰炸机出任务。图上只会画出<b>飞回来</b>的飞机身上的弹孔。</p>
+    <svg class="plane" id="plane" viewBox="0 0 600 500" role="img" aria-label="轰炸机俯视图，红点是飞回来的飞机上的弹孔"></svg>
+    <div class="row"><button type="button" class="btn primary" id="fly">派出 50 架</button><button type="button" class="btn" id="reset1">重来</button><label class="tg"><input type="checkbox" id="ghost"> 也显示没飞回来的飞机的弹孔（上帝视角）</label></div>
+    <div class="stats"><div><b id="sent">0</b><span>派出</span></div><div><b id="back">0</b><span>飞回来</span></div><div><b id="lost">0</b><span>没飞回来</span></div></div>
+  </div>
+  <div class="panel">
+    <h2>你决定：装甲加在哪？</h2>
+    <div class="row" id="armor"></div>
+    <p class="note" id="n1">先派几批飞机，再做决定。</p>
+    <p class="hint">真实故事：二战时，统计学家瓦尔德提醒军方，要想想那些没飞回来的飞机。</p>
+  </div>
+</section>
+
+<section id="m2" class="grid" hidden>
+  <div class="panel">
+    <h2>案件 ③：这份数据有 6 个问题</h2>
+    <p class="hint">点你觉得有问题的格子（再点一次取消）。这是一份为课堂编写的“同学资料”，最后一列是标签。</p>
+    <div class="tablewrap"><table class="t" id="tbl"></table></div>
+    <div class="row"><button type="button" class="btn primary" id="check">检查</button><button type="button" class="btn" id="reveal">看答案</button><button type="button" class="btn" id="reset2">重来</button></div>
+  </div>
+  <div class="panel">
+    <h2>清洗检查表</h2>
+    <p class="note" id="n2">找到了 0 个。</p>
+    <p class="hint">提示：重复 · 缺失 · 单位不统一 · 不可能的数值 · 标签写错 · 日期格式不统一</p>
+    <p class="hint">真实故事：1999 年，火星气候探测者号因为一个软件用英制、另一个用公制单位，在火星附近失踪。</p>
+  </div>
+</section>
+
+<section id="m3" class="grid" hidden>
+  <div class="panel">
+    <h2>案件 ④：名字删掉了，还认得出你吗？</h2>
+    <p class="hint">这是一个虚构班级的 40 位同学，没有名字。勾选几个线索：红框的同学，表示这几个线索的组合<b>全班只有他一个人</b>，所以能被认出来。</p>
+    <div class="row" id="attrs"></div>
+    <div class="people" id="people"></div>
+  </div>
+  <div class="panel">
+    <h2>结果</h2>
+    <div class="stats"><div><b id="uniq">0</b><span>能被认出的人</span></div><div><b id="grp">1</b><span>分成几组</span></div><div><b id="pct">0%</b><span>占全班</span></div></div>
+    <p class="note">挑战：① 只用一个线索，能认出几个人？② 最少用哪几个线索，就能认出一半以上的人？</p>
+    <p class="hint">真实故事：科学家斯威尼在 2000 年算出，只用邮区编号、性别、出生日期，就能认出约 87% 的美国人。</p>
+  </div>
+</section>
+</div>
+
+<script>
+function $(i){return document.getElementById(i)}
+var seed=20261016;function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648}
+/* ---- tabs ---- */
+var TABS=[0,1,2,3];function tab(k){TABS.forEach(function(i){$('t'+i).setAttribute('aria-pressed',i==k);$('m'+i).hidden=i!=k})}
+TABS.forEach(function(i){$('t'+i).onclick=function(){tab(i)}});
+/* ---- 1 sampling ---- */
+var F=['鸡饭','炒面','印度煎饼'],FC=['var(--accent)','var(--blue)','var(--good)'],POP=[];
+(function(){for(var i=0;i<1000;i++){var bb=i<50,q=i>=50&&i<100,r=rnd(),f;
+ if(bb)f=r<.2?0:r<.84?1:2;else if(q)f=r<.22?0:r<.4?1:2;else f=r<.43?0:r<.76?1:2;POP.push({bb:bb,q:q,f:f})}})();
+var TRUE=[0,0,0];POP.forEach(function(p){TRUE[p.f]++});
+var M=[['只问篮球队（50 人）',function(){return POP.filter(function(p){return p.bb})}],['只问排队最前面的 50 人',function(){return POP.filter(function(p){return p.q})}],['随机抽 50 人',function(){return pick(50)}],['随机抽 300 人',function(){return pick(300)}]],cur=-1,showT=false,hist=[];
+function pick(n){var a=POP.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a.slice(0,n)}
+(function(){var r=$('methods');M.forEach(function(m,i){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=m[0];b.setAttribute('aria-pressed','false');b.onclick=function(){cur=i;hist=[];r.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});survey()};r.appendChild(b)})})();
+function bars(c,n){var h='';F.forEach(function(f,i){var p=n?c[i]/n*100:0;h+='<div class="bl"><span>'+f+'</span><div class="track"><div class="fill" style="width:'+p+'%;background:'+FC[i]+'"></div>'+(showT?'<div class="truth" style="left:'+(TRUE[i]/10)+'%"></div>':'')+'</div><span>'+Math.round(p)+'%</span></div>'});$('bars').innerHTML=h}
+var last=null;
+function survey(){if(cur<0)return;var S=M[cur][1](),c=[0,0,0];S.forEach(function(p){c[p.f]++});last=[c,S.length];bars(c,S.length);var w=c.indexOf(Math.max.apply(null,c));hist.push(Math.round(c[0]/S.length*100));
+$('log').textContent='这一种方法每次调查，“鸡饭”的比例：'+hist.join('%，')+'%';
+var n=$('n0');n.className='note '+(w==0?'good':'bad');n.textContent='问了 '+S.length+' 人，冠军是“'+F[w]+'”。'+(cur<2?'这群人和全校同学一样吗？':'这次是随机挑的。多按几次，看看结果稳不稳定。')}
+$('again').onclick=survey;$('truthBtn').onclick=function(){showT=true;if(last)bars(last[0],last[1]);else bars([0,0,0],0);$('n0').className='note';$('n0').textContent='全校真相：鸡饭 '+Math.round(TRUE[0]/10)+'%，炒面 '+Math.round(TRUE[1]/10)+'%，印度煎饼 '+Math.round(TRUE[2]/10)+'%。篮球队特别爱炒面；跑得最快、排在最前面的同学特别爱印度煎饼。'};
+bars([0,0,0],0);
+/* ---- 2 planes ---- */
+var PC=document.createElement('canvas').getContext('2d');
+function el(cx,cy,rx,ry){var p=new Path2D();p.ellipse(cx,cy,rx,ry,0,0,7);return p}
+var PE=new Path2D();PE.addPath(el(150,215,24,34));PE.addPath(el(450,215,24,34));
+var RG=[['engine','引擎',PE,.9],['cockpit','驾驶舱',new Path2D('M288 60 Q300 45 312 60 L312 100 L288 100Z'),.85],['tail','机尾',new Path2D('M280 405 L195 445 L195 462 L300 445 L405 462 L405 445 L320 405Z'),.05],['body','机身',new Path2D('M300 30 Q330 60 326 130 L326 400 L300 470 L274 400 L274 130 Q270 60 300 30Z'),.05],['wing','机翼',new Path2D('M274 180 L30 250 L30 280 L274 250Z M326 180 L570 250 L570 280 L326 250Z'),.04]];
+function region(x,y){for(var i=0;i<RG.length;i++)if(PC.isPointInPath(RG[i][2],x,y))return i;return -1}
+var BACK=[],LOST=[],sent=0;
+function shot(){for(;;){var x=30+Math.random()*540,y=30+Math.random()*440,r=region(x,y);if(r>=0)return [x,y,r]}}
+function fly(){for(var k=0;k<50;k++){var hs=[],n=1+Math.floor(Math.random()*3),dead=false;for(var j=0;j<n;j++){var s=shot();hs.push(s);if(Math.random()<RG[s[2]][3])dead=true}(dead?LOST:BACK).push(hs);sent++}draw()}
+function draw(){var g=$('ghost').checked,h='<path d="M300 30 Q330 60 326 130 L326 400 L300 470 L274 400 L274 130 Q270 60 300 30Z" fill="var(--plane)" stroke="var(--ink)" stroke-width="4"/><path d="M274 180 L30 250 L30 280 L274 250Z M326 180 L570 250 L570 280 L326 250Z M280 405 L195 445 L195 462 L300 445 L405 462 L405 445 L320 405Z" fill="var(--plane)" stroke="var(--ink)" stroke-width="4"/><ellipse cx="150" cy="215" rx="22" ry="32" fill="var(--soft)" stroke="var(--ink)" stroke-width="4"/><ellipse cx="450" cy="215" rx="22" ry="32" fill="var(--soft)" stroke="var(--ink)" stroke-width="4"/><path d="M288 60 Q300 45 312 60 L312 100 L288 100Z" fill="var(--chip)" stroke="var(--ink)" stroke-width="3"/>';
+if(g)LOST.forEach(function(hs){hs.forEach(function(s){h+='<circle cx="'+s[0].toFixed(1)+'" cy="'+s[1].toFixed(1)+'" r="4" fill="none" stroke="var(--soft)" stroke-width="2"/>'})});
+BACK.forEach(function(hs){hs.forEach(function(s){h+='<circle cx="'+s[0].toFixed(1)+'" cy="'+s[1].toFixed(1)+'" r="4" fill="var(--bad)"/>'})});
+$('plane').innerHTML=h;$('sent').textContent=sent;$('back').textContent=BACK.length;$('lost').textContent=LOST.length}
+$('fly').onclick=fly;$('ghost').onchange=draw;$('reset1').onclick=function(){BACK=[];LOST=[];sent=0;draw();$('n1').className='note';$('n1').textContent='先派几批飞机，再做决定。'};
+(function(){var r=$('armor');RG.forEach(function(g,i){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=g[1];b.onclick=function(){var n=$('n1');if(sent<100){n.className='note';n.textContent='数据还太少，至少派出 100 架再决定。';return}var cnt=[0,0,0,0,0];BACK.forEach(function(hs){hs.forEach(function(s){cnt[s[2]]++})});
+if(i<2){n.className='note good';n.textContent='对了！飞回来的飞机，'+g[1]+'上几乎没有弹孔（只有 '+cnt[i]+' 个）。不是那里不会中弹，而是中了弹的飞机大多没能飞回来。打开“上帝视角”看看。'}else{n.className='note bad';n.textContent=g[1]+'上的弹孔最多（'+cnt[i]+' 个），但这正说明：'+g[1]+'中弹，飞机还能飞回来。再想想，哪里几乎看不到弹孔？'}};r.appendChild(b)})})();
+draw();
+/* ---- 3 cleaning ---- */
+var H=['编号','年龄','身高','登记日期','最爱水果（标签）'];
+var D=[['1','12','148 厘米','03-02-2026','苹果'],['2','13','152 厘米','05-02-2026','香蕉'],['3','12','1.55 米','06-02-2026','香蕉'],['4','','150 厘米','08-02-2026','苹果'],['5','13','149 厘米','09-02-2026','苹困'],['2','13','152 厘米','05-02-2026','香蕉'],['7','150','151 厘米','11-02-2026','苹果'],['8','12','147 厘米','2026/2/12','香蕉'],['9','13','153 厘米','13-02-2026','芒果'],['10','12','146 厘米','15-02-2026','苹果'],['11','13','154 厘米','16-02-2026','香蕉'],['12','12','150 厘米','17-02-2026','芒果']];
+var ANS={'5-0':'重复：和第 2 行一模一样','3-1':'缺失：年龄空着','2-2':'单位不统一：用了米，其他人用厘米','6-1':'不可能的数值：150 岁','4-4':'标签写错：“苹困”应该是“苹果”','7-3':'日期格式不统一'},FL={};
+function tbl(show){var h='<thead><tr>'+H.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr></thead><tbody>';D.forEach(function(r,i){h+='<tr>';r.forEach(function(c,j){var k=i+'-'+j,cls='c'+(FL[k]?' flag':'');if(show){if(ANS[k]&&FL[k])cls+=' ok';else if(ANS[k])cls+=' miss'}h+='<td class="'+cls+'" data-k="'+k+'" tabindex="0" role="button" aria-pressed="'+(FL[k]?'true':'false')+'">'+(c||'　')+'</td>'});h+='</tr>'});$('tbl').innerHTML=h+'</tbody>';
+$('tbl').querySelectorAll('td.c').forEach(function(td){function t(){var k=td.getAttribute('data-k');if(FL[k])delete FL[k];else FL[k]=1;tbl(false)}td.onclick=t;td.onkeydown=function(e){if(e.key=='Enter'||e.key==' '){e.preventDefault();t()}}})}
+function rowOf(k){return k.split('-')[0]}
+$('check').onclick=function(){var ok=0,wrong=0;Object.keys(FL).forEach(function(k){var hit=Object.keys(ANS).some(function(a){return a==k||(a=='5-0'&&rowOf(k)=='5')});if(hit)ok++;else wrong++});var n=$('n2');n.className='note '+(ok>=6&&!wrong?'good':'');n.textContent='找对了 '+Math.min(ok,6)+' 个'+(wrong?'，另外 '+wrong+' 个格子其实没问题':'')+'。'+(ok>=6&&!wrong?'全部找到，你是清洗高手！':'')};
+$('reveal').onclick=function(){tbl(true);$('n2').className='note';$('n2').innerHTML=Object.keys(ANS).map(function(k){return '第 '+(+rowOf(k)+1)+' 行：'+ANS[k]}).join('<br>')};
+$('reset2').onclick=function(){FL={};tbl(false);$('n2').className='note';$('n2').textContent='找到了 0 个。'};
+tbl(false);
+/* ---- 4 privacy ---- */
+var A=[['m','生日月份',function(){return 1+Math.floor(rnd()*12)},function(v){return v+'月'}],['s','性别',function(){return rnd()<.5?'男':'女'},function(v){return v}],['z','住的区',function(){return ['东','西','南','北','中'][Math.floor(rnd()*5)]},function(v){return v+'区'}],['g','戴眼镜',function(){return rnd()<.45?'戴':'不戴'},function(v){return v+'眼镜'}],['w','上学方式',function(){return ['走路','巴士','地铁'][Math.floor(rnd()*3)]},function(v){return v}]];
+var PP=[];for(var i=0;i<40;i++){var o={};A.forEach(function(a){o[a[0]]=a[2]()});PP.push(o)}
+var ON={};(function(){var r=$('attrs');A.forEach(function(a){var l=document.createElement('label');l.className='tg';l.innerHTML='<input type="checkbox" data-a="'+a[0]+'"> '+a[1];l.querySelector('input').onchange=function(e){if(e.target.checked)ON[a[0]]=1;else delete ON[a[0]];priv()};r.appendChild(l)})})();
+function priv(){var keys=A.filter(function(a){return ON[a[0]]}),cnt={};PP.forEach(function(p){var k=keys.map(function(a){return p[a[0]]}).join('|');cnt[k]=(cnt[k]||0)+1});var u=0,h='';PP.forEach(function(p,i){var k=keys.map(function(a){return p[a[0]]}).join('|'),un=keys.length&&cnt[k]==1;if(un)u++;h+='<div class="p'+(un?' u':'')+'"><b>'+(i+1)+'</b><br>'+(keys.length?keys.map(function(a){return a[3](p[a[0]])}).join('<br>'):'？')+'</div>'});$('people').innerHTML=h;$('uniq').textContent=u;$('grp').textContent=Object.keys(cnt).length;$('pct').textContent=Math.round(u/40*100)+'%'}
+priv();
+</script>
+
+</body></html>
