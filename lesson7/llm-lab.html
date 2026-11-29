@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大模型原理实验室</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap">
+<style>
+:root{--bg:#fff6e5;--fg:#1a1f4b;--card:#fffdf8;--line:#e6dcc6;--soft:#5a5f8a;--accent:#e85d00;--btn:#1a1f4b;--btnfg:#fff6e5;--chip:#e3ebff;--ok:#1c8c4e;--okbg:#dff5e3;--bad:#d63333;--badbg:#ffe1e1;--hi:#fff0b8;--bar:#1f55c9;--mute:#c9c3b3;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12152e;--fg:#f3ecdc;--card:#1b1f40;--line:#2e3463;--soft:#b8bce0;--accent:#ff9a4a;--btn:#ffd23f;--btnfg:#1a1f4b;--chip:#28306a;--ok:#5fd393;--okbg:#173a2a;--bad:#ff7d7d;--badbg:#3d1d24;--hi:#3d3412;--bar:#6f9bff;--mute:#4a4f78;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12152e;--fg:#f3ecdc;--card:#1b1f40;--line:#2e3463;--soft:#b8bce0;--accent:#ff9a4a;--btn:#ffd23f;--btnfg:#1a1f4b;--chip:#28306a;--ok:#5fd393;--okbg:#173a2a;--bad:#ff7d7d;--badbg:#3d1d24;--hi:#3d3412;--bar:#6f9bff;--mute:#4a4f78;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.55}
+.wrap{max-width:1200px;margin:0 auto;padding-block:20px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.12em;font-size:13px}
+h1{font-size:clamp(28px,5vw,44px);margin:4px 0 6px;line-height:1.2}
+.lead{color:var(--soft);margin:0 0 14px;max-width:75ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.tabs a{background:var(--chip);color:var(--fg);text-decoration:none;font-weight:700;padding:8px 14px;border-radius:999px;font-size:15px}
+.tabs a[aria-current="true"]{background:var(--btn);color:var(--btnfg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:0 0 16px;min-width:0}
+.card h2{margin:0 0 6px;font-size:24px}.card h3{margin:0 0 8px;font-size:18px}
+.hint{color:var(--soft);font-size:15px;margin:0 0 10px}
+.q{background:var(--hi);border-radius:12px;padding:10px 14px;font-size:15px;margin:10px 0 0}
+button,select{font:inherit;font-weight:700;border:0;border-radius:12px;padding:8px 14px;cursor:pointer;background:var(--chip);color:var(--fg);min-height:42px}
+button.main{background:var(--btn);color:var(--btnfg)}
+button.on{background:var(--accent);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+textarea{font:inherit;font-size:15px;width:100%;min-height:150px;border:2px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;padding:10px}
+input[type=text]{font:inherit;font-size:18px;border:2px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;padding:6px 12px;min-width:0}
+input[type=range]{accent-color:var(--accent);width:140px;max-width:100%}
+.badge{display:inline-block;background:var(--chip);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;color:var(--soft)}
+.out div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:20px;font-weight:700;margin-bottom:8px;word-break:break-all}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.stat div{background:var(--chip);border-radius:14px;padding:10px 12px}.stat b{display:block;font-size:26px}.stat span{font-size:13px;color:var(--soft);font-weight:700}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}th{color:var(--soft);font-size:13px}
+.tw{overflow-x:auto}
+.barw{display:block;height:18px;background:var(--line);border-radius:9px;overflow:hidden;min-width:60px}
+.bar{display:block;height:100%;background:var(--bar);border-radius:9px;transition:width .3s}
+.bar.cut{background:var(--mute)}
+.sent{display:flex;flex-wrap:wrap;gap:4px;font-size:30px;font-weight:900;margin:8px 0}
+.sent span{border-radius:10px;padding:2px 8px;min-width:1.4em;text-align:center;border:2px solid transparent}
+.sent span.cur{border-color:var(--accent)}
+.sent span.hid{color:transparent;background:var(--line)}
+.sent button{font-size:28px;font-weight:900;min-height:0;padding:2px 10px;background:var(--chip)}
+.sent button.sel{background:var(--accent);color:#fff}
+svg text{font-family:inherit}
+.chat{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.msg{max-width:85%;border-radius:14px;padding:6px 12px;font-size:17px}
+.msg.u{align-self:flex-end;background:var(--chip)}.msg.b{align-self:flex-start;background:var(--okbg)}
+.msg i{font-style:normal}.msg i.out{color:var(--mute);text-decoration:line-through}
+.kbd{font-family:Consolas,Menlo,monospace;background:var(--chip);border-radius:6px;padding:1px 6px}
+</style>
+</head><body><a href="./" style="position:fixed;right:max(10px,env(safe-area-inset-right,0px));top:max(10px,env(safe-area-inset-top,0px));z-index:999;background:#1a1f4b;color:#fff6e5;font:700 14px sans-serif;padding:8px 14px;border-radius:999px;text-decoration:none;opacity:.85">← 返回本课</a><div class="wrap">
+<div class="eyebrow">AI 探险队 · 第 7 课 · 中学版 · 大模型揭秘</div>
+<h1>大模型原理实验室</h1>
+<p class="lead">六个实验，亲手拆开语言模型：从“数一数”的统计模型，到词向量、注意力、Softmax 和上下文窗口。不用登录，不联网。标“示意”的数字是老师设计的教学数据。</p>
+<nav class="tabs" id="tabs"><a href="#ngram">① N 元训练场</a><a href="#surprise">② 惊讶值与损失</a><a href="#softmax">③ Softmax 调音台</a><a href="#embed">④ 词向量地图</a><a href="#attn">⑤ 注意力探照灯</a><a href="#ctx">⑥ 上下文窗口</a></nav>
+
+<section id="v-ngram">
+<div class="card"><h2>① N 元训练场：用你的文字训练一个语言模型</h2>
+<p class="hint">模型只看前面 <b>n 个字</b>，数一数后面跟什么字，再按概率抽。n 越大，句子越通顺吗？代价是什么？可以把下面的语料换成你自己的文字（一行一句）。</p>
+<div class="grid2">
+<div><textarea id="corpus" aria-label="训练语料"></textarea><div class="row" style="margin-top:8px"><button class="main" id="train">重新训练</button><button id="reset">恢复默认语料</button><span class="badge" id="csize"></span></div></div>
+<div><div class="row"><span class="badge">看前面几个字 n</span><input type="range" id="n" min="1" max="4" value="2"><b id="nval">2</b><span class="badge">开头</span><input type="text" id="gstart" value="我们" style="width:7em"><button class="main" id="gen">生成 5 句</button></div>
+<div class="out" id="gout" style="margin-top:10px"></div>
+<div class="stat"><div><b id="s1">0</b><span>见过的“上下文”种类</span></div><div><b id="s2">0%</b><span>生成的句子和原文一模一样</span></div><div><b id="s3">0%</b><span>测试句里没见过的上下文</span></div></div>
+</div></div>
+<p class="q">实验：n=1、2、3、4 各生成 5 句。① n 越大，句子越通顺还是越像“背书”？② 测试句“小鸟在图书馆里踢足球。”里，没见过的上下文比例怎么变？③ 这说明为什么只靠“数一数”做不出大模型？</p></div>
+</section>
+
+<section id="v-surprise" hidden>
+<div class="card"><h2>② 惊讶值与损失：怎么给语言模型打分？</h2>
+<p class="hint">每到一个字，看模型给“真正的下一个字”多少概率。概率越低，模型越<b>惊讶</b>。惊讶值 = −log₂(概率)，单位是“比特”。所有字的平均惊讶值，就是训练时要变小的<b>损失（loss）</b>。</p>
+<div class="row"><span class="badge">测试句</span><select id="tsent"></select><span class="badge">模型看前面</span><select id="sn"><option value="1">1 个字</option><option value="2" selected>2 个字</option><option value="3">3 个字</option></select><button class="main" id="step">下一个字 ▶</button><button id="all">全部揭晓</button><button id="restart">重来</button></div>
+<div class="sent" id="ssent"></div>
+<div class="grid2"><div class="tw"><table><thead><tr><th>位置</th><th>真正的字</th><th>模型给的概率</th><th>惊讶值（比特）</th></tr></thead><tbody id="stab"></tbody></table></div>
+<div><div class="stat"><div><b id="loss">–</b><span>平均惊讶值 = 损失</span></div><div><b id="ppl">–</b><span>困惑度：像在几个字里瞎猜</span></div></div>
+<h3 style="margin-top:14px">三种模型比一比（整句损失）</h3><div class="tw"><table><thead><tr><th>模型</th><th>损失（比特/字）</th><th></th></tr></thead><tbody id="cmp"></tbody></table></div></div></div>
+<p class="q">先让全班猜下一个字，再点“下一个字”看模型猜得怎样。想一想：① 哪种模型损失最低？② 换成“没读过”的测试句，损失怎么变？③ 训练大模型，就是不断调整参数，让几万亿个字的平均惊讶值变小。</p></div>
+</section>
+
+<section id="v-softmax" hidden>
+<div class="card"><h2>③ Softmax 调音台：从“打分”到“概率”，再到“抽签”</h2>
+<p class="hint">大模型最后一层给词表里每个词元一个<b>分数</b>（logit）。Softmax 把分数变成加起来等于 100% 的概率：p = e<sup>z/T</sup> ÷ Σe<sup>z/T</sup>。再用 Top-k / Top-p 去掉不靠谱的候选，最后抽签。</p>
+<p style="font-size:24px;font-weight:900;margin:6px 0 10px">小猫喜欢吃 ＿</p>
+<div class="grid2"><div><div id="logits"></div>
+<div class="row" style="margin-top:10px"><span class="badge">温度 T</span><input type="range" id="T" min="0.1" max="3" step="0.1" value="1"><b id="Tv">1.0</b></div>
+<div class="row"><span class="badge">Top-k</span><input type="range" id="K" min="1" max="6" value="6"><b id="Kv">6</b><span class="badge">Top-p</span><input type="range" id="P" min="0.1" max="1" step="0.05" value="1"><b id="Pv">1.00</b></div>
+<div class="row" style="margin-top:6px"><button id="pre1">贪心（只选第一）</button><button id="pre2">常见设置</button><button id="pre3">放飞自我</button></div></div>
+<div><div class="tw"><table><thead><tr><th>候选</th><th>分数 z</th><th>概率</th><th style="width:40%"></th></tr></thead><tbody id="stable"></tbody></table></div>
+<div class="row" style="margin-top:10px"><button class="main" id="draw50">抽 50 次</button><span class="hint" style="margin:0" id="drawres"></span></div></div></div>
+<p class="q">实验：① 把“书”的分数拖到最高，会发生什么？② 温度 0.1 和 3 时，概率条有什么不同？③ Top-p = 0.8 时，哪些候选被“剪掉”（灰色）？为什么聊天助手常用 Top-p 防止胡说？</p></div>
+</section>
+
+<section id="v-embed" hidden>
+<div class="card"><h2>④ 词向量地图：意思相近的词，住得也近</h2>
+<p class="hint">大模型先把每个词元变成一串数字（向量），像地图上的坐标。训练以后，意思相近的词靠得近，而且“方向”也有意义。这里用 2 维示意，真实模型有几千维。点一个词，看它的邻居。</p>
+<div class="grid2"><div><svg id="map" viewBox="0 0 520 440" style="width:100%;max-width:560px;background:var(--bg);border:1px solid var(--line);border-radius:16px" role="img" aria-label="词向量二维示意图"></svg></div>
+<div><h3>最近的邻居</h3><p id="nb" class="hint">点地图上的词</p>
+<h3 style="margin-top:12px">词向量算术：A − B + C = ?</h3>
+<div class="row"><select id="ea"></select><b>−</b><select id="eb"></select><b>+</b><select id="ec"></select><button class="main" id="ego">算一算</button></div>
+<p id="eres" style="font-size:22px;font-weight:900;margin:10px 0"></p>
+<div class="row"><button id="ex1">国王 − 男人 + 女人</button><button id="ex2">北京 − 中国 + 日本</button><button id="ex3">小狗 − 狗 + 猫</button></div>
+<p class="q">想一想：① 为什么“国王 − 男人 + 女人”会落在“女王”旁边？② 词向量是谁设计的？（答案：没人设计，是预训练时为了猜下一个字，自己学出来的。）③ 训练语料里有偏见，词向量会怎样？</p></div></div></div>
+</section>
+
+<section id="v-attn" hidden>
+<div class="card"><h2>⑤ 注意力探照灯：每个词元在“看”谁？</h2>
+<p class="hint">点句子里的一个词元，看它在前文里把注意力分给了谁（越亮越多）。大模型只能往<b>前</b>看。权重是示意数据。</p>
+<div class="row"><select id="asent"></select></div>
+<div class="sent" id="atok"></div>
+<svg id="aviz" viewBox="0 0 1000 120" style="width:100%;height:auto" aria-label="注意力连线"></svg>
+<p id="aexp" style="font-size:18px;font-weight:700;min-height:2em"></p>
+<div class="grid2"><div class="q" style="margin:0"><b>Q · K · V 打个比方（图书馆找书）</b><br>Q（查询）：我手里的“问题卡”——“它”指的是谁？<br>K（键）：每本书脊上的“标签”——“我是一个可以被拿的东西”<br>V（值）：书里的“内容”。问题卡和标签越匹配，就从那本书里拿越多内容。</div>
+<div class="q" style="margin:0"><b>真实大模型</b><br>每一层有几十个“注意力头”，每个头关注不同的东西（指代、语法、前后呼应……）。几十层叠起来，就能理解很长的文字。</div></div></div>
+</section>
+
+<section id="v-ctx" hidden>
+<div class="card"><h2>⑥ 上下文窗口：大模型的“短期记忆”</h2>
+<p class="hint">大模型本身<b>不记得</b>你。每次回答，它把整段对话重新读一遍，但最多只能读<b>窗口</b>里的词元。超出窗口的内容，就像从来没说过。（这里用“字数”代替词元数。）</p>
+<div class="row"><span class="badge">窗口大小</span><input type="range" id="W" min="10" max="120" step="5" value="40"><b id="Wv">40</b> 字</div>
+<div class="chat" id="chat"></div>
+<div class="row" style="margin-top:12px"><button class="main" id="ask1">问：我叫什么名字？</button><button id="ask2">问：我最喜欢什么颜色？</button><button id="ask3">问：我养了什么宠物？</button></div>
+<p id="cans" style="font-size:20px;font-weight:900;margin:10px 0 0"></p>
+<p class="q">实验：把窗口从 120 慢慢调小，什么时候它忘了你的名字？真实大模型的窗口有几万到上百万个词元，但仍然有限。所以长对话里，重要的事要再说一遍；有的产品会另外做“记忆”功能，把要点存起来。</p></div>
+</section>
+</div>
+<script>
+function $(i){return document.getElementById(i)}
+function el(t,c,txt){var e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e}
+var DEF=["今天天气很好，我们去操场跑步。","今天天气很热，我们去游泳。","今天天气不好，下雨了。","今天天气很冷，要多穿衣服。","明天天气很好，我们去公园玩。","下雨了，记得带伞。","下雨天，我们在教室里看书。","太阳出来了，天气很好。","我们学校很大，有一个大操场。","我们学校的图书馆有很多书。","我们在图书馆里看书。","我们在教室里上课。","老师在教室里讲故事。","老师说今天要考试。","同学们在操场上踢足球。","同学们在操场上跑步。","下课了，同学们去操场玩。","上课了，同学们回到教室。","小猫喜欢吃鱼。","小猫在睡觉。","小猫在花园里玩。","小狗喜欢吃骨头。","小狗在花园里跑来跑去。","小狗和小猫是好朋友。","小鸟在树上唱歌。","小鸟飞到天上去了。","小兔喜欢吃胡萝卜。","小兔跑得很快。","我喜欢吃苹果。","我喜欢吃面条。","我喜欢看书。","我喜欢踢足球。","我喜欢画画。","妈妈做的饭很好吃。","妈妈说要早点睡觉。","爸爸喜欢看报纸。","爸爸带我去公园玩。","我们一起去吃饭。","我们一起去公园玩。","人工智能可以听懂我们说的话。","人工智能可以认出图片里的猫。","人工智能是一种很有用的工具。","机器人可以帮我们做事。","机器人在工厂里工作。","大模型可以回答问题。","大模型会猜下一个字。","大模型有时候会说错。","今天是星期一，我们要上学。","今天是星期六，我们不上学。","晚上我们一起看星星。","月亮出来了，天黑了。","天黑了，我们回家吃饭。","我们回家写作业。","我写完作业去画画。","新加坡的天气一年四季都很热。","新加坡有很多好吃的小吃。","我最喜欢吃海南鸡饭。","我们坐地铁去学校。","周末我们去植物园散步。","植物园里有很多花和树。","科学课上我们做了一个实验。","实验要注意安全。","数学课上老师教我们画图。","我们用电脑学习编程。","编程可以做出好玩的游戏。","小明喜欢踢足球，也喜欢画画。","小红喜欢看书，也喜欢唱歌。","下课以后，我们在操场上玩。","放学以后，我和妈妈一起回家。"];
+// ===== n-gram core
+function build(sents,n){var M={},seen={};sents.forEach(function(s){var a=Array(n).fill("^").concat(s.split("")).concat(["$"]);seen[s]=1;for(var i=n;i<a.length;i++){var k=a.slice(i-n,i).join("");(M[k]=M[k]||{})[a[i]]=(M[k][a[i]]||0)+1}});return {M:M,n:n,seen:seen}}
+function pick(o){var t=0,k;for(k in o)t+=o[k];var r=Math.random()*t;for(k in o){r-=o[k];if(r<=0)return k}return k}
+function genOne(m,start){var s=start,a=Array(m.n).fill("^").concat(start.split(""));for(var g=0;g<40;g++){var k=a.slice(a.length-m.n).join("");var o=m.M[k];if(!o)return s+"……（没见过“"+k.replace(/\^/g,"")+"”，卡住了）";var c=pick(o);if(c=="$")return s;s+=c;a.push(c)}return s}
+var SENTS=DEF.slice();
+function corpusSents(){return $("corpus").value.split(/\n+/).map(function(x){return x.trim()}).filter(Boolean)}
+function ngStats(){var n=+$("n").value,m=build(SENTS,n);$("s1").textContent=Object.keys(m.M).length;
+var test="小鸟在图书馆里踢足球。",a=Array(n).fill("^").concat(test.split("")),miss=0,tot=0;for(var i=n;i<a.length;i++){tot++;if(!m.M[a.slice(i-n,i).join("")])miss++}$("s3").textContent=Math.round(miss/tot*100)+"%";return m}
+function gen(){var m=ngStats(),st=$("gstart").value.trim()||"我们",box=$("gout"),same=0;box.textContent="";for(var i=0;i<5;i++){var s=genOne(m,st);if(m.seen[s])same++;var d=el("div",null,(i+1)+"．"+s);if(m.seen[s])d.appendChild(el("span","badge"," 原文"));box.appendChild(d)}$("s2").textContent=Math.round(same/5*100)+"%"}
+$("corpus").value=DEF.join("\n");$("csize").textContent=DEF.length+" 句";
+$("train").addEventListener("click",function(){SENTS=corpusSents();$("csize").textContent=SENTS.length+" 句";gen()});
+$("reset").addEventListener("click",function(){$("corpus").value=DEF.join("\n");SENTS=DEF.slice();$("csize").textContent=DEF.length+" 句";gen()});
+$("n").addEventListener("input",function(){$("nval").textContent=this.value;ngStats()});$("gen").addEventListener("click",gen);
+// ===== surprise
+var TS=["我们在操场上踢足球。","小猫喜欢吃鱼。","今天天气很好。","小狗在图书馆里唱歌。","恐龙喜欢吃冰淇淋。"];
+TS.forEach(function(s,i){var o=el("option",null,s+(i<3?"（像读过的）":"（没读过）"));o.value=i;$("tsent").appendChild(o)});
+var V=(function(){var v={};DEF.join("").split("").forEach(function(c){v[c]=1});v["$"]=1;return Object.keys(v).length})();
+function probOf(models,n,ctx,c){// interpolated with backoff + add-0.05 smoothing
+var lam=[0.6,0.25,0.1,0.05],p=0,w=0;for(var k=n;k>=1;k--){var m=models[k],a=Array(k).fill("^").concat(ctx.split("")),key=a.slice(a.length-k).join(""),o=m.M[key];if(o){var t=0;for(var q in o)t+=o[q];var l=lam[n-k];p+=l*((o[c]||0)/t);w+=l}}
+var uni=models.U,ut=models.UT,lu=1-w;p+=lu*(((uni[c]||0)+0.05)/(ut+0.05*V));return Math.max(p,1e-6)}
+var MODELS=null;function mk(){MODELS={1:build(DEF,1),2:build(DEF,2),3:build(DEF,3),U:{},UT:0};DEF.forEach(function(s){(s+"$").split("").forEach(function(c){MODELS.U[c]=(MODELS.U[c]||0)+1;MODELS.UT++})})}
+var sp=0;function sentLoss(s,n){var t=0;for(var i=0;i<s.length;i++)t+=-Math.log2(probOf(MODELS,n,s.slice(0,i),s[i]));return t/s.length}
+function drawSurprise(){var s=TS[+$("tsent").value],n=+$("sn").value,box=$("ssent");box.textContent="";s.split("").forEach(function(c,i){var e=el("span",i<sp?"":(i==sp?"hid cur":"hid"),c);box.appendChild(e)});
+var tb=$("stab");tb.textContent="";var tot=0;for(var i=0;i<sp;i++){var p=probOf(MODELS,n,s.slice(0,i),s[i]),b=-Math.log2(p);tot+=b;var tr=el("tr");[i+1,s[i],(p*100<0.1?"<0.1":(p*100).toFixed(1))+"%",b.toFixed(1)].forEach(function(v,j){var td=el("td",null,String(v));if(j==3&&b>6){td.style.color="var(--bad)";td.style.fontWeight=900}tr.appendChild(td)});tb.appendChild(tr)}
+$("loss").textContent=sp?(tot/sp).toFixed(2):"–";$("ppl").textContent=sp?Math.round(Math.pow(2,tot/sp)):"–";
+var cmp=$("cmp");cmp.textContent="";[1,2,3].forEach(function(k){var L=sentLoss(s,k),tr=el("tr");tr.appendChild(el("td",null,"看前 "+k+" 个字"));tr.appendChild(el("td",null,L.toFixed(2)));var td=el("td"),bw=el("span","barw"),br=el("span","bar");br.style.width=Math.min(100,L/12*100)+"%";bw.appendChild(br);td.appendChild(bw);tr.appendChild(td);cmp.appendChild(tr)})}
+$("step").addEventListener("click",function(){var s=TS[+$("tsent").value];if(sp<s.length){sp++;drawSurprise()}});
+$("all").addEventListener("click",function(){sp=TS[+$("tsent").value].length;drawSurprise()});
+$("restart").addEventListener("click",function(){sp=0;drawSurprise()});
+$("tsent").addEventListener("change",function(){sp=0;drawSurprise()});$("sn").addEventListener("change",drawSurprise);
+// ===== softmax
+var CAND=[["鱼",3.0],["肉",2.0],["猫粮",1.6],["饭",1.0],["花",0.0],["书",-0.8]];
+CAND.forEach(function(c,i){var r=el("div","row");r.appendChild(el("b",null,c[0])).style.minWidth="3em";var s=el("input");s.type="range";s.min=-3;s.max=5;s.step=0.1;s.value=c[1];s.setAttribute("aria-label",c[0]+" 的分数");var v=el("span","badge",c[1].toFixed(1));s.addEventListener("input",function(){c[1]=+s.value;v.textContent=c[1].toFixed(1);soft()});r.appendChild(s);r.appendChild(v);$("logits").appendChild(r)});
+function probs(){var T=+$("T").value,K=+$("K").value,P=+$("P").value,mx=Math.max.apply(null,CAND.map(function(c){return c[1]}));var e=CAND.map(function(c){return Math.exp((c[1]-mx)/T)}),s=e.reduce(function(a,b){return a+b},0),p=e.map(function(v){return v/s});
+var idx=p.map(function(v,i){return i}).sort(function(a,b){return p[b]-p[a]}),keep={},cum=0;idx.forEach(function(i,r){if(r<K&&(cum<P||r==0)){keep[i]=1;cum+=p[i]}});var ks=0;for(var i in keep)ks+=p[i];return{p:p,keep:keep,f:p.map(function(v,i){return keep[i]?v/ks:0})}}
+function soft(){$("Tv").textContent=(+$("T").value).toFixed(1);$("Kv").textContent=$("K").value;$("Pv").textContent=(+$("P").value).toFixed(2);var r=probs(),tb=$("stable");tb.textContent="";
+CAND.forEach(function(c,i){var tr=el("tr");tr.appendChild(el("td",null,c[0]));tr.appendChild(el("td",null,c[1].toFixed(1)));tr.appendChild(el("td",null,r.keep[i]?(r.f[i]*100).toFixed(1)+"%":"剪掉"));var td=el("td"),bw=el("span","barw"),br=el("span","bar"+(r.keep[i]?"":" cut"));br.style.width=(r.keep[i]?r.f[i]:r.p[i])*100+"%";bw.appendChild(br);td.appendChild(bw);tr.appendChild(td);if(!r.keep[i])tr.style.opacity=.55;tb.appendChild(tr)});$("drawres").textContent=""}
+["T","K","P"].forEach(function(k){$(k).addEventListener("input",soft)});
+function preset(t,k,p){$("T").value=t;$("K").value=k;$("P").value=p;soft()}
+$("pre1").addEventListener("click",function(){preset(0.1,1,1)});$("pre2").addEventListener("click",function(){preset(0.7,6,0.9)});$("pre3").addEventListener("click",function(){preset(2.5,6,1)});
+$("draw50").addEventListener("click",function(){var r=probs(),cnt=CAND.map(function(){return 0});for(var j=0;j<50;j++){var x=Math.random(),a=0;for(var i=0;i<CAND.length;i++){a+=r.f[i];if(x<=a){cnt[i]++;break}}}$("drawres").textContent="结果："+CAND.map(function(c,i){return c[0]+" "+cnt[i]}).filter(function(s,i){return cnt[i]}).join("，")});
+// ===== embedding map (示意坐标)
+var EMB={"猫":[1.6,8.2],"狗":[2.4,8.6],"小猫":[1.4,7.2],"小狗":[2.2,7.6],"老虎":[0.8,9.2],"狮子":[1.5,9.5],"鱼":[3.2,7.4],
+"苹果":[7.4,8.4],"香蕉":[8.2,8.8],"榴莲":[8.8,8.0],"西瓜":[7.8,9.4],
+"汽车":[7.2,2.0],"巴士":[8.0,2.6],"地铁":[8.8,1.8],"飞机":[8.6,3.4],
+"男人":[1.0,1.2],"女人":[3.0,1.2],"国王":[1.0,3.2],"女王":[3.0,3.2],"男孩":[1.0,0.3],"女孩":[3.0,0.3],
+"中国":[4.6,5.0],"北京":[5.4,4.2],"日本":[5.8,6.6],"东京":[6.6,5.8],"法国":[3.4,6.2],"巴黎":[4.2,5.4]};
+var W2=Object.keys(EMB),sel=null;function X(v){return 30+v[0]*48}function Y(v){return 420-v[1]*40}
+function drawMap(hl){var s=$("map");s.textContent="";var NS="http://www.w3.org/2000/svg";
+if(hl&&hl.line){var l=document.createElementNS(NS,"line");l.setAttribute("x1",X(hl.line[0]));l.setAttribute("y1",Y(hl.line[0]));l.setAttribute("x2",X(hl.line[1]));l.setAttribute("y2",Y(hl.line[1]));l.setAttribute("stroke","var(--accent)");l.setAttribute("stroke-width","3");l.setAttribute("stroke-dasharray","6 4");s.appendChild(l)}
+W2.forEach(function(w){var v=EMB[w],g=document.createElementNS(NS,"g");g.style.cursor="pointer";var c=document.createElementNS(NS,"circle");c.setAttribute("cx",X(v));c.setAttribute("cy",Y(v));c.setAttribute("r",hl&&hl.on&&hl.on.indexOf(w)>=0?9:6);c.setAttribute("fill",hl&&hl.on&&hl.on.indexOf(w)>=0?"var(--accent)":"var(--bar)");
+var t=document.createElementNS(NS,"text");t.setAttribute("x",X(v)+10);t.setAttribute("y",Y(v)+6);t.setAttribute("font-size","20");t.setAttribute("font-weight","800");t.setAttribute("fill","currentColor");t.textContent=w;g.appendChild(c);g.appendChild(t);g.addEventListener("click",function(){nbr(w)});s.appendChild(g)});
+if(hl&&hl.pt){var c2=document.createElementNS(NS,"circle");c2.setAttribute("cx",X(hl.pt));c2.setAttribute("cy",Y(hl.pt));c2.setAttribute("r",14);c2.setAttribute("fill","none");c2.setAttribute("stroke","var(--ok)");c2.setAttribute("stroke-width","4");s.appendChild(c2)}}
+$("map").style.color="var(--fg)";
+function dist(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])}
+function nbr(w){var v=EMB[w],l=W2.filter(function(x){return x!=w}).sort(function(a,b){return dist(EMB[a],v)-dist(EMB[b],v)}).slice(0,3);$("nb").textContent="“"+w+"”最近的邻居："+l.map(function(x){return x+"（距离 "+dist(EMB[x],v).toFixed(1)+"）"}).join("，");drawMap({on:[w].concat(l)})}
+["ea","eb","ec"].forEach(function(id){W2.forEach(function(w){var o=el("option",null,w);o.value=w;$(id).appendChild(o)})});
+function arith(a,b,c){$("ea").value=a;$("eb").value=b;$("ec").value=c;var A=EMB[a],B=EMB[b],C=EMB[c],r=[A[0]-B[0]+C[0],A[1]-B[1]+C[1]];var best=W2.filter(function(x){return [a,b,c].indexOf(x)<0}).sort(function(p,q){return dist(EMB[p],r)-dist(EMB[q],r)})[0];
+$("eres").textContent=a+" − "+b+" + "+c+" ≈ "+best+"（距离 "+dist(EMB[best],r).toFixed(1)+"）";drawMap({on:[a,b,c,best],pt:r,line:[C,r]})}
+$("ea").value="国王";$("eb").value="男人";$("ec").value="女人";
+$("ego").addEventListener("click",function(){arith($("ea").value,$("eb").value,$("ec").value)});
+$("ex1").addEventListener("click",function(){arith("国王","男人","女人")});$("ex2").addEventListener("click",function(){arith("北京","中国","日本")});$("ex3").addEventListener("click",function(){arith("小狗","狗","猫")});
+// ===== attention (示意权重)
+var AS=[{t:["小明","把","书","放进","书包","，","然后","把","它","拿出来"],w:{8:{2:.46,4:.22,0:.08,3:.06,7:.06,6:.04,1:.03,5:.02,8:.03},9:{8:.35,2:.25,4:.15,7:.1,6:.05,3:.05,0:.03,1:.01,5:.01},4:{3:.4,2:.25,1:.1,0:.1,4:.15}},e:{8:"“它”最关注“书”：它知道被拿出来的是书，不是书包。",9:"“拿出来”关注“它”和“书”：拿出来的是什么？",4:"“书包”关注“放进”和“书”：书被放进了书包。"}},
+{t:["我","吃","了","一个","苹果"],w:{4:{1:.55,3:.2,0:.1,2:.05,4:.1}},e:{4:"“苹果”最关注“吃”→ 这里的苹果是水果。"}},
+{t:["我","买","了","一部","苹果"],w:{4:{3:.5,1:.25,0:.08,2:.05,4:.12}},e:{4:"“苹果”最关注“一部”→ 这里的苹果更像一部手机。同一个词，看了上下文，意思就不同了。"}},
+{t:["新加坡","的","天气","一年","四季","都","很"],w:{6:{2:.45,0:.25,4:.12,3:.08,5:.06,1:.02,6:.02}},e:{6:"猜“很”后面的字时，最关注“天气”和“新加坡”→ 下一个字很可能是“热”。"}}];
+AS.forEach(function(a,i){var o=el("option",null,a.t.join(""));o.value=i;$("asent").appendChild(o)});var aq=null;
+function drawAttn(){var a=AS[+$("asent").value],box=$("atok");box.textContent="";var w=aq!=null?(a.w[aq]||def(aq)):null;
+a.t.forEach(function(t,i){var b=el("button",i===aq?"sel":"",t);if(w&&i<=aq&&i!==aq){var v=w[i]||0;b.style.background="rgba(232,93,0,"+Math.min(1,v*2.2)+")";if(v>.25)b.style.color="#fff";var sm=el("small",null,Math.round(v*100)+"%");sm.style.cssText="display:block;font-size:14px;font-weight:800";b.appendChild(sm)}if(aq!=null&&i>aq)b.style.opacity=.35;b.addEventListener("click",function(){aq=i;drawAttn()});box.appendChild(b)});
+var sv=$("aviz");sv.textContent="";var bb=box.querySelectorAll("button"),one=bb.length&&bb[0].offsetTop==bb[bb.length-1].offsetTop;sv.style.display=one?"":"none";if(w&&one){var NS="http://www.w3.org/2000/svg",bs=box.querySelectorAll("button"),br=box.getBoundingClientRect(),q=bs[aq].getBoundingClientRect(),sc=1000/br.width;
+for(var i=0;i<aq;i++){var v=w[i]||0;if(v<.04)continue;var r=bs[i].getBoundingClientRect(),x1=(r.left+r.width/2-br.left)*sc,x2=(q.left+q.width/2-br.left)*sc;var p=document.createElementNS(NS,"path");p.setAttribute("d","M"+x2+",5 Q"+(x1+x2)/2+","+(30+Math.abs(x2-x1)*0.18)+" "+x1+",5");p.setAttribute("fill","none");p.setAttribute("stroke","var(--accent)");p.setAttribute("stroke-width",1+v*22);p.setAttribute("stroke-opacity",.25+v*1.5);sv.appendChild(p);
+var t=document.createElementNS(NS,"text");t.setAttribute("x",x1);t.setAttribute("y",(30+Math.abs(x2-x1)*0.18)/2+22);t.setAttribute("text-anchor","middle");t.setAttribute("font-size","20");t.setAttribute("font-weight","800");t.setAttribute("fill","currentColor");t.textContent=Math.round(v*100)+"%";sv.appendChild(t)}}
+sv.style.color="var(--fg)";$("aexp").textContent=aq==null?"点一个词元试试（最有意思的是句子后面的词）。":(a.e[aq]||"这个词元主要关注自己和前面相邻的词（示意）。")}
+function def(i){var o={};o[i]=.4;if(i>0)o[i-1]=.3;var rest=.3/(Math.max(1,i-1));for(var j=0;j<i-1;j++)o[j]=rest;if(i==0)o[0]=1;return o}
+$("asent").addEventListener("change",function(){aq=null;drawAttn()});window.addEventListener("resize",function(){if(location.hash=="#attn")drawAttn()});
+// ===== context window
+var CH=[["u","你好！我叫小明。"],["b","你好，小明！有什么可以帮你？"],["u","我最喜欢的颜色是蓝色。"],["b","蓝色很好看！"],["u","我家养了一只小乌龟。"],["b","小乌龟很可爱！"],["u","今天下雨了，我们在教室里上体育课。"],["b","下雨天在室内运动也很好。"],["u","明天我们要去植物园参观。"],["b","祝你们玩得开心！"]];
+var FACT={ask1:["我叫小明","你叫小明！","名字"],ask2:["颜色是蓝色","你最喜欢蓝色！","颜色"],ask3:["养了一只小乌龟","你养了一只小乌龟！","宠物"]};
+function drawCtx(){var W=+$("W").value;$("Wv").textContent=W;var full=CH.map(function(m){return m[1]}).join(""),start=Math.max(0,full.length-W),pos=0,box=$("chat");box.textContent="";
+CH.forEach(function(m){var d=el("div","msg "+m[0]);m[1].split("").forEach(function(c){d.appendChild(el("i",pos++<start?"out":"",c))});box.appendChild(d)});return full.slice(start)}
+function ask(k){var win=drawCtx(),f=FACT[k],ok=win.indexOf(f[0])>=0;$("cans").textContent="模型："+(ok?f[1]+"（这句话还在窗口里）":"抱歉，我不知道你的"+f[2]+"。（那句话已经掉出窗口了）");$("cans").style.color=ok?"var(--ok)":"var(--bad)"}
+$("W").addEventListener("input",function(){drawCtx();$("cans").textContent=""});["ask1","ask2","ask3"].forEach(function(k){$(k).addEventListener("click",function(){ask(k)})});
+// ===== routing
+var KS=["ngram","surprise","softmax","embed","attn","ctx"];
+function route(){var h=location.hash.slice(1);if(KS.indexOf(h)<0)h="ngram";KS.forEach(function(k){$("v-"+k).hidden=k!=h});document.querySelectorAll("#tabs a").forEach(function(a){a.setAttribute("aria-current",a.getAttribute("href")=="#"+h?"true":"false")});if(h=="attn")drawAttn()}
+window.addEventListener("hashchange",route);mk();gen();drawSurprise();soft();drawMap();drawCtx();route();drawAttn();
+</script>
+
+</body></html>
