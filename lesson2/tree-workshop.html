@@ -1,0 +1,386 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><a href="./" style="position:fixed;right:max(10px,env(safe-area-inset-right,0px));top:max(10px,env(safe-area-inset-top,0px));z-index:999;background:#1a1f4b;color:#fff6e5;font:700 14px sans-serif;padding:8px 14px;border-radius:999px;text-decoration:none;opacity:.85">← 返回本课</a>
+<title>决策树工坊</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: a workbench — mission strip on top, then data table | tree, then the guessing game and report card. */
+:root{
+  --paper:#fbf6ec; --card:#fffdf8; --ink:#1d2350; --soft:#5d6289; --line:#e3d9c4;
+  --accent:#f0731c; --accent-ink:#ffffff; --yes:#1f8a55; --yes-bg:#ddf3e5; --no:#c9403a; --no-bg:#fbe3e1;
+  --lab-a:#2b5fd6; --lab-a-bg:#e2eaff; --lab-b:#c25a00; --lab-b-bg:#ffe8d3; --hl:#fff1b8; --test:#7b47c2; --test-bg:#efe6fb;
+  --display:"ZCOOL KuaiLe","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --body:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#171a33; --card:#20244a; --ink:#f3eee2; --soft:#b9bddc; --line:#353a6a;
+  --accent:#ff8a3d; --accent-ink:#1a1630; --yes:#5fd296; --yes-bg:#173d2c; --no:#ff7f78; --no-bg:#4a2228;
+  --lab-a:#8fb0ff; --lab-a-bg:#22305e; --lab-b:#ffb36b; --lab-b-bg:#4a3118; --hl:#4b4220; --test:#c8a6ff; --test-bg:#36285a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#171a33; --card:#20244a; --ink:#f3eee2; --soft:#b9bddc; --line:#353a6a;
+  --accent:#ff8a3d; --accent-ink:#1a1630; --yes:#5fd296; --yes-bg:#173d2c; --no:#ff7f78; --no-bg:#4a2228;
+  --lab-a:#8fb0ff; --lab-a-bg:#22305e; --lab-b:#ffb36b; --lab-b-bg:#4a3118; --hl:#4b4220; --test:#c8a6ff; --test-bg:#36285a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
+h1,h2,h3{margin:0;text-wrap:balance}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(34px,6vw,56px);line-height:1.05}
+h2{font-family:var(--display);font-weight:400;font-size:28px;line-height:1.2}
+h3{font-size:18px}
+p{margin:0}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--accent)}
+.muted{color:var(--soft);font-size:14px}
+header{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;justify-content:space-between}
+header .intro{max-width:640px;display:flex;flex-direction:column;gap:8px}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.grid2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px}
+@media (max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+button,select,input{font:inherit;color:inherit}
+.btn{border:2px solid var(--ink);background:var(--card);border-radius:999px;padding:7px 16px;font-weight:700;cursor:pointer;min-height:40px}
+.btn:hover{background:var(--hl)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.small{padding:3px 12px;min-height:32px;font-size:14px}
+.btn:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible,.tnode:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* missions */
+.missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.mission{border:2px dashed var(--line);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;background:var(--card)}
+.mission input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--yes)}
+.mission b{display:block}
+.mission .lvl{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.06em}
+.mission.done{border-style:solid;border-color:var(--yes);background:var(--yes-bg)}
+/* theme picker */
+.themes{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:700}
+.chip[aria-pressed="true"]{border-color:var(--ink);background:var(--hl)}
+/* table */
+.tablebox{overflow-x:auto;border:2px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+th,td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:center;vertical-align:middle}
+th{background:var(--paper);font-weight:700;font-size:13px}
+th input{width:100%;min-width:84px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--card);font-weight:700;font-size:13px}
+td.name input{width:100%;min-width:90px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--card)}
+.yn{border:0;border-radius:8px;width:44px;height:32px;font-weight:900;cursor:pointer}
+.yn.y{background:var(--yes-bg);color:var(--yes)}.yn.n{background:var(--no-bg);color:var(--no)}
+.lab{border:0;border-radius:8px;padding:0 10px;height:32px;font-weight:900;cursor:pointer;white-space:nowrap}
+.lab.a{background:var(--lab-a-bg);color:var(--lab-a)}.lab.b{background:var(--lab-b-bg);color:var(--lab-b)}
+.tst{width:20px;height:20px;accent-color:var(--test)}
+tr.istest td{background:var(--test-bg)}
+tr.inode td.name input{outline:3px solid var(--hl);outline-offset:-1px}
+.del{border:0;background:transparent;color:var(--soft);cursor:pointer;font-size:18px;width:32px;height:32px;border-radius:8px}
+.del:hover{background:var(--no-bg);color:var(--no)}
+.labels{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.labels input{width:110px;border:2px solid var(--line);border-radius:10px;padding:5px 8px;font-weight:700;background:var(--card)}
+/* tree */
+.treebox{overflow-x:auto;padding:6px 2px 10px}
+.tree ul{padding-top:22px;position:relative;display:flex;justify-content:center;margin:0;padding-left:0}
+.tree li{list-style:none;text-align:center;position:relative;padding:22px 6px 0}
+.tree li::before,.tree li::after{content:"";position:absolute;top:0;right:50%;border-top:3px solid var(--line);width:50%;height:22px}
+.tree li::after{right:auto;left:50%;border-left:3px solid var(--line)}
+.tree li:only-child::before,.tree li:only-child::after{display:none}
+.tree li:only-child{padding-top:0}
+.tree li:first-child::before,.tree li:last-child::after{border:0 none}
+.tree li:last-child::before{border-right:3px solid var(--line);border-radius:0 10px 0 0}
+.tree li:first-child::after{border-radius:10px 0 0 0}
+.tree ul ul::before{content:"";position:absolute;top:0;left:50%;border-left:3px solid var(--line);height:22px}
+.tree>ul{padding-top:0}
+.edge{display:inline-block;font-size:12px;font-weight:900;border-radius:6px;padding:0 6px;margin-bottom:4px}
+.edge.y{background:var(--yes-bg);color:var(--yes)}.edge.n{background:var(--no-bg);color:var(--no)}
+.tnode{display:inline-flex;flex-direction:column;gap:2px;align-items:center;border:2px solid var(--ink);border-radius:14px;padding:7px 10px;background:var(--card);cursor:pointer;min-width:96px;max-width:170px}
+.tnode .q{font-weight:900;font-size:14px;line-height:1.3}
+.tnode .cnt{font-size:12px;color:var(--soft)}
+.tnode.leaf{border-radius:22px}
+.tnode.leaf.a{background:var(--lab-a-bg);border-color:var(--lab-a)}.tnode.leaf.b{background:var(--lab-b-bg);border-color:var(--lab-b)}
+.tnode.leaf .q{font-family:var(--display);font-weight:400;font-size:20px}
+.tnode.sel{box-shadow:0 0 0 4px var(--accent)}
+.tnode.path{box-shadow:0 0 0 4px var(--hl)}
+.qbtns{display:flex;flex-wrap:wrap;gap:8px}
+.qbtn{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:6px 12px;cursor:pointer;text-align:left;font-weight:700;font-size:14px}
+.qbtn:hover{border-color:var(--ink)}
+.qbtn small{display:block;font-weight:500;color:var(--soft);font-size:12px}
+.qbtn.best{border-color:var(--yes)}
+/* score */
+.scores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.score{border-radius:14px;padding:10px 12px;background:var(--paper);border:2px solid var(--line)}
+.score .v{font-family:var(--display);font-size:32px;line-height:1.1;font-variant-numeric:tabular-nums}
+.score .k{font-size:13px;color:var(--soft)}
+.depthtbl{font-variant-numeric:tabular-nums;min-width:0}
+.depthtbl td,.depthtbl th{padding:5px 8px}
+input[type=range]{width:180px;accent-color:var(--accent)}
+/* game */
+.game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:820px){.game{grid-template-columns:minmax(0,1fr)}}
+.bubble{background:var(--paper);border:2px solid var(--ink);border-radius:20px 20px 20px 6px;padding:16px 18px;font-size:22px;font-weight:900;min-height:84px;display:flex;align-items:center}
+.bubble.guess{font-family:var(--display);font-weight:400;font-size:30px}
+.log{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.teach{border:2px dashed var(--accent);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.teach .frow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.teach input[type=text]{border:2px solid var(--line);border-radius:10px;padding:5px 8px;background:var(--card);width:160px}
+/* report card */
+.report{border:3px solid var(--ink);border-radius:20px;padding:18px;background:var(--card);display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+@media (max-width:640px){.report{grid-template-columns:minmax(0,1fr)}}
+.stamp{width:120px;height:120px;border-radius:50%;border:4px solid var(--accent);color:var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--display);font-size:22px;line-height:1.1;transform:rotate(-8deg);text-align:center}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.rgrid div{background:var(--paper);border-radius:10px;padding:8px 10px}
+.rgrid b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.note{background:var(--hl);border-radius:12px;padding:10px 12px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="intro">
+    <p class="eyebrow">AI 探险队 · 第 2 课回家任务 · 小学组和中学组都能玩</p>
+    <h1>决策树工坊</h1>
+    <p>用你家里的东西做一份数据，亲手搭一棵会判断的树，再让机器自己长一棵。最后，请家人想一样东西，看你的 AI 能不能猜中！</p>
+  </div>
+  <div class="row"><button class="btn small" id="resetAll" type="button">清空并恢复示例</button></div>
+</header>
+
+<section class="panel" aria-labelledby="mh">
+  <div class="row" style="justify-content:space-between"><h2 id="mh">今天的任务</h2><p class="muted">做完一项就打个勾（只记在这台设备上）</p></div>
+  <div class="missions" id="missions"></div>
+</section>
+
+<section class="panel" aria-labelledby="dh">
+  <div class="row" style="justify-content:space-between;align-items:flex-end">
+    <div style="display:flex;flex-direction:column;gap:4px"><h2 id="dh">① 准备数据</h2><p class="muted">每一行是一样东西。点“是 / 否”切换答案，点最后一格切换标签。勾上“考试”的行，训练时机器看不到。</p></div>
+  </div>
+  <div class="themes" role="group" aria-label="选择主题" id="themes"></div>
+  <div class="labels">
+    <span class="muted">两种标签：</span>
+    <input id="labA" aria-label="第一种标签" maxlength="6"><input id="labB" aria-label="第二种标签" maxlength="6">
+    <button class="btn small" id="addFeat" type="button">＋ 加一个问题</button>
+    <button class="btn small" id="addRow" type="button">＋ 加一样东西</button>
+  </div>
+  <div class="tablebox"><table id="dataTable"></table></div>
+  <p class="note" id="dataNote"></p>
+</section>
+
+<div class="grid2">
+<section class="panel" aria-labelledby="th">
+  <div class="row" style="justify-content:space-between"><h2 id="th">② 搭一棵树</h2>
+    <div class="row"><button class="btn small" id="grow" type="button">机器一口气长完</button><button class="btn small" id="step" type="button">让机器挑这一步</button><button class="btn small" id="clearTree" type="button">重来</button></div></div>
+  <p class="muted" id="treeHint">点树上的方框选中它，再在下面挑一个问题，把它分成“是”和“否”两堆。</p>
+  <div class="treebox"><div class="tree" id="tree"></div></div>
+  <div id="qpanel" style="display:flex;flex-direction:column;gap:8px"></div>
+  <div class="row">
+    <label class="row" style="gap:6px"><input type="checkbox" id="showErr"> 显示每个问题会错几个</label>
+    <label class="row" style="gap:6px"><input type="checkbox" id="showGini"> 中学版：显示基尼不纯度</label>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="sh">
+  <h2 id="sh">③ 看成绩</h2>
+  <div class="scores">
+    <div class="score"><div class="v" id="sTrain">–</div><div class="k">练习题正确率</div></div>
+    <div class="score"><div class="v" id="sTest">–</div><div class="k">考试题正确率</div></div>
+    <div class="score"><div class="v" id="sDepth">0</div><div class="k">树有几层问题</div></div>
+  </div>
+  <div id="testList" class="log"></div>
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <h3>树越深越好吗？</h3>
+    <div class="row"><label for="maxD">机器最多问几层：</label><input type="range" id="maxD" min="1" max="5" value="5"><b id="maxDv">5</b></div>
+    <div class="tablebox" style="border-width:1px"><table class="depthtbl" id="depthTbl"></table></div>
+    <p class="muted">考试题至少要 3 样，这张表才有意思。</p>
+  </div>
+</section>
+</div>
+
+<section class="panel" aria-labelledby="gh">
+  <div class="row" style="justify-content:space-between"><h2 id="gh">④ AI 猜猜看</h2><p class="muted" id="gameScore">猜对 0 次 / 共 0 次</p></div>
+  <div class="game">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <p>请家人在心里想一样<b id="gTopic">东西</b>，不要说出来。你的树会一个一个地问问题，然后猜答案。</p>
+      <div class="bubble" id="bubble" aria-live="polite">准备好了吗？</div>
+      <div class="row" id="gBtns"><button class="btn primary" id="gStart" type="button">开始猜！</button></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <h3>它问过的问题</h3>
+      <div class="log" id="gLog"><p class="muted">还没开始。</p></div>
+      <div class="teach" id="teach" hidden>
+        <b>教 AI 一样新东西</b>
+        <div class="frow"><label for="tName">它叫什么：</label><input type="text" id="tName" maxlength="12"></div>
+        <div id="tFeats" style="display:flex;flex-direction:column;gap:6px"></div>
+        <div class="frow"><span>正确答案：</span><span id="tLab"></span></div>
+        <div class="frow"><button class="btn primary small" id="tAdd" type="button">加进数据，重新长树</button><button class="btn small" id="tCancel" type="button">算了</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="rh">
+  <div class="row" style="justify-content:space-between"><h2 id="rh">⑤ 我的成绩单</h2><p class="muted">截图这张卡，下节课交给老师</p></div>
+  <div class="report">
+    <div class="stamp" id="stamp">决策树<br>工程师</div>
+    <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+      <div class="row" style="gap:8px"><label for="who">名字：</label><input type="text" id="who" maxlength="12" style="border:2px solid var(--line);border-radius:10px;padding:5px 8px;background:var(--card);width:160px"><span class="muted" id="today"></span></div>
+      <div class="rgrid" id="rgrid"></div>
+      <p id="rTree" style="font-size:14px"></p>
+    </div>
+  </div>
+</section>
+
+<p class="muted">示例数据只是练习用的例子，不是营养建议或天气预报。</p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+var LS='treeshop-v1';
+function load(){try{return JSON.parse(localStorage.getItem(LS)||'null')}catch(e){return null}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var toastT;function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on')},2200)}
+
+function R(name,f,y,test){return{name:name,f:f,y:y,test:!!test}}
+var PRESETS={
+ snack:{title:'零食分类',topic:'零食或食物',labels:['可以常吃','偶尔吃'],feats:['甜吗？','是油炸的吗？','是水果或蔬菜做的吗？','很咸吗？','是饮料吗？'],
+  rows:[R('苹果',[1,0,1,0,0],0),R('香蕉',[1,0,1,0,0],0),R('薯片',[0,1,1,1,0],1),R('巧克力',[1,0,0,0,0],1),R('可乐',[1,0,0,0,1],1),R('牛奶',[0,0,0,0,1],0),R('胡萝卜条',[0,0,1,0,0],0),R('炸鸡',[0,1,0,1,0],1),R('饼干',[1,0,0,0,0],1),R('无糖酸奶',[0,0,0,0,0],0),R('白开水',[0,0,0,0,1],0),R('果冻',[1,0,0,0,0],1),R('原味坚果',[0,0,0,0,0],0),R('方便面',[0,1,0,1,0],1),R('葡萄',[1,0,1,0,0],0),R('冰淇淋',[1,0,0,0,0],1),R('梨',[1,0,1,0,0],0,1),R('汽水',[1,0,0,0,1],1,1),R('炸薯条',[0,1,1,1,0],1,1),R('无糖豆浆',[0,0,0,0,1],0,1)]},
+ umbrella:{title:'带不带伞',topic:'一天的天气',labels:['带伞','不带'],feats:['有乌云吗？','预报说会下雨吗？','要走很远的路吗？','早上地面是湿的吗？','刮大风吗？'],
+  rows:[R('第 1 天',[1,1,1,0,0],0),R('第 2 天',[0,0,1,0,0],1),R('第 3 天',[1,0,0,0,1],1),R('第 4 天',[1,1,0,1,0],0),R('第 5 天',[0,1,1,0,0],0),R('第 6 天',[0,0,0,1,0],1),R('第 7 天',[1,0,1,1,0],0),R('第 8 天',[0,0,0,0,1],1),R('第 9 天',[1,1,1,1,1],0),R('第 10 天',[0,0,1,1,0],1),R('第 11 天',[1,0,0,1,0],1),R('第 12 天',[0,1,0,0,0],0),R('第 13 天',[1,1,0,0,1],0),R('第 14 天',[0,0,0,0,0],1),R('第 15 天',[1,0,1,0,0],0,1),R('第 16 天',[0,1,0,1,0],0,1),R('第 17 天',[0,0,1,0,1],1,1),R('第 18 天',[1,0,0,0,0],1,1)]},
+ custom:{title:'我自己的主题',topic:'东西',labels:['是','不是'],feats:['问题 1？','问题 2？','问题 3？'],
+  rows:[R('东西 1',[1,0,0],0),R('东西 2',[0,1,0],1),R('东西 3',[1,1,0],0),R('东西 4',[0,0,1],1)]}
+};
+var MISSIONS=[
+ ['★ 热身','用“零食分类”按“机器一口气长完”。它的第一个问题是什么？'],
+ ['★ 必做','换成你自己的主题：至少 12 样东西、3 个问题，再挑 4 样当考试题。'],
+ ['★ 必做','先自己搭一棵树，再让机器长一棵。谁的考试分数高？'],
+ ['★ 必做','和家人玩 5 次“AI 猜猜看”，猜错的就教它，记下猜对几次。'],
+ ['★★ 进阶','拖动“最多几层”，看训练和考试成绩。哪一层最好？有没有“背答案”？'],
+ ['★★★ 挑战（中学）','打开基尼不纯度：手算根节点的基尼值，和网页上的数字对一对。']
+];
+var S=load();
+function fresh(k){var p=PRESETS[k];return{theme:k,topic:p.topic,labels:p.labels.slice(),feats:p.feats.slice(),rows:p.rows.map(function(r){return{name:r.name,f:r.f.slice(),y:r.y,test:r.test}}),tree:null,missions:(S&&S.missions)||[],game:{right:0,total:0},who:(S&&S.who)||''}}
+if(!S||!S.rows){S=fresh('snack')}
+if(!S.game)S.game={right:0,total:0};
+var sel=null, maxDepth=5;
+
+/* ---------- tree logic ---------- */
+function trainIdx(){var a=[];S.rows.forEach(function(r,i){if(!r.test)a.push(i)});return a}
+function counts(idx){var c=[0,0];idx.forEach(function(i){c[S.rows[i].y]++});return c}
+function gini(c){var n=c[0]+c[1];if(!n)return 0;var p=c[0]/n,q=c[1]/n;return 1-p*p-q*q}
+function major(c,fallback){if(c[0]===c[1])return fallback;return c[0]>c[1]?0:1}
+function leaf(idx,fb){var c=counts(idx);return{idx:idx,split:null,pred:major(c,fb==null?0:fb)}}
+function splitEval(idx,fj){var Y=[],N=[];idx.forEach(function(i){(S.rows[i].f[fj]?Y:N).push(i)});var cy=counts(Y),cn=counts(N);
+ var err=Math.min(cy[0],cy[1])+Math.min(cn[0],cn[1]);var n=idx.length||1;var g=(Y.length*gini(cy)+N.length*gini(cn))/n;return{Y:Y,N:N,err:err,g:g,useful:Y.length>0&&N.length>0}}
+function doSplit(node,fj){var e=splitEval(node.idx,fj);node.split=fj;node.yes=leaf(e.Y,node.pred);node.no=leaf(e.N,node.pred)}
+function bestFeat(idx){var best=null;for(var j=0;j<S.feats.length;j++){var e=splitEval(idx,j);if(!e.useful)continue;if(!best||e.err<best.e.err||(e.err===best.e.err&&e.g<best.e.g-1e-9))best={j:j,e:e}}return best}
+function pure(idx){var c=counts(idx);return c[0]===0||c[1]===0}
+function growNode(node,d,maxd){if(d>=maxd||pure(node.idx))return;var b=bestFeat(node.idx);if(!b)return;var c=counts(node.idx);var curErr=Math.min(c[0],c[1]);if(b.e.err>=curErr&&b.e.g>=gini(c)-1e-9)return;doSplit(node,b.j);growNode(node.yes,d+1,maxd);growNode(node.no,d+1,maxd)}
+function growTree(maxd){var t=leaf(trainIdx(),0);growNode(t,0,maxd);return t}
+function depth(n){return !n||n.split==null?0:1+Math.max(depth(n.yes),depth(n.no))}
+function predict(n,f){while(n.split!=null){n=f[n.split]?n.yes:n.no}return n.pred}
+function acc(t,test){var ok=0,n=0;S.rows.forEach(function(r){if(!!r.test!==test)return;n++;if(predict(t,r.f)===r.y)ok++});return n?{ok:ok,n:n}:null}
+function rebuildIdx(n,idx){n.idx=idx;var c=counts(idx);if(n.split==null){n.pred=major(c,n.pred);return}var Y=[],N=[];idx.forEach(function(i){(S.rows[i].f[n.split]?Y:N).push(i)});if(n.split>=S.feats.length){n.split=null;delete n.yes;delete n.no;n.pred=major(c,0);return}n.pred=major(c,n.pred);rebuildIdx(n.yes,Y);rebuildIdx(n.no,N)}
+function ensureTree(){if(!S.tree)S.tree=leaf(trainIdx(),0);else rebuildIdx(S.tree,trainIdx())}
+function findPath(n,target,path){path=path||[];if(n===target)return path.concat([n]);if(n.split==null)return null;return findPath(n.yes,target,path.concat([n]))||findPath(n.no,target,path.concat([n]))}
+
+/* ---------- render: missions ---------- */
+function renderMissions(){var h='';MISSIONS.forEach(function(m,i){var d=S.missions.indexOf(i)>=0;h+='<label class="mission'+(d?' done':'')+'"><input type="checkbox" data-m="'+i+'"'+(d?' checked':'')+'><span><span class="lvl">'+esc(m[0])+'</span><b>'+esc(m[1])+'</b></span></label>'});$('missions').innerHTML=h}
+$('missions').addEventListener('change',function(e){var i=+e.target.dataset.m;var k=S.missions.indexOf(i);if(e.target.checked&&k<0)S.missions.push(i);if(!e.target.checked&&k>=0)S.missions.splice(k,1);save();renderMissions();renderReport()});
+
+/* ---------- render: data ---------- */
+function renderThemes(){var h='';['snack','umbrella','custom'].forEach(function(k){h+='<button type="button" class="chip" data-t="'+k+'" aria-pressed="'+(S.theme===k)+'">'+esc(PRESETS[k].title)+'</button>'});$('themes').innerHTML=h}
+$('themes').addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(!b)return;var k=b.dataset.t;if(k===S.theme)return;var keep={missions:S.missions,game:S.game,who:S.who};S=fresh(k);S.missions=keep.missions;S.game={right:0,total:0};S.who=keep.who;sel=null;save();renderAll();toast('换成了“'+PRESETS[k].title+'”')});
+function renderTable(){var L=S.labels,h='<thead><tr><th style="text-align:left">东西</th>';
+ S.feats.forEach(function(q,j){h+='<th><input data-fq="'+j+'" value="'+esc(q)+'" aria-label="问题 '+(j+1)+'">'+(S.feats.length>1?'<button class="del" type="button" data-fdel="'+j+'" title="删掉这个问题" aria-label="删掉问题 '+(j+1)+'">×</button>':'')+'</th>'});
+ h+='<th>标签</th><th>考试</th><th></th></tr></thead><tbody>';
+ var inNode=sel?sel.idx:[];
+ S.rows.forEach(function(r,i){h+='<tr class="'+(r.test?'istest ':'')+(inNode.indexOf(i)>=0?'inode':'')+'"><td class="name"><input data-rn="'+i+'" value="'+esc(r.name)+'" aria-label="第 '+(i+1)+' 样的名字"></td>';
+  r.f.forEach(function(v,j){h+='<td><button type="button" class="yn '+(v?'y':'n')+'" data-r="'+i+'" data-f="'+j+'" aria-label="'+esc(r.name)+'：'+esc(S.feats[j])+'">'+(v?'是':'否')+'</button></td>'});
+  h+='<td><button type="button" class="lab '+(r.y?'b':'a')+'" data-ry="'+i+'">'+esc(L[r.y])+'</button></td><td><input type="checkbox" class="tst" data-rt="'+i+'"'+(r.test?' checked':'')+' aria-label="把 '+esc(r.name)+' 当考试题"></td><td><button class="del" type="button" data-rdel="'+i+'" aria-label="删掉 '+esc(r.name)+'">×</button></td></tr>'});
+ $('dataTable').innerHTML=h+'</tbody>';
+ var tr=trainIdx().length,te=S.rows.length-tr,c=counts(trainIdx());
+ $('dataNote').innerHTML='练习题 <b>'+tr+'</b> 样（'+esc(L[0])+' '+c[0]+'，'+esc(L[1])+' '+c[1]+'）· 考试题 <b>'+te+'</b> 样。'+(tr<8?' 练习题太少，机器很难学到规律。':'')+(te<3?' 再勾几样当考试题吧。':'')+(Math.abs(c[0]-c[1])>tr*0.5&&tr>0?' 两种标签的数量差太多了（不平衡）。':'');
+ $('labA').value=L[0];$('labB').value=L[1];$('gTopic').textContent=S.topic}
+function dataChanged(){S.tree=S.tree?S.tree:null;ensureTree();save();renderTree();renderScores();renderReport()}
+$('dataTable').addEventListener('click',function(e){var t=e.target;
+ if(t.dataset.f!=null){var r=S.rows[+t.dataset.r];r.f[+t.dataset.f]=r.f[+t.dataset.f]?0:1;renderTable();dataChanged()}
+ else if(t.dataset.ry!=null){var r2=S.rows[+t.dataset.ry];r2.y=1-r2.y;renderTable();dataChanged()}
+ else if(t.dataset.rdel!=null){S.rows.splice(+t.dataset.rdel,1);sel=null;renderTable();dataChanged()}
+ else if(t.dataset.fdel!=null){var j=+t.dataset.fdel;S.feats.splice(j,1);S.rows.forEach(function(r){r.f.splice(j,1)});S.tree=null;sel=null;renderTable();dataChanged()}});
+$('dataTable').addEventListener('change',function(e){var t=e.target;if(t.dataset.rt!=null){S.rows[+t.dataset.rt].test=t.checked;renderTable();dataChanged()}});
+$('dataTable').addEventListener('input',function(e){var t=e.target;if(t.dataset.rn!=null){S.rows[+t.dataset.rn].name=t.value;save();renderTree()}if(t.dataset.fq!=null){S.feats[+t.dataset.fq]=t.value;save();renderTree();renderQ()}});
+$('labA').addEventListener('input',function(){S.labels[0]=this.value||'A';save();renderTree();renderScores()});
+$('labB').addEventListener('input',function(){S.labels[1]=this.value||'B';save();renderTree();renderScores()});
+$('labA').addEventListener('change',renderTable);$('labB').addEventListener('change',renderTable);
+$('addRow').addEventListener('click',function(){S.rows.push({name:'新东西 '+(S.rows.length+1),f:S.feats.map(function(){return 0}),y:0,test:false});renderTable();dataChanged();var ins=document.querySelectorAll('[data-rn]');ins[ins.length-1].focus();ins[ins.length-1].select()});
+$('addFeat').addEventListener('click',function(){if(S.feats.length>=8){toast('最多 8 个问题');return}S.feats.push('新问题？');S.rows.forEach(function(r){r.f.push(0)});renderTable();dataChanged();var q=document.querySelectorAll('[data-fq]');q[q.length-1].focus();q[q.length-1].select()});
+$('resetAll').addEventListener('click',function(){var b=this;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='再点一次确认清空';setTimeout(function(){b.dataset.arm='';b.textContent='清空并恢复示例'},3000);return}b.dataset.arm='';b.textContent='清空并恢复示例';S=null;S=fresh('snack');S.missions=[];sel=null;save();renderAll();toast('已恢复示例数据')});
+
+/* ---------- render: tree ---------- */
+function nodeHTML(n,edge){var L=S.labels,c=counts(n.idx),cls='tnode'+(n===sel?' sel':'')+(pathNodes.indexOf(n)>=0?' path':'');var inner;
+ if(n.split==null){cls+=' leaf '+(n.pred?'b':'a');inner='<span class="q">'+esc(L[n.pred])+'</span><span class="cnt">'+esc(L[0])+' '+c[0]+' · '+esc(L[1])+' '+c[1]+'</span>'}
+ else inner='<span class="q">'+esc(S.feats[n.split])+'</span><span class="cnt">'+c[0]+' : '+c[1]+'</span>';
+ var h='<li>'+(edge?'<span class="edge '+edge+'">'+(edge==='y'?'是':'否')+'</span><br>':'')+'<span class="'+cls+'" tabindex="0" role="button" data-node="'+nodes.length+'">'+inner+'</span>';nodes.push(n);
+ if(n.split!=null)h+='<ul>'+nodeHTML(n.yes,'y')+nodeHTML(n.no,'n')+'</ul>';return h+'</li>'}
+var nodes=[],pathNodes=[];
+function renderTree(){ensureTree();nodes=[];$('tree').innerHTML='<ul>'+nodeHTML(S.tree,null)+'</ul>';renderQ()}
+$('tree').addEventListener('click',function(e){var t=e.target.closest('[data-node]');if(!t)return;sel=nodes[+t.dataset.node];renderTree();renderTable()});
+$('tree').addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.dataset.node){e.preventDefault();e.target.click()}});
+function renderQ(){var p=$('qpanel');if(!sel){p.innerHTML='<p class="muted">先点一下树上的方框。</p>';return}
+ var c=counts(sel.idx),L=S.labels,h='<p><b>选中的这一堆：</b>'+esc(L[0])+' '+c[0]+' 样，'+esc(L[1])+' '+c[1]+' 样。'+(pure(sel.idx)?' 已经分干净了！':'')+'</p>';
+ var showE=$('showErr').checked,showG=$('showGini').checked,b=bestFeat(sel.idx);
+ if(showG)h+='<p class="muted">这一堆的基尼不纯度：'+gini(c).toFixed(3)+'（0 = 完全分干净，0.5 = 一半一半）</p>';
+ h+='<div class="qbtns">';S.feats.forEach(function(q,j){var e=splitEval(sel.idx,j);h+='<button type="button" class="qbtn'+((showE||showG)&&b&&b.j===j?' best':'')+'" data-q="'+j+'"'+(e.useful?'':' disabled')+'>'+esc(q)+(showE?'<small>分完以后错 '+e.err+' 样</small>':'')+(showG?'<small>分完以后基尼 '+e.g.toFixed(3)+'</small>':'')+(e.useful?'':'<small>分不开这一堆</small>')+'</button>'});
+ h+='</div>';if(sel.split!=null)h+='<div class="row"><button class="btn small" type="button" id="toLeaf">把它改回叶子</button></div>';p.innerHTML=h;
+ var tl=$('toLeaf');if(tl)tl.addEventListener('click',function(){sel.split=null;delete sel.yes;delete sel.no;sel.pred=major(counts(sel.idx),sel.pred);afterTree()})}
+$('qpanel').addEventListener('click',function(e){var b=e.target.closest('[data-q]');if(!b||!sel)return;doSplit(sel,+b.dataset.q);sel=sel.yes;afterTree()});
+$('showErr').addEventListener('change',renderQ);$('showGini').addEventListener('change',renderQ);
+function afterTree(){save();renderTree();renderTable();renderScores();renderReport()}
+$('grow').addEventListener('click',function(){S.tree=growTree(maxDepth);sel=null;afterTree();if(S.missions.indexOf(0)<0&&S.theme==='snack'&&S.tree.split!=null)toast('机器的第一个问题：'+S.feats[S.tree.split])});
+$('step').addEventListener('click',function(){if(!sel){sel=S.tree}if(pure(sel.idx)){toast('这一堆已经分干净了，选另一个方框');return}var b=bestFeat(sel.idx);if(!b){toast('没有问题能分开这一堆');return}doSplit(sel,b.j);toast('机器选了：'+S.feats[b.j]);sel=sel.yes;afterTree()});
+$('clearTree').addEventListener('click',function(){S.tree=null;sel=null;afterTree()});
+$('maxD').addEventListener('input',function(){maxDepth=+this.value;$('maxDv').textContent=maxDepth;S.tree=growTree(maxDepth);sel=null;afterTree()});
+
+/* ---------- render: scores ---------- */
+function pct(a){return a?Math.round(a.ok/a.n*100)+'%':'–'}
+function renderScores(){var t=S.tree,a=acc(t,false),b=acc(t,true),L=S.labels;$('sTrain').textContent=pct(a);$('sTest').textContent=pct(b);$('sDepth').textContent=depth(t);
+ var h='';S.rows.forEach(function(r){if(!r.test)return;var p=predict(t,r.f),ok=p===r.y;h+='<p>'+(ok?'<b style="color:var(--yes)">对</b>':'<b style="color:var(--no)">错</b>')+'　'+esc(r.name)+'：正确答案 '+esc(L[r.y])+'，树猜 '+esc(L[p])+'</p>'});
+ $('testList').innerHTML=h?'<h3>考试题</h3>'+h:'<p class="muted">还没有考试题。在表格里勾几样“考试”。</p>';
+ var d='<thead><tr><th>最多几层</th><th>练习题</th><th>考试题</th></tr></thead><tbody>',bestT=-1;var rows=[];for(var k=1;k<=5;k++){var g=growTree(k);rows.push([k,acc(g,false),acc(g,true),depth(g)])}
+ rows.forEach(function(r){if(r[2]&&r[2].ok/r[2].n>bestT)bestT=r[2].ok/r[2].n});
+ rows.forEach(function(r){var isB=r[2]&&r[2].ok/r[2].n===bestT;d+='<tr'+(r[0]===maxDepth?' style="background:var(--hl)"':'')+'><td>'+r[0]+(r[3]<r[0]?'（只长到 '+r[3]+' 层）':'')+'</td><td>'+pct(r[1])+'</td><td>'+pct(r[2])+(isB?' ★':'')+'</td></tr>'});
+ $('depthTbl').innerHTML=d+'</tbody>'}
+
+/* ---------- game ---------- */
+var g=null;
+function setBtns(h){$('gBtns').innerHTML=h}
+function gAsk(){var n=g.node;if(n.split==null){$('bubble').className='bubble guess';$('bubble').textContent='我猜：'+S.labels[n.pred]+'！';setBtns('<button class="btn primary" type="button" data-g="right">猜对了</button><button class="btn" type="button" data-g="wrong">猜错了</button>');return}
+ $('bubble').className='bubble';$('bubble').textContent=S.feats[n.split];setBtns('<button class="btn" type="button" data-g="y" style="border-color:var(--yes);color:var(--yes)">是</button><button class="btn" type="button" data-g="n" style="border-color:var(--no);color:var(--no)">不是</button>')}
+function gLog(){$('gLog').innerHTML=g.asked.length?g.asked.map(function(a){return '<p>'+esc(S.feats[a[0]])+' <b style="color:'+(a[1]?'var(--yes)':'var(--no)')+'">'+(a[1]?'是':'不是')+'</b></p>'}).join(''):'<p class="muted">一个问题也不用问，它直接猜。</p>'}
+$('gStart').addEventListener('click',startGame);
+function startGame(){ensureTree();g={node:S.tree,asked:[]};pathNodes=[S.tree];$('teach').hidden=true;gLog();gAsk();renderTree()}
+$('gBtns').addEventListener('click',function(e){var b=e.target.closest('[data-g]');if(!b)return;var k=b.dataset.g;
+ if(k==='start'){startGame();return}
+ if(k==='y'||k==='n'){g.asked.push([g.node.split,k==='y'?1:0]);g.node=k==='y'?g.node.yes:g.node.no;pathNodes.push(g.node);gLog();gAsk();renderTree();return}
+ S.game.total++;if(k==='right'){S.game.right++;$('bubble').textContent='太好了！我又猜对了一次。';toast('猜对了！')}
+ else{$('bubble').textContent='我错了……请教教我！';openTeach()}
+ save();$('gameScore').textContent='猜对 '+S.game.right+' 次 / 共 '+S.game.total+' 次';setBtns('<button class="btn primary" type="button" data-g="start">再猜一次</button>');renderReport()});
+function openTeach(){var t=$('teach');t.hidden=false;$('tName').value='';var known={};g.asked.forEach(function(a){known[a[0]]=a[1]});
+ var h='';S.feats.forEach(function(q,j){var v=known[j];h+='<div class="frow"><span style="min-width:150px">'+esc(q)+'</span>'+(v!=null?'<b>'+(v?'是':'不是')+'</b>':'<button type="button" class="yn n" data-tf="'+j+'" aria-label="'+esc(q)+'">否</button>')+'</div>'});$('tFeats').innerHTML=h;
+ var wrong=g.node.pred;g.teach={f:S.feats.map(function(_,j){return known[j]!=null?known[j]:0}),y:1-wrong};
+ $('tLab').innerHTML='<b style="color:'+(g.teach.y?'var(--lab-b)':'var(--lab-a)')+'">'+esc(S.labels[g.teach.y])+'</b>';$('tName').focus()}
+$('tFeats').addEventListener('click',function(e){var b=e.target.closest('[data-tf]');if(!b)return;var j=+b.dataset.tf;g.teach.f[j]=g.teach.f[j]?0:1;b.className='yn '+(g.teach.f[j]?'y':'n');b.textContent=g.teach.f[j]?'是':'否'});
+$('tAdd').addEventListener('click',function(){var nm=$('tName').value.trim()||('新'+S.topic);S.rows.push({name:nm,f:g.teach.f.slice(),y:g.teach.y,test:false});S.tree=growTree(maxDepth);sel=null;pathNodes=[];$('teach').hidden=true;renderTable();afterTree();toast('AI 学会了“'+nm+'”，树重新长好了')});
+$('tCancel').addEventListener('click',function(){$('teach').hidden=true});
+
+/* ---------- report ---------- */
+function renderReport(){var t=S.tree,a=acc(t,false),b=acc(t,true);S.who=$('who').value;
+ var items=[['主题',S.theme==='custom'?'自己的主题':PRESETS[S.theme].title],['数据',S.rows.length+' 样 · '+S.feats.length+' 个问题'],['练习题正确率',pct(a)],['考试题正确率',pct(b)],['树的层数',depth(t)+' 层'],['AI 猜猜看',S.game.right+' / '+S.game.total],['完成任务',S.missions.length+' / '+MISSIONS.length]];
+ $('rgrid').innerHTML=items.map(function(i){return '<div><span class="muted">'+i[0]+'</span><b>'+esc(i[1])+'</b></div>'}).join('');
+ $('rTree').textContent=t&&t.split!=null?'第一个问题：'+S.feats[t.split]:'还没有长树';
+ $('stamp').innerHTML=S.missions.length>=4?'决策树<br>工程师':'见习<br>工程师'}
+$('who').addEventListener('input',function(){S.who=this.value;save()});
+
+function renderAll(){renderMissions();renderThemes();renderTable();renderTree();renderScores();$('who').value=S.who||'';$('gameScore').textContent='猜对 '+S.game.right+' 次 / 共 '+S.game.total+' 次';renderReport()}
+var d=new Date();$('today').textContent=d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日';
+renderAll();
+})();
+</script>
+
+</body></html>

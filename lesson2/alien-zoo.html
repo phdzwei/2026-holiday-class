@@ -1,0 +1,282 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><a href="./" style="position:fixed;right:max(10px,env(safe-area-inset-right,0px));top:max(10px,env(safe-area-inset-top,0px));z-index:999;background:#1a1f4b;color:#fff6e5;font:700 14px sans-serif;padding:8px 14px;border-radius:999px;text-decoration:none;opacity:.85">← 返回本课</a>
+<title>外星动物园决策树实验室</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: a lab bench. Left = the tree being grown (the work surface); right = the specimen tray of 16 cards and the score board. Stacks on phones. */
+:root{
+  --bg:#fff6e5; --panel:#fffdf8; --ink:#1a1f4b; --soft:#5a5f8a; --line:#d9cdb2;
+  --accent:#ff7a1a; --accent-ink:#b84a00; --hi:#ffd23f; --safe:#1c8c4e; --danger:#d63333;
+  --safe-bg:#dff5e3; --danger-bg:#ffe1e1; --mix-bg:#fff0b8; --chip:#e3ebff; --chip-ink:#1f55c9;
+  --f-ui:'Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12152e; --panel:#1c2148; --ink:#f2ecdf; --soft:#aab0d6; --line:#353c72;
+  --accent:#ff8a33; --accent-ink:#ffb27a; --hi:#ffd23f; --safe:#53d18b; --danger:#ff7676;
+  --safe-bg:#173a2a; --danger-bg:#45202a; --mix-bg:#3e3720; --chip:#25306a; --chip-ink:#a9c1ff; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12152e; --panel:#1c2148; --ink:#f2ecdf; --soft:#aab0d6; --line:#353c72;
+  --accent:#ff8a33; --accent-ink:#ffb27a; --hi:#ffd23f; --safe:#53d18b; --danger:#ff7676;
+  --safe-bg:#173a2a; --danger-bg:#45202a; --mix-bg:#3e3720; --chip:#25306a; --chip-ink:#a9c1ff; color-scheme:dark}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--f-ui);font-size:16px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{margin:0;font-size:clamp(24px,4vw,34px);font-weight:900;text-wrap:balance;line-height:1.15}
+.eyebrow{margin:0;font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--accent-ink)}
+.goal{margin:4px 0 0;color:var(--soft);max-width:60ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel h2{margin:0;font-size:18px;font-weight:900}
+.hint{margin:0;font-size:14px;color:var(--soft)}
+.treebox{overflow-x:auto;padding-bottom:6px}
+.tree{display:inline-flex;flex-direction:column;align-items:center;min-width:100%}
+.node{display:flex;flex-direction:column;align-items:center}
+.box{border:2px solid var(--ink);border-radius:14px;padding:8px 12px;background:var(--panel);text-align:center;min-width:132px;cursor:pointer;position:relative}
+.box:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.box.q{background:var(--chip);color:var(--chip-ink);border-color:var(--chip-ink);font-weight:900}
+.box.sel{box-shadow:0 0 0 4px var(--hi)}
+.box .cnt{font-size:13px;font-weight:700;display:flex;gap:8px;justify-content:center}
+.d{color:var(--danger)} .s{color:var(--safe)}
+.leaf.pure-d{background:var(--danger-bg)} .leaf.pure-s{background:var(--safe-bg)} .leaf.mixed{background:var(--mix-bg)}
+.pred{display:inline-block;margin-top:2px;font-size:14px;font-weight:900;padding:1px 10px;border-radius:999px;color:#fff}
+.pred.d{background:var(--danger)} .pred.s{background:var(--safe)}
+.kids{display:flex;gap:14px;margin-top:6px;position:relative}
+.branch{display:flex;flex-direction:column;align-items:center;gap:4px}
+.branch>.lab{font-size:13px;font-weight:900;color:var(--soft)}
+.branch>.lab::before{content:"";display:block;width:2px;height:12px;background:var(--line);margin:0 auto 2px}
+.qlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.qlist button{font:inherit;text-align:left;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 10px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.qlist button:hover,.qlist button:focus-visible{border-color:var(--accent);outline:none}
+.qlist .m{font-size:12px;color:var(--soft)}
+.qlist .best{border-color:var(--accent);background:var(--mix-bg)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:12px;padding:7px 12px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#1a1f4b}
+.btn:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+label.tg{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--soft);cursor:pointer}
+.score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.score div{border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.score b{display:block;font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+.score span{font-size:12px;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.card{border:2px solid var(--line);border-radius:12px;padding:4px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:0;background:var(--bg);transition:opacity .2s}
+.card.dim{opacity:.25}
+.card svg{width:100%;max-width:74px;height:auto}
+.card .no{font-size:12px;font-weight:700;color:var(--soft)}
+.tag{font-size:12px;font-weight:900;padding:0 8px;border-radius:999px;color:#fff}
+.tag.d{background:var(--danger)} .tag.s{background:var(--safe)}
+.card.wrong{border-color:var(--danger);box-shadow:0 0 0 2px var(--danger)}
+.card.right{border-color:var(--safe)}
+.ai{font-size:12px;font-weight:700}
+.depth{width:100%}
+table.ov{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+table.ov th,table.ov td{border-bottom:1px solid var(--line);padding:6px;text-align:center}
+table.ov tr.cur td{background:var(--mix-bg);font-weight:900}
+.note{margin:0;padding:10px 12px;border-radius:12px;background:var(--chip);color:var(--ink);font-size:14px}
+.line{position:relative;height:150px;margin:8px 6px 24px;border-bottom:3px solid var(--line)}
+.msg{position:absolute;width:30px;height:30px;margin-left:-15px;border-radius:9px;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff}
+.msg.sc{background:var(--danger)}.msg.nm{background:var(--safe)}
+.msg.fl{box-shadow:0 0 0 4px var(--hi)}
+.thr{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;background:var(--ink)}
+.ax2{position:absolute;bottom:-22px;font-size:12px;color:var(--soft)}
+.cm{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:6px;font-size:14px;align-items:stretch}
+.cm div{border:2px solid var(--line);border-radius:10px;padding:6px;text-align:center}
+.cm .h{border:none;font-weight:900;color:var(--soft);display:flex;align-items:center;justify-content:center}
+.cm b{display:block;font-size:22px}
+.cm .tp{background:var(--danger-bg)}.cm .fp{background:var(--mix-bg)}.cm .fn{background:var(--chip)}.cm .tn{background:var(--safe-bg)}
+.mlist{margin:0;padding-left:20px;font-size:14px;display:flex;flex-direction:column;gap:2px}
+.plot{width:100%;max-width:560px;aspect-ratio:1/1;border:2px solid var(--ink);border-radius:12px;background:var(--panel);cursor:crosshair;touch-action:manipulation}
+.kbtn[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+<div class="wrap">
+<header>
+  <div>
+    <p class="eyebrow">AI 探险队 · 进阶第 2 课</p>
+    <h1>外星动物园决策树实验室</h1>
+    <p class="goal">饲养员记录了 16 只外星生物能不能摸。请搭一棵决策树，用尽量少的问题分出“安全”和“危险”，再用 8 只新来的生物考一考它。③ 和 ④ 两个模式，练习诈骗短信的拦截线和“最近邻”分类。</p>
+  </div>
+  <div class="tabs" role="group" aria-label="模式">
+    <button type="button" id="tabBuild" aria-pressed="true">① 自己搭树</button>
+    <button type="button" id="tabOver" aria-pressed="false">② 过拟合实验</button>
+    <button type="button" id="tabThr" aria-pressed="false">③ 拦截线实验</button>
+    <button type="button" id="tabKnn" aria-pressed="false">④ 邻居投票</button>
+  </div>
+</header>
+
+<section id="modeBuild" class="grid">
+  <div class="panel">
+    <h2>你的决策树</h2>
+    <p class="hint" id="selHint">点一个方框选中它，再在下面挑一个问题，把它分成“是”和“否”两堆。</p>
+    <div class="treebox"><div class="tree" id="tree"></div></div>
+    <div class="row">
+      <button type="button" class="btn primary" id="btnBest">让机器挑这一步</button>
+      <button type="button" class="btn" id="btnGrow">机器一口气长完</button>
+      <button type="button" class="btn" id="btnLeaf">把选中的改回叶子</button>
+      <button type="button" class="btn" id="btnReset">重来</button>
+    </div>
+    <label class="tg"><input type="checkbox" id="showErr"> 显示每个问题会让这一堆错几个（机器就是看这个数来挑问题的）</label>
+    <div class="qlist" id="qlist"></div>
+  </div>
+  <div class="panel">
+    <h2>成绩</h2>
+    <div class="score">
+      <div><b id="sTrain">–</b><span>训练正确率（16 只）</span></div>
+      <div><b id="sTest">?</b><span>考试正确率（8 只）</span></div>
+      <div><b id="sDepth">0</b><span>树有几层问题</span></div>
+    </div>
+    <div class="row"><button type="button" class="btn primary" id="btnExam">开始考试</button><button type="button" class="btn" id="btnHideExam">收起考卷</button></div>
+    <div id="examBox" hidden>
+      <p class="hint">8 只新来的生物：上面是正确答案，下面是你的树猜的。红框是猜错的。</p>
+      <div class="cards" id="testCards"></div>
+    </div>
+    <h2>训练用的 16 只</h2>
+    <p class="hint">选中树上的方框时，只亮起落到那一堆的生物。</p>
+    <div class="cards" id="trainCards"></div>
+  </div>
+</section>
+
+<section id="modeOver" class="grid" hidden>
+  <div class="panel">
+    <h2>树越深，越好吗？</h2>
+    <p class="hint">机器每一步都挑“错得最少”的问题。拖动滑块，限制它最多问几层，看训练和考试的成绩怎样变。</p>
+    <label for="depth" class="hint">最多几层：<b id="depthVal">1</b></label>
+    <input type="range" id="depth" class="depth" min="1" max="4" value="1">
+    <div class="treebox"><div class="tree" id="tree2"></div></div>
+  </div>
+  <div class="panel">
+    <h2>成绩对比</h2>
+    <table class="ov"><thead><tr><th>最多几层</th><th>训练</th><th>考试</th></tr></thead><tbody id="ovBody"></tbody></table>
+    <p class="note" id="ovNote"></p>
+  </div>
+</section>
+<section id="modeThr" class="grid" hidden>
+  <div class="panel">
+    <h2>诈骗短信拦截线</h2>
+    <p class="hint">AI 给每条短信打一个“可疑分数”（0 到 100）。分数高过拦截线的就拦下。拖动滑块，看四种结果怎样变。</p>
+    <label for="thr" class="hint">拦截线：<b id="thrVal">50</b> 分</label>
+    <input type="range" id="thr" class="depth" min="0" max="100" value="50">
+    <div class="line" id="line"></div>
+    <p class="hint"><span class="d">■ 真诈骗（6 条）</span>　<span class="s">■ 正常（14 条）</span>　黄圈 = 被拦下</p>
+    <ol class="mlist" id="mlist"></ol>
+  </div>
+  <div class="panel">
+    <h2>混淆矩阵和三个分数</h2>
+    <div class="cm"><div class="h"></div><div class="h">拦下</div><div class="h">放行</div>
+      <div class="h">真诈骗</div><div class="tp">抓对了<b id="cTP">0</b></div><div class="fn">漏报<b id="cFN">0</b></div>
+      <div class="h">真正常</div><div class="fp">误报<b id="cFP">0</b></div><div class="tn">放对了<b id="cTN">0</b></div></div>
+    <div class="score"><div><b id="mAcc">–</b><span>准确率</span></div><div><b id="mPre">–</b><span>精确率：拦下的里面，真诈骗占几成</span></div><div><b id="mRec">–</b><span>召回率：真诈骗里，抓到几成</span></div></div>
+    <p class="note">挑战：① 让召回率变成 100%，误报最少能是几条？② 让精确率变成 100%，最多能抓到几条诈骗？③ 准确率最高的拦截线在哪里？它是最好的吗？</p>
+  </div>
+</section>
+<section id="modeKnn" class="grid" hidden>
+  <div class="panel">
+    <h2>最近的邻居投票</h2>
+    <p class="hint">点图上任何一个地方，放一个新水果“？”。它会找最近的 K 个邻居，哪一种多，就猜它是哪一种。</p>
+    <svg class="plot" id="plot" viewBox="0 0 100 100" role="img" aria-label="水果散点图：横轴越往右越黄，纵轴越往上越长"></svg>
+    <p class="hint">横轴：越往右越黄 · 纵轴：越往上越长　<span style="color:#e23d3d">● 苹果</span>　<span style="color:#d4a800">● 香蕉</span>　<span style="color:#ff8a1a">● 橙子</span></p>
+  </div>
+  <div class="panel">
+    <h2>选 K：问几个邻居？</h2>
+    <div class="row" id="kRow"></div>
+    <label class="tg"><input type="checkbox" id="paint"> 把整张图都涂上颜色（看见“决策边界”）</label>
+    <p class="note" id="kOut">先在左边的图上点一下。</p>
+    <p class="note">挑战：① 在右上角那个“混进香蕉堆的苹果”旁边放一个点，比较 K = 1 和 K = 5 的答案。哪一个更可信？② 打开涂色，从 K = 1 换到 K = 7，边界怎样变？哪一个像过拟合？</p>
+  </div>
+</section>
+</div>
+
+<script>
+var COL={g:'#57c25b',p:'#9b6ad6',o:'#ff9a3d',b:'#5b9bff'},CN={g:'绿',p:'紫',o:'橙',b:'蓝'};
+var TR=[["p",1,2,1,1,1],["g",0,1,0,0,0],["o",1,3,1,0,0],["p",0,3,1,1,1],["g",1,2,0,1,0],["b",0,2,0,0,0],["p",1,1,1,1,1],["o",0,2,1,0,0],["b",1,2,0,1,1],["g",0,3,0,0,0],["p",0,2,1,1,1],["o",1,1,0,0,0],["g",1,1,1,1,1],["o",0,1,0,1,0],["p",1,2,0,0,0],["b",1,3,1,0,0]];
+var TE=[["b",0,1,0,1,0],["g",0,2,1,1,1],["p",1,3,1,0,0],["o",1,2,1,1,1],["b",0,2,1,0,0],["g",1,2,0,1,0],["p",0,1,0,0,0],["b",1,3,1,1,1]];
+function mk(a,i,tag){return {id:tag?tag.charAt(i):String(i+1),lab:tag?'新 '+tag.charAt(i):(i+1)+' 号',col:a[0],ant:a[1],eyes:a[2],tall:a[3],spots:a[4],y:a[5]}}
+var TRAIN=TR.map(function(a,i){return mk(a,i,'')}),TEST=TE.map(function(a,i){return mk(a,i,'ABCDEFGH')});
+var Q=[["有触角吗？",function(c){return c.ant==1}],["有斑点吗？",function(c){return c.spots==1}],["是高个子吗？",function(c){return c.tall==1}],["有 3 只眼吗？",function(c){return c.eyes==3}],["只有 1 只眼吗？",function(c){return c.eyes==1}],["是紫色的吗？",function(c){return c.col=='p'}],["是绿色的吗？",function(c){return c.col=='g'}],["是蓝色的吗？",function(c){return c.col=='b'}]];
+function svg(c){var o=[],top=c.tall?22:26,f=COL[c.col];
+if(c.ant)o.push('<path d="M42 '+(top+2)+' L34 6 M58 '+(top+2)+' L66 6" stroke="#1a1f4b" stroke-width="4" fill="none"/><circle cx="34" cy="7" r="6" fill="#ffd23f" stroke="#1a1f4b" stroke-width="3"/><circle cx="66" cy="7" r="6" fill="#ffd23f" stroke="#1a1f4b" stroke-width="3"/>');
+o.push('<rect x="36" y="86" width="9" height="11" rx="3" fill="'+f+'" stroke="#1a1f4b" stroke-width="3"/><rect x="55" y="86" width="9" height="11" rx="3" fill="'+f+'" stroke="#1a1f4b" stroke-width="3"/>');
+o.push(c.tall?'<rect x="24" y="22" width="52" height="68" rx="24" fill="'+f+'" stroke="#1a1f4b" stroke-width="4"/>':'<ellipse cx="50" cy="58" rx="36" ry="32" fill="'+f+'" stroke="#1a1f4b" stroke-width="4"/>');
+if(c.spots)o.push('<circle cx="34" cy="74" r="4.5" fill="#1a1f4b" opacity=".35"/><circle cx="64" cy="76" r="5.5" fill="#1a1f4b" opacity=".35"/><circle cx="70" cy="62" r="3.5" fill="#1a1f4b" opacity=".35"/>');
+({1:[50],2:[40,60],3:[34,50,66]})[c.eyes].forEach(function(x){o.push('<circle cx="'+x+'" cy="50" r="8" fill="#fff" stroke="#1a1f4b" stroke-width="3"/><circle cx="'+x+'" cy="51" r="3.5" fill="#1a1f4b"/>')});
+o.push('<path d="M41 67 Q50 75 59 67" stroke="#1a1f4b" stroke-width="4" fill="none" stroke-linecap="round"/>');
+var d=CN[c.col]+'色，'+(c.ant?'有触角':'没触角')+'，'+c.eyes+'只眼，'+(c.tall?'高个子':'圆滚滚')+'，'+(c.spots?'有斑点':'没斑点');
+return '<svg viewBox="0 0 100 100" role="img" aria-label="'+d+'">'+o.join('')+'</svg>'}
+function nd(n){return n.filter(function(c){return c.y}).length}
+function errs(S){var d=nd(S);return Math.min(d,S.length-d)}
+function vote(S){return S.length&&nd(S)*2>=S.length?1:0}
+function leaf(S){return {leaf:true,S:S}}
+var root=leaf(TRAIN),sel=root,exam=false;
+function split(n,qi){var f=Q[qi][1];n.leaf=false;n.q=qi;n.yes=leaf(n.S.filter(f));n.no=leaf(n.S.filter(function(c){return !f(c)}))}
+function bestQ(S){var b=-1,be=1e9;Q.forEach(function(q,i){var a=S.filter(q[1]);if(!a.length||a.length==S.length)return;var e=errs(a)+errs(S.filter(function(c){return !q[1](c)}));if(e<be){be=e;b=i}});return [b,be]}
+function predict(n,c){while(!n.leaf)n=Q[n.q][1](c)?n.yes:n.no;return vote(n.S)}
+function depth(n){return n.leaf?0:1+Math.max(depth(n.yes),depth(n.no))}
+function growAll(n,d,max){if(n.leaf){if(errs(n.S)==0||d>=max)return;var b=bestQ(n.S);if(b[0]<0||b[1]>=errs(n.S))return;split(n,b[0])}growAll(n.yes,d+1,max);growAll(n.no,d+1,max)}
+function acc(n,S){return S.filter(function(c){return predict(n,c)==c.y}).length}
+function draw(n,el,interactive){var w=document.createElement('div');w.className='node';var b=document.createElement('div');
+if(n.leaf){var d=nd(n.S),s=n.S.length-d,p=vote(n.S);b.className='box leaf '+(n.S.length==0?'mixed':d==0?'pure-s':s==0?'pure-d':'mixed');b.innerHTML='<div class="cnt"><span class="d">危险 '+d+'</span><span class="s">安全 '+s+'</span></div>'+(n.S.length?'<span class="pred '+(p?'d':'s')+'">猜：'+(p?'危险':'安全')+'</span>':'<span class="hint">空</span>')}
+else{b.className='box q';b.textContent=Q[n.q][0]}
+if(interactive){b.tabIndex=0;b.setAttribute('role','button');if(n===sel)b.classList.add('sel');b.onclick=function(){sel=n;render()};b.onkeydown=function(e){if(e.key=='Enter'||e.key==' '){e.preventDefault();sel=n;render()}}}
+w.appendChild(b);if(!n.leaf){var k=document.createElement('div');k.className='kids';[['是',n.yes],['否',n.no]].forEach(function(p){var br=document.createElement('div');br.className='branch';br.innerHTML='<span class="lab">'+p[0]+'</span>';draw(p[1],br,interactive);k.appendChild(br)});w.appendChild(k)}el.appendChild(w)}
+function card(c,extra){var p=extra!==undefined?extra:null;return '<div class="card'+(p===null?'':(p==c.y?' right':' wrong'))+'" data-id="'+c.id+'"><span class="no">'+c.lab+'</span>'+svg(c)+'<span class="tag '+(c.y?'d':'s')+'">'+(c.y?'危险':'安全')+'</span>'+(p===null?'':'<span class="ai" style="color:var('+(p==c.y?'--safe':'--danger')+')">树猜：'+(p?'危险':'安全')+'</span>')+'</div>'}
+function render(){var t=document.getElementById('tree');t.innerHTML='';draw(root,t,true);
+document.getElementById('sTrain').textContent=Math.round(acc(root,TRAIN)/16*100)+'%';document.getElementById('sDepth').textContent=depth(root);
+document.getElementById('sTest').textContent=exam?Math.round(acc(root,TEST)/8*100)+'%':'?';
+var ids={};sel.S.forEach(function(c){ids[c.id]=1});document.querySelectorAll('#trainCards .card').forEach(function(el){el.classList.toggle('dim',!ids[el.dataset.id])});
+document.getElementById('testCards').innerHTML=TEST.map(function(c){return card(c,predict(root,c))}).join('');
+var show=document.getElementById('showErr').checked,bq=bestQ(sel.S)[0];
+document.getElementById('selHint').textContent=sel.leaf?'选中的这一堆有 '+sel.S.length+' 只（危险 '+nd(sel.S)+'，安全 '+(sel.S.length-nd(sel.S))+'）。挑一个问题把它分开：':'选中的是一个问题。点它下面的方框继续分，或者按“把选中的改回叶子”。';
+var ql=document.getElementById('qlist');ql.innerHTML='';
+Q.forEach(function(q,i){var a=sel.S.filter(q[1]),r=sel.S.length-a.length,bt=document.createElement('button');bt.type='button';bt.id='q'+i;
+var e=errs(a)+errs(sel.S.filter(function(c){return !q[1](c)}));bt.innerHTML='<b>'+q[0]+'</b><span class="m">是 '+a.length+' 只 · 否 '+r+' 只'+(show?' · 会错 '+e+' 只':'')+'</span>';
+if(show&&i==bq)bt.classList.add('best');bt.disabled=!sel.leaf||!a.length||!r;bt.onclick=function(){split(sel,i);sel=sel.yes;render()};ql.appendChild(bt)});
+document.getElementById('btnBest').disabled=!sel.leaf||bq<0||errs(sel.S)==0;document.getElementById('btnLeaf').disabled=sel.leaf}
+document.getElementById('trainCards').innerHTML=TRAIN.map(function(c){return card(c)}).join('');
+document.getElementById('showErr').onchange=render;
+document.getElementById('btnBest').onclick=function(){var b=bestQ(sel.S)[0];if(b>=0){split(sel,b);sel=sel.yes;render()}};
+document.getElementById('btnGrow').onclick=function(){growAll(root,0,9);render()};
+document.getElementById('btnLeaf').onclick=function(){sel.leaf=true;delete sel.yes;delete sel.no;render()};
+document.getElementById('btnReset').onclick=function(){root=leaf(TRAIN);sel=root;exam=false;document.getElementById('examBox').hidden=true;render()};
+document.getElementById('btnExam').onclick=function(){exam=true;document.getElementById('examBox').hidden=false;render()};
+document.getElementById('btnHideExam').onclick=function(){document.getElementById('examBox').hidden=true};
+function over(){var m=+document.getElementById('depth').value;document.getElementById('depthVal').textContent=m;
+var t=leaf(TRAIN);growAll(t,0,m);var el=document.getElementById('tree2');el.innerHTML='';draw(t,el,false);
+var rows='';for(var d=1;d<=4;d++){var u=leaf(TRAIN);growAll(u,0,d);rows+='<tr'+(d==m?' class="cur"':'')+'><td>'+d+' 层</td><td>'+acc(u,TRAIN)+' / 16（'+Math.round(acc(u,TRAIN)/16*100)+'%）</td><td>'+acc(u,TEST)+' / 8（'+Math.round(acc(u,TEST)/8*100)+'%）</td></tr>'}
+document.getElementById('ovBody').innerHTML=rows;
+document.getElementById('ovNote').textContent=m==1?'只问一个问题：训练和考试都还不够准。':m==2?'两层刚刚好：考试全对。训练里错的那 1 只，是 9 号。它真的危险吗？':'树为了把 9 号也分对，多问了“是蓝色的吗？”。训练变成 100%，考试却从 100% 掉到 88%：它把一个例外背了下来，这就是过拟合。'}
+document.getElementById('depth').oninput=over;
+var TABS=[['tabBuild','modeBuild'],['tabOver','modeOver'],['tabThr','modeThr'],['tabKnn','modeKnn']];
+function tab(k){TABS.forEach(function(t,i){document.getElementById(t[0]).setAttribute('aria-pressed',i==k);document.getElementById(t[1]).hidden=i!=k});if(k==1)over();if(k==2)thr();if(k==3)knn()}
+TABS.forEach(function(t,i){document.getElementById(t[0]).onclick=function(){tab(i)}});
+var MS=[["恭喜中奖 $5000，点链接领取",1,93],["妈妈：放学买面包",0,5],["账户异常，请回复密码",1,85],["图书馆：书 3 天后到期",0,9],["包裹地址不全，点链接补运费",1,76],["足球队明天 4 点集合",0,14],["换新号码了，借我 $200",1,58],["诊所：明天 10 点看牙",0,18],["你的验证码 482913，勿告诉别人",0,48],["在家点赞日赚 $300",1,67],["班级群：明天穿体育服",0,22],["外卖已送到门口",0,27],["限时优惠，全场五折",0,63],["电费账单已出",0,31],["朋友：周末一起打球？",0,12],["你的快递明天到",0,36],["奖学金名单公布，点链接查看",0,55],["你中了抽奖，先付手续费",1,44],["学校：家长会改到周五",0,40],["游戏点卡大促销",0,70]];
+function thr(){var t=+document.getElementById('thr').value;document.getElementById('thrVal').textContent=t;var L=document.getElementById('line'),h='',tp=0,fp=0,fn=0,tn=0,li='';
+MS.forEach(function(m,i){var f=m[2]>t;if(m[1]&&f)tp++;else if(m[1])fn++;else if(f)fp++;else tn++;h+='<div class="msg '+(m[1]?'sc':'nm')+(f?' fl':'')+'" style="left:'+m[2]+'%;top:'+(10+(i%4)*32)+'px" title="'+m[0]+'">'+(i+1)+'</div>';li+='<li>'+(f?'<b>【拦】</b>':'')+m[0]+'（'+m[2]+' 分，'+(m[1]?'<span class="d">诈骗</span>':'<span class="s">正常</span>')+'）</li>'});
+h+='<div class="thr" style="left:'+t+'%"></div><div class="ax2" style="left:0">0</div><div class="ax2" style="right:0">100</div>';L.innerHTML=h;document.getElementById('mlist').innerHTML=li;
+[['cTP',tp],['cFP',fp],['cFN',fn],['cTN',tn]].forEach(function(x){document.getElementById(x[0]).textContent=x[1]});
+function pc(a,b){return b?Math.round(a/b*100)+'%':'–'}
+document.getElementById('mAcc').textContent=pc(tp+tn,20);document.getElementById('mPre').textContent=pc(tp,tp+fp);document.getElementById('mRec').textContent=pc(tp,tp+fn)}
+document.getElementById('thr').oninput=thr;
+var FR=[[20,30,0],[15,40,0],[25,22,0],[30,35,0],[12,25,0],[22,48,0],[35,28,0],[78,80,1],[85,72,1],[70,88,1],[90,85,1],[82,92,1],[75,70,1],[79,86,0],[60,25,2],[68,32,2],[55,18,2],[72,20,2],[64,40,2],[50,30,2],[88,60,1],[42,40,0]];
+var FC=['#e23d3d','#ffd23f','#ff8a1a'],FN=['苹果','香蕉','橙子'],K=3,QP=null;
+(function(){var r=document.getElementById('kRow');[1,3,5,7].forEach(function(k){var b=document.createElement('button');b.type='button';b.className='btn kbtn';b.textContent='K = '+k;b.setAttribute('aria-pressed',k==K);b.onclick=function(){K=k;r.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});knn()};r.appendChild(b)})})();
+function near(p,k){return FR.map(function(f){return [Math.hypot(f[0]-p[0],f[1]-p[1]),f]}).sort(function(a,b){return a[0]-b[0]}).slice(0,k)}
+function cls(p,k){var v=[0,0,0],n=near(p,k);n.forEach(function(x){v[x[1][2]]++});var m=Math.max.apply(null,v),w=[];v.forEach(function(c,i){if(c==m)w.push(i)});return [w.length==1?w[0]:n[0][1][2],v,n]}
+function knn(){var s=document.getElementById('plot'),h='',paint=document.getElementById('paint').checked;
+if(paint)for(var x=0;x<100;x+=4)for(var y=0;y<100;y+=4){var c=cls([x+2,y+2],K)[0];h+='<rect x="'+x+'" y="'+(100-y-4)+'" width="4" height="4" fill="'+FC[c]+'" opacity=".25"/>'}
+var res=null;if(QP){res=cls(QP,K);res[2].forEach(function(n){h+='<line x1="'+QP[0]+'" y1="'+(100-QP[1])+'" x2="'+n[1][0]+'" y2="'+(100-n[1][1])+'" stroke="#1f55c9" stroke-width=".8"/>'})}
+FR.forEach(function(f){h+='<circle cx="'+f[0]+'" cy="'+(100-f[1])+'" r="2.6" fill="'+FC[f[2]]+'" stroke="#1a1f4b" stroke-width=".6"/>'});
+if(QP)h+='<circle cx="'+QP[0]+'" cy="'+(100-QP[1])+'" r="3.4" fill="#fff" stroke="#1f55c9" stroke-width="1"/><text x="'+QP[0]+'" y="'+(101.6-QP[1])+'" font-size="4.5" text-anchor="middle" fill="#1f55c9" font-weight="900">?</text>';
+s.innerHTML=h;var o=document.getElementById('kOut');if(res)o.textContent='最近的 '+K+' 个邻居：苹果 '+res[1][0]+'，香蕉 '+res[1][1]+'，橙子 '+res[1][2]+'。所以猜它是：'+FN[res[0]]+'。'}
+document.getElementById('plot').addEventListener('click',function(e){var r=this.getBoundingClientRect();QP=[(e.clientX-r.left)/r.width*100,100-(e.clientY-r.top)/r.height*100];knn()});
+document.getElementById('paint').onchange=knn;
+render();
+</script>
+
+</body></html>
