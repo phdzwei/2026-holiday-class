@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>小帮手规则挑战</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap">
+<style>
+:root{--bg:#fff6e5;--fg:#1a1f4b;--card:#fffdf8;--line:#e6dcc6;--soft:#5a5f8a;--accent:#e85d00;--btn:#1a1f4b;--btnfg:#fff6e5;--chip:#e3ebff;--ok:#1c8c4e;--okbg:#dff5e3;--bad:#d63333;--badbg:#ffe1e1;--hi:#fff0b8;--ev:#ffab19;--lk:#9966ff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12152e;--fg:#f3ecdc;--card:#1b1f40;--line:#2e3463;--soft:#b8bce0;--accent:#ff9a4a;--btn:#ffd23f;--btnfg:#1a1f4b;--chip:#28306a;--ok:#5fd393;--okbg:#173a2a;--bad:#ff7d7d;--badbg:#3d1d24;--hi:#3d3412;--ev:#c98410;--lk:#7a52d6;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12152e;--fg:#f3ecdc;--card:#1b1f40;--line:#2e3463;--soft:#b8bce0;--accent:#ff9a4a;--btn:#ffd23f;--btnfg:#1a1f4b;--chip:#28306a;--ok:#5fd393;--okbg:#173a2a;--bad:#ff7d7d;--badbg:#3d1d24;--hi:#3d3412;--ev:#c98410;--lk:#7a52d6;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto;padding-block:18px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.12em;font-size:13px}
+h1{font-size:clamp(26px,4.5vw,40px);margin:2px 0 4px;line-height:1.2}
+.lead{color:var(--soft);margin:0 0 12px;max-width:80ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.tabs button{border-radius:999px}
+.tabs button.on{background:var(--btn);color:var(--btnfg)}
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;min-width:0}
+.card h2{margin:0 0 4px;font-size:22px}.card h3{margin:0 0 8px;font-size:17px}
+.hint{color:var(--soft);font-size:14px;margin:0 0 8px}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:8px 14px;cursor:pointer;background:var(--chip);color:var(--fg);min-height:42px}
+button.main{background:var(--btn);color:var(--btnfg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{background:var(--chip);border-radius:999px;padding:3px 10px;font-size:14px;font-weight:700}
+.rule{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:var(--ev);color:#fff;border-radius:12px;padding:8px 10px;margin:0 0 8px;font-weight:700}
+.rule .then{background:var(--lk);border-radius:10px;padding:4px 8px;display:flex;align-items:center;gap:6px}
+.rule select{font:inherit;font-size:16px;font-weight:700;border:0;border-radius:8px;padding:4px 6px;background:#fff;color:#1a1f4b;max-width:100%}
+.rule .x{background:rgba(0,0,0,.2);color:#fff;min-height:32px;padding:2px 10px;margin-left:auto}
+.else{background:var(--ev);opacity:.9}
+.tests{width:100%;border-collapse:collapse;font-size:15px}
+.tests th,.tests td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tests th{color:var(--soft);font-size:13px}
+.tests tr.ok td:last-child{color:var(--ok);font-weight:900}.tests tr.bad td:last-child{color:var(--bad);font-weight:900}
+.tests tr.cur{background:var(--hi)}
+.why{font-size:12px;color:var(--soft)}
+.score{font-size:44px;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.team{border-radius:14px;padding:8px 12px;background:var(--chip);border:3px solid transparent;text-align:left}
+.team.on{border-color:var(--accent);background:var(--hi)}
+.team .nm{font-weight:900}.team .pt{font-size:26px;font-weight:900}
+.note{background:var(--hi);border-radius:12px;padding:8px 12px;font-size:14px}
+.tablewrap{overflow-x:auto}
+[hidden]{display:none!important}
+</style></head><body><a href="./" style="position:fixed;right:max(10px,env(safe-area-inset-right,0px));top:max(10px,env(safe-area-inset-top,0px));z-index:999;background:#1a1f4b;color:#fff6e5;font:700 14px sans-serif;padding:8px 14px;border-radius:999px;text-decoration:none;opacity:.85">← 返回本课</a><div class="wrap">
+<div class="eyebrow">AI 探险队 · 第 6 课 · 做出自己的 AI 应用 · 课堂游戏</div>
+<h1>小帮手规则挑战</h1>
+<p class="lead">模型已经训练好了，它会说出“标签 + 把握有多大”。你们的任务：写出“如果……就……”规则，让小帮手在 10 个测试里都做对。小心陷阱：有时模型很没把握，有时它猜错了！</p>
+<div class="tabs" id="tabs"></div>
+<div class="layout">
+<div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+<div class="card"><h2 id="sname"></h2><p class="hint" id="sdesc"></p>
+<div class="row" style="display:flex;flex-wrap:wrap;gap:12px"><div><div class="hint" style="margin:0 0 4px">模型会说的标签</div><div class="chips" id="slabels"></div></div><div><div class="hint" style="margin:0 0 4px">小帮手能做的事</div><div class="chips" id="sacts"></div></div></div></div>
+<div class="card"><h3>我们的规则（从上往下检查，第一条成立的就执行）</h3>
+<div id="rules"></div>
+<div class="rule else"><span>否则</span><span class="then">就 <select id="elseAct"></select></span></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px"><button id="addRule">＋ 加一条规则</button><button class="main" id="run">▶ 运行 10 个测试</button><button id="hintBtn">💡 提示</button></div>
+<p class="note" id="hint" hidden></p></div>
+<div class="card"><h3>队伍</h3><div class="teams" id="teams"></div>
+<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button id="award">把这次得分加给当前队伍</button><span class="hint" style="margin:0;align-self:center">队伍数</span><select id="nteam" style="font:inherit;border-radius:10px;padding:4px 8px"><option>2</option><option selected>3</option><option>4</option></select></div></div>
+</div>
+<div class="card" style="min-width:0"><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap"><h3 style="margin:0">测试结果</h3><div><span class="hint">做对</span> <span class="score" id="score">–</span><span class="hint"> / 10</span></div></div>
+<div class="tablewrap"><table class="tests"><thead><tr><th>#</th><th>模型说</th><th>小帮手做了</th><th>真实情况 → 应该</th><th>结果</th></tr></thead><tbody id="tbody"></tbody></table></div>
+<p class="note" id="summary" style="margin-top:10px">写好规则，点“运行 10 个测试”。</p></div>
+</div></div>
+<script>
+function $(i){return document.getElementById(i)}
+var SC=[
+{name:"① 教室开灯小帮手",desc:"听到“开灯”就开灯，听到“关灯”就关灯，其他声音都不理。",labels:["开灯","关灯","背景"],acts:["开灯","关灯","不动"],
+start:[["开灯",0,"开灯"]],els:"不动",
+tests:[["开灯",.95,"有人说“开灯”","开灯"],["关灯",.91,"有人说“关灯”","关灯"],["背景",.88,"教室里的聊天声","不动"],["开灯",.58,"其实有人说的是“开门”","不动"],["关灯",.84,"有人说“关灯”","关灯"],["开灯",.87,"有人说“开灯”","开灯"],["背景",.60,"有人咳嗽","不动"],["关灯",.62,"其实有人说的是“好的”","不动"],["开灯",.79,"有人小声说“开灯”","开灯"],["开灯",.92,"有人说“开灯”","开灯"]],
+hint:"看看那几个“其实说的是别的”的测试：模型的把握都在 60% 左右。真正的口令呢？最低是 79%。门槛设在中间试试。"},
+{name:"② 石头剪刀布裁判",desc:"认出同学出的是什么，显示出来；看不清就请同学再出一次。",labels:["石头","剪刀","布","背景"],acts:["显示石头","显示剪刀","显示布","说“请出拳”"],
+start:[["石头",0,"显示石头"],["剪刀",0,"显示剪刀"]],els:"说“请出拳”",
+tests:[["石头",.93,"出了石头","显示石头"],["剪刀",.88,"出了剪刀","显示剪刀"],["布",.90,"出了布","显示布"],["背景",.85,"还没出拳","说“请出拳”"],["剪刀",.52,"其实是布，手太斜了","说“请出拳”"],["石头",.74,"出了石头","显示石头"],["布",.66,"其实是剪刀，光线太暗","说“请出拳”"],["布",.81,"出了布","显示布"],["背景",.70,"手刚好移开","说“请出拳”"],["剪刀",.77,"出了剪刀","显示剪刀"]],
+hint:"有一个标签还没写规则！再看看猜错的那两次，把握分别是 52% 和 66%。"},
+{name:"③ 图书馆安静卫士",desc:"只有真的吵闹时才提醒“请小声”，正常小声说话和安静时都不打扰。",labels:["安静","说话","吵闹"],acts:["提醒“请小声”","不动"],
+start:[["吵闹",0,"提醒“请小声”"]],els:"不动",
+tests:[["吵闹",.92,"一群人大声笑","提醒“请小声”"],["说话",.85,"两个同学小声讨论","不动"],["安静",.95,"大家在看书","不动"],["吵闹",.55,"其实是一本书掉在地上","不动"],["吵闹",.80,"有人大声打电话","提醒“请小声”"],["说话",.60,"有人翻书","不动"],["吵闹",.71,"椅子拖来拖去","提醒“请小声”"],["安静",.70,"空调的声音","不动"],["吵闹",.64,"其实是关门声","不动"],["吵闹",.88,"有人大声喊","提醒“请小声”"]],
+hint:"书掉地上、关门声，模型都以为是“吵闹”，但把握不高（55%、64%）。真正的吵闹最低是多少？"},
+{name:"④ 垃圾分类小帮手",desc:"认出垃圾，告诉同学放哪个桶；看不清就请同学再放一次；什么都没有就不动。",labels:["塑料瓶","废纸","果皮","背景"],acts:["放蓝桶（可回收）","放绿桶（厨余）","说“看不清，再放一次”","不动"],
+start:[["塑料瓶",0,"放蓝桶（可回收）"],["果皮",0,"放绿桶（厨余）"]],els:"说“看不清，再放一次”",
+tests:[["塑料瓶",.94,"一个塑料瓶","放蓝桶（可回收）"],["废纸",.88,"一张废纸","放蓝桶（可回收）"],["果皮",.91,"香蕉皮","放绿桶（厨余）"],["背景",.90,"桌上什么都没有","不动"],["果皮",.57,"其实是橙色塑料袋","说“看不清，再放一次”"],["塑料瓶",.76,"一个压扁的塑料瓶","放蓝桶（可回收）"],["废纸",.63,"其实是用过的纸巾","说“看不清，再放一次”"],["果皮",.83,"苹果核","放绿桶（厨余）"],["背景",.55,"手挡住了镜头","不动"],["废纸",.79,"一个纸盒","放蓝桶（可回收）"]],
+hint:"“背景”的把握有时很低（55%），但它还是背景，应该不动。规则的顺序也很重要哦！"}];
+var TH=[0,50,60,70,80,90],cur=0,rules=[],last=null;
+var COLORS=["#1f55c9","#e85d00","#1c8c4e","#8a3fd1"],TN=["蓝队","橙队","绿队","紫队"],teams=[],ct=0;
+function setTeams(n){var o=teams;teams=[];for(var i=0;i<n;i++)teams.push({name:TN[i],pts:o[i]?o[i].pts:0,col:COLORS[i]});if(ct>=n)ct=0;drawTeams()}
+function drawTeams(){var b=$("teams");b.textContent="";teams.forEach(function(t,i){var d=document.createElement("button");d.className="team"+(i==ct?" on":"");var a=document.createElement("div");a.className="nm";a.style.color=t.col;a.textContent=t.name+(i==ct?"（现在）":"");var c=document.createElement("div");c.className="pt";c.textContent=t.pts+" 分";d.appendChild(a);d.appendChild(c);d.addEventListener("click",function(){ct=i;drawTeams()});b.appendChild(d)})}
+$("nteam").addEventListener("change",function(){setTeams(+this.value)});setTeams(3);
+$("award").addEventListener("click",function(){if(last==null)return;teams[ct].pts+=last;last=null;drawTeams();$("summary").textContent="已加分。换下一队来挑战吧！"});
+function opt(sel,arr,val){sel.textContent="";arr.forEach(function(v){var o=document.createElement("option");o.value=v;o.textContent=typeof v=="number"?(v?v+"%":"任何把握"):v;if(v==val)o.selected=true;sel.appendChild(o)})}
+function drawRules(){var s=SC[cur],box=$("rules");box.textContent="";rules.forEach(function(r,i){var d=document.createElement("div");d.className="rule";
+d.appendChild(Object.assign(document.createElement("span"),{textContent:"如果 标签 ="}));var a=document.createElement("select");opt(a,s.labels,r[0]);a.addEventListener("change",function(){r[0]=this.value});d.appendChild(a);
+d.appendChild(Object.assign(document.createElement("span"),{textContent:"而且 把握 ≥"}));var b=document.createElement("select");opt(b,TH,r[1]);b.addEventListener("change",function(){r[1]=+this.value});d.appendChild(b);
+var th=document.createElement("span");th.className="then";th.appendChild(document.createTextNode("就"));var c=document.createElement("select");opt(c,s.acts,r[2]);c.addEventListener("change",function(){r[2]=this.value});th.appendChild(c);d.appendChild(th);
+var x=document.createElement("button");x.className="x";x.textContent="删";x.addEventListener("click",function(){rules.splice(i,1);drawRules()});d.appendChild(x);box.appendChild(d)})}
+function load(i){cur=i;var s=SC[i];rules=s.start.map(function(r){return r.slice()});$("sname").textContent=s.name;$("sdesc").textContent=s.desc;
+["slabels","sacts"].forEach(function(id,k){var b=$(id);b.textContent="";(k?s.acts:s.labels).forEach(function(v){var e=document.createElement("span");e.textContent=v;b.appendChild(e)})});
+opt($("elseAct"),s.acts,s.els);drawRules();$("hint").hidden=true;$("score").textContent="–";last=null;
+var tb=$("tbody");tb.textContent="";s.tests.forEach(function(t,k){var tr=document.createElement("tr");[k+1,t[0]+" "+Math.round(t[1]*100)+"%","?","",""].forEach(function(v){var td=document.createElement("td");td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)});
+$("summary").textContent="写好规则，点“运行 10 个测试”。";document.querySelectorAll("#tabs button").forEach(function(b,k){b.classList.toggle("on",k==i)})}
+SC.forEach(function(s,i){var b=document.createElement("button");b.textContent=s.name;b.addEventListener("click",function(){load(i)});$("tabs").appendChild(b)});
+$("addRule").addEventListener("click",function(){var s=SC[cur];rules.push([s.labels[0],0,s.acts[0]]);drawRules()});
+$("hintBtn").addEventListener("click",function(){$("hint").textContent=SC[cur].hint;$("hint").hidden=false});
+function decide(t){var els=$("elseAct").value;for(var i=0;i<rules.length;i++){var r=rules[i];if(t[0]==r[0]&&t[1]*100>=r[1])return {a:r[2],why:"第 "+(i+1)+" 条规则"}}return {a:els,why:"否则"}}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+var running=false;
+$("run").addEventListener("click",async function(){if(running)return;running=true;var s=SC[cur],rows=$("tbody").children,ok=0;
+for(var k=0;k<s.tests.length;k++){var t=s.tests[k],d=decide(t),tr=rows[k];tr.className="cur";await wait(280);
+tr.children[2].textContent=d.a;var w=document.createElement("div");w.className="why";w.textContent="（"+d.why+"）";tr.children[2].appendChild(w);
+tr.children[3].textContent=t[2]+" → "+t[3];var good=d.a==t[3];if(good)ok++;tr.children[4].textContent=good?"✓":"✗";tr.className=good?"ok":"bad";$("score").textContent=ok}
+last=ok;running=false;var msg=ok==10?"满分！你们的规则让小帮手 10 次都做对了。":ok>=8?"很接近了！看看红色的 ✗：是门槛的问题，还是少了一条规则？":"再想想：哪些测试里模型其实猜错了？它们的把握有什么特点？";
+$("summary").textContent="做对 "+ok+" / 10。"+msg})
+load(0);
+</script></body></html>
