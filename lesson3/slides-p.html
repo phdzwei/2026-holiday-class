@@ -1,0 +1,816 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 3 课 神经网络（小学组）</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;background:#0e1130;overflow:hidden;font-family:'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif}
+#wrap{position:absolute;inset:0 0 56px 0;display:flex;align-items:center;justify-content:center}body.full #wrap{bottom:0}
+#stage{width:1920px;height:1080px;position:relative;transform-origin:center center;flex:none}
+.slide{position:absolute;inset:0;display:none}.slide.on{display:block}iframe.emb{pointer-events:none}
+.slide section{position:relative;width:1920px;height:1080px;overflow:hidden}h1,h2,h3,p{margin:0}
+#bar{position:absolute;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;gap:8px;padding:0 12px;color:#e6e9ff;font-size:15px;background:#151a45;overflow-x:auto}body.full #bar{display:none}
+#bar button,#bar a{font:inherit;font-weight:700;background:#2a3070;color:#fff;border:0;border-radius:10px;padding:8px 12px;cursor:pointer;text-decoration:none;white-space:nowrap}
+#bar select{font:inherit;background:#2a3070;color:#fff;border:0;border-radius:10px;padding:8px;max-width:300px;min-width:0}#num{font-weight:700;min-width:64px;text-align:center}#sp{flex:1}
+</style></head><body>
+<div id="wrap"><div id="stage"><div class="slide" data-i="0"><section id="cover" data-transition="fade" style="background:#1a1f4b;color:#fff6e5;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px;display:flex;flex-direction:column;justify-content:center;gap:28px">
+<iframe class="emb" style="position:absolute;left:1032px;top:150px;width:760px;height:780px;border:0" data-src="&lt;style&gt;html,body{margin:0;overflow:hidden}*{box-sizing:border-box}body{font-family:&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,&quot;Noto Sans SC&quot;,system-ui,sans-serif;color:#1a1f4b}canvas{flex:none;align-self:flex-start}.fr{position:relative;border:3px solid #1a1f4b;border-radius:28px;background:#fffdf8;overflow:hidden}.hd{background:#1a1f4b;color:#fff6e5;font-size:30px;font-weight:700;line-height:42px;padding:14px 28px;height:70px;white-space:nowrap}.ok,.no{display:inline-block;width:40px;height:40px;border-radius:50%;position:relative;vertical-align:middle;flex:none}.ok{background:#1fa65a}.no{background:#e23d3d}.ok:after{content:&quot;&quot;;position:absolute;left:14px;top:7px;width:11px;height:20px;border:solid #fff;border-width:0 5px 5px 0;transform:rotate(45deg)}.no:before,.no:after{content:&quot;&quot;;position:absolute;left:17px;top:8px;width:6px;height:24px;background:#fff;border-radius:3px;transform:rotate(45deg)}.no:after{transform:rotate(-45deg)}&lt;/style&gt;&lt;script&gt;function $(i){return document.getElementById(i)}function wait(m){return new Promise(function(r){setTimeout(r,m)})}function R(a,b){return a+Math.random()*(b-a)}async function type(e,t,ms){e.textContent=&quot;&quot;;for(var i=0;i&lt;t.length;i++){e.textContent+=t[i];await wait(ms||45)}}&lt;/script&gt;&lt;style&gt;canvas{display:block}&lt;/style&gt;
+&lt;canvas id=&quot;c&quot; width=&quot;760&quot; height=&quot;780&quot;&gt;&lt;/canvas&gt;
+&lt;script&gt;
+var x=$(&quot;c&quot;).getContext(&quot;2d&quot;),L=[4,6,6,3],N=[],E=[],P=[];
+L.forEach(function(n,li){var col=[];for(var i=0;i&lt;n;i++)col.push({x:90+li*193,y:390+(i-(n-1)/2)*112,a:0});N.push(col)});
+for(var li=0;li&lt;L.length-1;li++)N[li].forEach(function(a){N[li+1].forEach(function(b){E.push({a:a,b:b,w:R(-1,1),li:li})})});
+function spawn(){var e=E.filter(function(e){return e.li==0});var s=e[Math.floor(R(0,e.length))];P.push({e:s,t:0})}
+var last=0,acc=0;
+function f(ts){var dt=last?Math.min(50,ts-last):16;last=ts;acc+=dt;if(acc&gt;140){acc=0;spawn()}
+x.clearRect(0,0,760,780);
+E.forEach(function(e){x.strokeStyle=e.w&gt;0?&quot;rgba(255,210,63,&quot;+(.12+.3*e.w)+&quot;)&quot;:&quot;rgba(201,205,242,&quot;+(.1-.2*e.w)+&quot;)&quot;;x.lineWidth=1+2.5*Math.abs(e.w);x.beginPath();x.moveTo(e.a.x,e.a.y);x.lineTo(e.b.x,e.b.y);x.stroke()});
+P=P.filter(function(p){p.t+=dt/650;if(p.t&gt;=1){p.e.b.a=1;var nx=E.filter(function(q){return q.a==p.e.b});if(nx.length&amp;&amp;Math.random()&lt;.8){p.e=nx[Math.floor(R(0,nx.length))];p.t=0;return true}return false}
+var px=p.e.a.x+(p.e.b.x-p.e.a.x)*p.t,py=p.e.a.y+(p.e.b.y-p.e.a.y)*p.t;x.fillStyle=&quot;#ff7a1a&quot;;x.beginPath();x.arc(px,py,7,0,6.3);x.fill();return true});
+N.forEach(function(col,li){col.forEach(function(n){n.a=Math.max(0,n.a-dt/900);x.beginPath();x.arc(n.x,n.y,30,0,6.3);x.fillStyle=&quot;#1a1f4b&quot;;x.fill();x.fillStyle=&quot;rgba(255,210,63,&quot;+n.a+&quot;)&quot;;x.fill();x.lineWidth=5;x.strokeStyle=&quot;#fff6e5&quot;;x.stroke()})});
+requestAnimationFrame(f)}
+requestAnimationFrame(f);
+&lt;/script&gt;"></iframe>
+<p style="font-size:28px;font-weight:700;letter-spacing:4px;color:#ffd23f">AI 探险队 · 进阶第 3 课</p>
+<h1 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:128px;line-height:1.1;width:880px;font-weight:900">神经<br>网络</h1>
+<p style="font-size:44px;line-height:1.3;color:#c9cdf2;width:860px">训练，就是一点点调旋钮</p>
+<p style="font-size:28px;color:#c9cdf2;width:880px">小学组 · 2 小时 · 加权投票、真人神经网络、TensorFlow Playground</p>
+
+</section>
+</div>
+<div class="slide" data-i="1"><section id="recap" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">开场 · 上节回顾 · 3 分钟</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">上节回顾：决策树怎么做判断？</h2>
+</div>
+<div style="display:flex;gap:26px;width:1664px">
+<div style="flex:1.2;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:22px 28px;display:flex;flex-direction:column;gap:10px">
+<h3 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:44px;line-height:1.2;font-weight:900;font-size:38px;color:#1f55c9">三秒抢答</h3>
+<p style="font-size:29px">① 决策树的每个分叉，其实是一道什么题？</p>
+<p style="font-size:29px">② “特征”是什么？举一个外星动物园里的例子。</p>
+<p style="font-size:29px">③ 树长得太深，会犯什么错？</p>
+<p style="font-size:29px">④ 拦截诈骗短信，更怕漏报还是误报？</p>
+</div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:18px">
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;background:#ffe8d1;padding:20px 26px;display:flex;flex-direction:column;gap:8px">
+<p style="font-size:30px;font-weight:900;color:#e85d00">作业展示</p>
+<p style="font-size:26px;line-height:1.35">请两位同学讲讲自己造的树：用了哪些问题？考了几分？</p>
+</div>
+<div style="background:#1a1f4b;border-radius:28px;padding:20px 26px;display:flex;flex-direction:column;gap:8px">
+<p style="font-size:30px;font-weight:900;color:#ffd23f">今天换一种发动机</p>
+<p style="font-size:26px;line-height:1.35;color:#fff6e5">决策树一次问一个问题。神经网络让很多“小投票员”同时投票。</p>
+</div>
+</div>
+</div>
+<p style="background:#1a1f4b;color:#fff6e5;border-radius:28px;padding:24px 36px;font-size:44px;line-height:1.2;font-weight:900;text-align:center">上节课：从数据里“长”出一棵树。今天：从数据里“调”出一张网</p>
+
+</section>
+</div>
+<div class="slide" data-i="2"><section id="wow" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">开场 · 惊喜演示 · 4 分钟</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">你写一个数字，它一眼认出来</h2>
+</div>
+<div style="width:592px;display:flex;flex-direction:column;gap:14px">
+<p style="font-size:30px">请一位同学在屏幕上写一个数字，看看 AI 能不能认出来。</p>
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:18px 24px;display:flex;flex-direction:column;gap:8px">
+<p style="font-size:27px;font-weight:900;color:#1f55c9">看动画，想一想</p>
+<p style="font-size:26px">① 信号从哪里进去，从哪里出来？</p>
+<p style="font-size:26px">② 中间那些圆圈，是在做什么？</p>
+</div>
+<p style="font-size:24px">在线演示：<a target="_blank" rel="noopener" href="https://adamharley.com/nn_vis/mlp/2d.html" style="color:#1f55c9">adamharley.com/nn_vis</a></p>
+</div>
+<iframe class="emb" style="position:absolute;left:768px;top:298px;width:1024px;height:622px;border:0" data-src="&lt;style&gt;html,body{margin:0;overflow:hidden}*{box-sizing:border-box}body{font-family:&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,&quot;Noto Sans SC&quot;,system-ui,sans-serif;color:#1a1f4b}canvas{flex:none;align-self:flex-start}.fr{position:relative;border:3px solid #1a1f4b;border-radius:28px;background:#fffdf8;overflow:hidden}.hd{background:#1a1f4b;color:#fff6e5;font-size:30px;font-weight:700;line-height:42px;padding:14px 28px;height:70px;white-space:nowrap}.ok,.no{display:inline-block;width:40px;height:40px;border-radius:50%;position:relative;vertical-align:middle;flex:none}.ok{background:#1fa65a}.no{background:#e23d3d}.ok:after{content:&quot;&quot;;position:absolute;left:14px;top:7px;width:11px;height:20px;border:solid #fff;border-width:0 5px 5px 0;transform:rotate(45deg)}.no:before,.no:after{content:&quot;&quot;;position:absolute;left:17px;top:8px;width:6px;height:24px;background:#fff;border-radius:3px;transform:rotate(45deg)}.no:after{transform:rotate(-45deg)}&lt;/style&gt;&lt;script&gt;function $(i){return document.getElementById(i)}function wait(m){return new Promise(function(r){setTimeout(r,m)})}function R(a,b){return a+Math.random()*(b-a)}async function type(e,t,ms){e.textContent=&quot;&quot;;for(var i=0;i&lt;t.length;i++){e.textContent+=t[i];await wait(ms||45)}}&lt;/script&gt;&lt;style&gt;canvas{display:block}&lt;/style&gt;
+&lt;div class=&quot;fr&quot; style=&quot;width:1024px;height:622px&quot;&gt;&lt;div class=&quot;hd&quot;&gt;神经网络认数字：信号一层一层往后传&lt;/div&gt;&lt;canvas id=&quot;c&quot; width=&quot;1018&quot; height=&quot;546&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;
+&lt;script&gt;
+var x=$(&quot;c&quot;).getContext(&quot;2d&quot;),F=&#x27;&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,sans-serif&#x27;;
+var DG={7:[&quot;11111&quot;,&quot;00001&quot;,&quot;00010&quot;,&quot;00100&quot;,&quot;01000&quot;,&quot;01000&quot;,&quot;01000&quot;],3:[&quot;11110&quot;,&quot;00001&quot;,&quot;00001&quot;,&quot;01110&quot;,&quot;00001&quot;,&quot;00001&quot;,&quot;11110&quot;],0:[&quot;01110&quot;,&quot;10001&quot;,&quot;10001&quot;,&quot;10001&quot;,&quot;10001&quot;,&quot;10001&quot;,&quot;01110&quot;],8:[&quot;01110&quot;,&quot;10001&quot;,&quot;10001&quot;,&quot;01110&quot;,&quot;10001&quot;,&quot;10001&quot;,&quot;01110&quot;],4:[&quot;00010&quot;,&quot;00110&quot;,&quot;01010&quot;,&quot;10010&quot;,&quot;11111&quot;,&quot;00010&quot;,&quot;00010&quot;]};
+var SEQ=[[7,96,1,3,&quot;&quot;],[3,91,8,7,&quot;&quot;],[0,97,8,2,&quot;&quot;],[8,74,3,22,&quot;（也有点像 3）&quot;],[4,93,9,5,&quot;&quot;]],L=[[],[],[]],GP=[],i,k=0,t0=0,act,ov;
+for(i=0;i&lt;7;i++)GP.push({x:216,y:167+i*34});for(i=0;i&lt;6;i++)L[0].push({x:350,y:60+i*76});for(i=0;i&lt;5;i++)L[1].push({x:540,y:98+i*76});for(i=0;i&lt;10;i++)L[2].push({x:716,y:30+i*46});
+function fresh(){act=[L[0].map(function(){return R(.1,1)}),L[1].map(function(){return R(.1,1)})];ov=L[2].map(function(){return R(0,2)})}
+function edges(A,B,p,wA){x.lineWidth=2;A.forEach(function(a,i){B.forEach(function(c){x.strokeStyle=p&gt;0?&quot;rgba(255,122,26,&quot;+(.12+.5*wA[i]*Math.min(1,p))+&quot;)&quot;:&quot;#e4dcc8&quot;;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(c.x,c.y);x.stroke();
+if(p&gt;0&amp;&amp;p&lt;1&amp;&amp;wA[i]&gt;.45){x.fillStyle=&quot;#e85d00&quot;;x.beginPath();x.arc(a.x+(c.x-a.x)*p,a.y+(c.y-a.y)*p,5,0,6.3);x.fill()}})})}
+function nodes(A,p,wA,r){A.forEach(function(a,i){x.beginPath();x.arc(a.x,a.y,r,0,6.3);x.fillStyle=&quot;#fffdf8&quot;;x.fill();if(p&gt;=1){x.fillStyle=&quot;rgba(255,122,26,&quot;+wA[i]+&quot;)&quot;;x.fill()}x.lineWidth=4;x.strokeStyle=&quot;#1a1f4b&quot;;x.stroke()})}
+function frame(ts){if(!t0){t0=ts;fresh()}var t=ts-t0,s=SEQ[k],d=DG[s[0]],n=0,r,q;x.clearRect(0,0,1018,546);x.textBaseline=&quot;middle&quot;;
+x.fillStyle=&quot;#1a1f4b&quot;;x.font=&quot;800 30px &quot;+F;x.textAlign=&quot;center&quot;;x.fillText(&quot;手写的数字&quot;,125,110);
+var rw=[];for(r=0;r&lt;7;r++){var c=0;for(q=0;q&lt;5;q++){var lit=d[r][q]==&quot;1&quot;;if(lit){n++;c++}x.fillStyle=lit&amp;&amp;n&lt;=t/60?&quot;#1a1f4b&quot;:&quot;#fff6e5&quot;;x.fillRect(40+q*34,150+r*34,34,34);x.strokeStyle=&quot;#c9b891&quot;;x.lineWidth=2;x.strokeRect(40+q*34,150+r*34,34,34)}rw.push(c/3)}
+var p1=(t-1200)/800,p2=(t-2000)/800,p3=(t-2800)/800,g=Math.max(0,Math.min(1,(t-3600)/900)),done=t&gt;4600;
+edges(GP,L[0],p1,rw);edges(L[0],L[1],p2,act[0]);edges(L[1],L[2],p3,act[1]);nodes(L[0],p1,act[0],24);nodes(L[1],p2,act[1],24);
+L[2].forEach(function(a,j){var v=j==s[0]?s[1]:j==s[2]?s[3]:ov[j],hit=done&amp;&amp;j==s[0];x.beginPath();x.arc(a.x,a.y,17,0,6.3);x.fillStyle=hit?&quot;#ffd23f&quot;:&quot;#fffdf8&quot;;x.fill();x.lineWidth=3;x.strokeStyle=&quot;#1a1f4b&quot;;x.stroke();
+x.fillStyle=&quot;#1a1f4b&quot;;x.font=&quot;800 24px &quot;+F;x.textAlign=&quot;center&quot;;x.fillText(j,a.x,a.y+1);x.fillStyle=&quot;#ebe0c8&quot;;x.fillRect(748,a.y-13,180,26);x.fillStyle=hit?&quot;#ff7a1a&quot;:&quot;#9aa3c7&quot;;x.fillRect(748,a.y-13,180*v/100*g,26);
+if(g&gt;0){x.fillStyle=&quot;#1a1f4b&quot;;x.font=(hit?&quot;800&quot;:&quot;600&quot;)+&quot; 24px &quot;+F;x.textAlign=&quot;right&quot;;x.fillText(Math.round(v*g)+&quot;%&quot;,1000,a.y+1)}});
+x.fillStyle=&quot;#5a5f8a&quot;;x.font=&quot;700 26px &quot;+F;x.textAlign=&quot;center&quot;;x.fillText(&quot;① 找笔画&quot;,350,522);x.fillText(&quot;② 拼形状&quot;,540,522);x.fillText(&quot;③ 给每个答案打分&quot;,850,522);
+if(done){x.fillStyle=&quot;#b84a00&quot;;x.font=&quot;800 34px &quot;+F;x.fillText(&quot;机器说：是 &quot;+s[0],125,430);x.font=&quot;700 26px &quot;+F;x.fillText(s[4]||&quot;把握 &quot;+s[1]+&quot;%&quot;,125,474)}
+if(t&gt;8200){t0=0;k=(k+1)%SEQ.length}requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+&lt;/script&gt;"></iframe>
+
+</section>
+</div>
+<div class="slide" data-i="3"><section id="bigq" data-transition="push" style="background:#1a1f4b;color:#fff6e5;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px;display:flex;flex-direction:column;justify-content:center;gap:28px">
+<p style="font-size:28px;font-weight:700;letter-spacing:4px;color:#ffd23f">今天的大问题</p>
+<h1 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:128px;line-height:1.1;width:880px;font-weight:900">投票员<br>怎么学会<br>认字？</h1>
+<p style="font-size:44px;line-height:1.3;color:#c9cdf2;width:860px">每个投票员只会做一件很简单的事。连成一张网以后，为什么就变聪明了？</p>
+
+</section>
+</div>
+<div class="slide" data-i="4"><section id="today" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">今天的路线 · 1 分钟</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">今天，我们拆开一张神经网络</h2>
+</div>
+<div style="display:flex;gap:22px;width:1664px">
+<div style="flex:1;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:24px 26px;display:flex;flex-direction:column;gap:10px"><p style="font-size:76px;line-height:1;font-weight:900;color:#e85d00;color:#1f55c9">1</p><h3 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:44px;line-height:1.2;font-weight:900;font-size:38px">一个神经元</h3><p style="font-size:28px">加权投票、权重、一条线</p></div>
+<div style="flex:1;min-width:0;background:#ffe8d1;border:3px solid #1a1f4b;border-radius:28px;padding:24px 26px;display:flex;flex-direction:column;gap:10px"><p style="font-size:76px;line-height:1;font-weight:900;color:#e85d00">2</p><h3 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:44px;line-height:1.2;font-weight:900;font-size:38px">一层层连起来</h3><p style="font-size:28px">层、特征、真人神经网络</p></div>
+<div style="flex:1;min-width:0;background:#ffe8d1;border:3px solid #1a1f4b;border-radius:28px;padding:24px 26px;display:flex;flex-direction:column;gap:10px"><p style="font-size:76px;line-height:1;font-weight:900;color:#e85d00">3</p><h3 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:44px;line-height:1.2;font-weight:900;font-size:38px">训练</h3><p style="font-size:28px">损失、下山、学习速度</p></div>
+<div style="flex:1;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:24px 26px;display:flex;flex-direction:column;gap:10px"><p style="font-size:76px;line-height:1;font-weight:900;color:#e85d00;color:#1f55c9">4</p><h3 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:44px;line-height:1.2;font-weight:900;font-size:38px">动手实验</h3><p style="font-size:28px">TensorFlow Playground 小队比赛</p></div>
+</div>
+<p style="background:#1a1f4b;color:#fff6e5;border-radius:28px;padding:24px 36px;font-size:44px;line-height:1.2;font-weight:900;text-align:center">下课时，每队都要能回答：训练到底在“调”什么？</p>
+
+</section>
+</div>
+<div class="slide" data-i="5"><section id="brain" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">第 1 站 · 灵感来源 · 3 分钟</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">灵感来自大脑：一个个会“放电”的神经元</h2>
+</div>
+<div style="display:flex;gap:30px;width:1664px">
+<figure style="margin:0;display:flex;flex-direction:column;gap:6px;flex:none;width:420px"><div style="width:420px;height:470px;background:#fff;border:3px solid #1a1f4b;border-radius:20px;overflow:hidden;display:flex;align-items:center;justify-content:center"><img src="assets/05787435e279074528973bee7e50a068.jpg" alt="1899 年，西班牙科学家卡哈尔在显微镜下画的神经元" style="max-width:100%;max-height:100%;object-fit:contain"></div><figcaption style="font-size:22px;line-height:1.3">1899 年，西班牙科学家卡哈尔在显微镜下画的神经元<br><span style="font-size:16px;color:#5a5f8a">卡哈尔手绘 · 公有领域 · 维基共享资源</span></figcaption></figure>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:16px">
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:20px 26px;display:flex;gap:24px;align-items:center"><p style="font-size:76px;line-height:1;font-weight:900;color:#e85d00;font-size:64px;flex:none">860 亿</p><p style="font-size:28px">人脑里大约有这么多个神经元。</p></div>
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:20px 26px;display:flex;flex-direction:column;gap:8px">
+<p style="font-size:28px">① 树枝一样的“触角”收到别的神经元传来的信号</p>
+<p style="font-size:28px">② 信号够强，它就“放电”，把信号传给下一个</p>
+<p style="font-size:28px">③ 常常一起放电的连接，会变得更强</p>
+</div>
+<p style="background:#fff0b8;border-radius:22px;padding:14px 22px;font-size:26px;font-weight:700">人工神经网络只借了这个想法，其实比真的大脑简单得多。</p>
+</div>
+</div>
+
+</section>
+</div>
+<div class="slide" data-i="6"><section id="neuron" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">第 1 站 · 神经元 · 4 分钟</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">人工神经元：一次“加权投票”</h2>
+</div>
+<div style="width:592px;display:flex;flex-direction:column;gap:14px">
+<p style="font-size:29px">要不要去公园？三条线索各投一票，每票的分量不一样。</p>
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:16px 22px;display:flex;flex-direction:column;gap:6px">
+<p style="font-size:27px"><b style="color:#1f55c9">① 输入</b>：是就算 1，不是就算 0</p>
+<p style="font-size:27px"><b style="color:#e85d00">② 乘上权重</b>：这条线索有多重要</p>
+<p style="font-size:27px"><b style="color:#1c8c4e">③ 加起来</b>，过了门槛就“放电”</p>
+</div>
+<p style="background:#ffe8d1;border-radius:22px;padding:14px 22px;font-size:27px;font-weight:700">动画里四种情况，你能先算出答案吗？</p>
+</div>
+<iframe class="emb" style="position:absolute;left:768px;top:298px;width:1024px;height:622px;border:0" data-src="&lt;style&gt;html,body{margin:0;overflow:hidden}*{box-sizing:border-box}body{font-family:&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,&quot;Noto Sans SC&quot;,system-ui,sans-serif;color:#1a1f4b}canvas{flex:none;align-self:flex-start}.fr{position:relative;border:3px solid #1a1f4b;border-radius:28px;background:#fffdf8;overflow:hidden}.hd{background:#1a1f4b;color:#fff6e5;font-size:30px;font-weight:700;line-height:42px;padding:14px 28px;height:70px;white-space:nowrap}.ok,.no{display:inline-block;width:40px;height:40px;border-radius:50%;position:relative;vertical-align:middle;flex:none}.ok{background:#1fa65a}.no{background:#e23d3d}.ok:after{content:&quot;&quot;;position:absolute;left:14px;top:7px;width:11px;height:20px;border:solid #fff;border-width:0 5px 5px 0;transform:rotate(45deg)}.no:before,.no:after{content:&quot;&quot;;position:absolute;left:17px;top:8px;width:6px;height:24px;background:#fff;border-radius:3px;transform:rotate(45deg)}.no:after{transform:rotate(-45deg)}&lt;/style&gt;&lt;script&gt;function $(i){return document.getElementById(i)}function wait(m){return new Promise(function(r){setTimeout(r,m)})}function R(a,b){return a+Math.random()*(b-a)}async function type(e,t,ms){e.textContent=&quot;&quot;;for(var i=0;i&lt;t.length;i++){e.textContent+=t[i];await wait(ms||45)}}&lt;/script&gt;&lt;style&gt;
+canvas{position:absolute;left:3px;top:73px}
+&lt;/style&gt;
+&lt;div class=&quot;fr&quot; style=&quot;width:1024px;height:622px&quot;&gt;&lt;div class=&quot;hd&quot; id=&quot;h&quot;&gt;一个人工神经元：加权投票&lt;/div&gt;&lt;canvas id=&quot;c&quot; width=&quot;1018&quot; height=&quot;546&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;
+&lt;script&gt;
+var x=$(&quot;c&quot;).getContext(&quot;2d&quot;),F=&#x27;&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,&quot;Noto Sans SC&quot;,sans-serif&#x27;;
+var IN=[[&quot;今天天晴&quot;,3],[&quot;作业写完了&quot;,2],[&quot;好朋友也去&quot;,4]],TH=5;
+var CASES=[[1,1,0],[0,1,1],[1,0,0],[1,1,1]],k=0,t0=0;
+function rr(a,b,w,h,r,fill,st){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();if(fill){x.fillStyle=fill;x.fill()}if(st){x.lineWidth=4;x.strokeStyle=st;x.stroke()}}
+function f(ts){if(!t0)t0=ts;var t=ts-t0,c=CASES[k],sum=0,i;
+x.clearRect(0,0,1018,546);x.textBaseline=&quot;middle&quot;;
+for(i=0;i&lt;3;i++){var y=110+i*150,on=c[i]==1,lit=t&gt;400+i*500;
+rr(30,y-42,250,84,18,on?&quot;#dff5e3&quot;:&quot;#f1ece0&quot;,&quot;#1a1f4b&quot;);x.fillStyle=&quot;#1a1f4b&quot;;x.font=&quot;800 28px &quot;+F;x.textAlign=&quot;left&quot;;x.fillText(IN[i][0],50,y-10);
+x.font=&quot;700 24px &quot;+F;x.fillStyle=on?&quot;#1c8c4e&quot;:&quot;#8a8fb0&quot;;x.fillText(on?&quot;是 → 1&quot;:&quot;不是 → 0&quot;,50,y+22);
+x.strokeStyle=lit&amp;&amp;on?&quot;#ff7a1a&quot;:&quot;#d9d0bb&quot;;x.lineWidth=4+IN[i][1]*3;x.beginPath();x.moveTo(282,y);x.lineTo(560,273);x.stroke();
+rr(370,y+(273-y)*.32-24,120,48,24,&quot;#fff0b8&quot;,&quot;#1a1f4b&quot;);x.fillStyle=&quot;#1a1f4b&quot;;x.font=&quot;800 26px &quot;+F;x.textAlign=&quot;center&quot;;x.fillText(&quot;权重 &quot;+IN[i][1],430,y+(273-y)*.32);
+if(lit)sum+=c[i]*IN[i][1]}
+var show=t&gt;1900;x.beginPath();x.arc(640,273,92,0,6.3);x.fillStyle=show&amp;&amp;sum&gt;=TH?&quot;#ffd23f&quot;:&quot;#fffdf8&quot;;x.fill();x.lineWidth=6;x.strokeStyle=&quot;#1a1f4b&quot;;x.stroke();
+x.fillStyle=&quot;#1a1f4b&quot;;x.textAlign=&quot;center&quot;;x.font=&quot;700 24px &quot;+F;x.fillText(&quot;加起来&quot;,640,232);x.font=&quot;900 54px &quot;+F;x.fillText(String(sum),640,282);x.font=&quot;700 22px &quot;+F;x.fillText(&quot;门槛 &quot;+TH,640,330);
+if(t&gt;2600){var go=sum&gt;=TH;x.strokeStyle=&quot;#1a1f4b&quot;;x.lineWidth=5;x.beginPath();x.moveTo(734,273);x.lineTo(800,273);x.stroke();
+rr(806,213,190,120,22,go?&quot;#1fa65a&quot;:&quot;#e23d3d&quot;,null);x.fillStyle=&quot;#fff&quot;;x.font=&quot;900 40px &quot;+F;x.fillText(go?&quot;去公园&quot;:&quot;不去&quot;,901,262);x.font=&quot;700 22px &quot;+F;x.fillText(sum+(go?&quot; ≥ &quot;:&quot; &lt; &quot;)+TH,901,304)}
+if(t&gt;4600){t0=ts;k=(k+1)%CASES.length}
+requestAnimationFrame(f)}
+requestAnimationFrame(f);
+&lt;/script&gt;"></iframe>
+
+</section>
+</div>
+<div class="slide" data-i="7"><section id="weights" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">第 1 站 · 权重 · 3 分钟</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">权重就是“旋钮”：拧一拧，决定就变了</h2>
+</div>
+<div style="display:flex;gap:26px;width:1664px">
+<div style="flex:1;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:22px 26px;display:flex;flex-direction:column;gap:10px">
+<h3 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:44px;line-height:1.2;font-weight:900;font-size:36px;color:#1f55c9">小明的神经元</h3>
+<p style="font-size:27px">天晴 <b>3</b> · 作业 <b>2</b> · 朋友 <b>4</b> · 门槛 5</p>
+<p style="font-size:27px">只有朋友去：4 &lt; 5 → <b style="color:#d63333">不去</b></p>
+</div>
+<div style="flex:1;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:22px 26px;display:flex;flex-direction:column;gap:10px">
+<h3 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:44px;line-height:1.2;font-weight:900;font-size:36px;color:#e85d00">小红的神经元</h3>
+<p style="font-size:27px">天晴 <b>1</b> · 作业 <b>1</b> · 朋友 <b>6</b> · 门槛 5</p>
+<p style="font-size:27px">只有朋友去：6 ≥ 5 → <b style="color:#1c8c4e">去</b></p>
+</div>
+<div style="flex:1;min-width:0;background:#1a1f4b;border-radius:28px;padding:22px 26px;display:flex;flex-direction:column;gap:10px">
+<h3 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:44px;line-height:1.2;font-weight:900;font-size:36px;color:#ffd23f">想一想</h3>
+<p style="font-size:27px;color:#fff6e5">同样的输入，为什么结果不一样？小红更在乎什么？</p>
+</div>
+</div>
+<p style="background:#1a1f4b;color:#fff6e5;border-radius:28px;padding:24px 36px;font-size:44px;line-height:1.2;font-weight:900;text-align:center">训练神经网络 = 自动地把成千上万个旋钮拧到对的位置</p>
+
+</section>
+</div>
+<div class="slide" data-i="8"><section id="calc" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">第 1 站 · 动手算 · 4 分钟</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">小队挑战：你来当神经元</h2>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;width:1664px">
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:20px 24px;display:flex;flex-direction:column;gap:8px"><h3 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:44px;line-height:1.2;font-weight:900;font-size:32px;color:#1f55c9">① 带不带伞？</h3><p style="font-size:25px">乌云 <b>4</b> · 预报下雨 <b>5</b> · 要走很远 <b>2</b></p><p style="font-size:25px">门槛 6</p><p style="font-size:25px">今天：有乌云，没预报，要走很远</p><p style="font-size:27px;font-weight:900">带 / 不带？</p></div>
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:20px 24px;display:flex;flex-direction:column;gap:8px"><h3 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:44px;line-height:1.2;font-weight:900;font-size:32px;color:#e85d00">② 是不是猫？</h3><p style="font-size:25px">尖耳朵 <b>3</b> · 有胡须 <b>3</b> · 会汪汪叫 <b>−6</b></p><p style="font-size:25px">门槛 5</p><p style="font-size:25px">这只：尖耳朵，有胡须，会汪汪叫</p><p style="font-size:27px;font-weight:900">是 / 不是？</p></div>
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:20px 24px;display:flex;flex-direction:column;gap:8px"><h3 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:44px;line-height:1.2;font-weight:900;font-size:32px;color:#1c8c4e">③ 你来设计</h3><p style="font-size:25px">“要不要吃早餐？”</p><p style="font-size:25px">选 3 条线索，给每条一个权重，再定一个门槛。</p><p style="font-size:25px">让同桌出题考你的神经元。</p></div>
+</div>
+<p style="background:#1a1f4b;color:#fff6e5;border-radius:28px;padding:24px 36px;font-size:44px;line-height:1.2;font-weight:900;text-align:center">负数权重 = “这条线索越强，越说不”</p>
+
+</section>
+</div>
+<div class="slide" data-i="9"><section id="line" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">第 1 站 · 一个神经元的极限 · 3 分钟</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">一个神经元，只会画一条直线</h2>
+</div>
+<div style="width:592px;display:flex;flex-direction:column;gap:14px">
+<p style="font-size:29px">把两种东西画成点，一个神经元能做的，就是画一条线把它们分开。</p>
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;background:#dff5e3;padding:16px 22px"><p style="font-size:27px"><b>左边</b>：转一转线，就能分开。</p></div>
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;background:#ffe1e1;padding:16px 22px"><p style="font-size:27px"><b>右边</b>：蓝点在两个角，橙点在另外两个角。怎么转都不行！</p></div>
+<p style="background:#fff0b8;border-radius:22px;padding:14px 22px;font-size:27px;font-weight:700">办法：多用几个神经元，再加一层。</p>
+</div>
+<iframe class="emb" style="position:absolute;left:768px;top:298px;width:1024px;height:622px;border:0" data-src="&lt;style&gt;html,body{margin:0;overflow:hidden}*{box-sizing:border-box}body{font-family:&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,&quot;Noto Sans SC&quot;,system-ui,sans-serif;color:#1a1f4b}canvas{flex:none;align-self:flex-start}.fr{position:relative;border:3px solid #1a1f4b;border-radius:28px;background:#fffdf8;overflow:hidden}.hd{background:#1a1f4b;color:#fff6e5;font-size:30px;font-weight:700;line-height:42px;padding:14px 28px;height:70px;white-space:nowrap}.ok,.no{display:inline-block;width:40px;height:40px;border-radius:50%;position:relative;vertical-align:middle;flex:none}.ok{background:#1fa65a}.no{background:#e23d3d}.ok:after{content:&quot;&quot;;position:absolute;left:14px;top:7px;width:11px;height:20px;border:solid #fff;border-width:0 5px 5px 0;transform:rotate(45deg)}.no:before,.no:after{content:&quot;&quot;;position:absolute;left:17px;top:8px;width:6px;height:24px;background:#fff;border-radius:3px;transform:rotate(45deg)}.no:after{transform:rotate(-45deg)}&lt;/style&gt;&lt;script&gt;function $(i){return document.getElementById(i)}function wait(m){return new Promise(function(r){setTimeout(r,m)})}function R(a,b){return a+Math.random()*(b-a)}async function type(e,t,ms){e.textContent=&quot;&quot;;for(var i=0;i&lt;t.length;i++){e.textContent+=t[i];await wait(ms||45)}}&lt;/script&gt;&lt;style&gt;canvas{position:absolute;left:3px;top:73px}&lt;/style&gt;
+&lt;div class=&quot;fr&quot; style=&quot;width:1024px;height:622px&quot;&gt;&lt;div class=&quot;hd&quot; id=&quot;h&quot;&gt;一个神经元 = 画一条直线&lt;/div&gt;&lt;canvas id=&quot;c&quot; width=&quot;1018&quot; height=&quot;546&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;
+&lt;script&gt;
+var x=$(&quot;c&quot;).getContext(&quot;2d&quot;),F=&#x27;&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,&quot;Noto Sans SC&quot;,sans-serif&#x27;;
+var A=[],B=[],i;for(i=0;i&lt;14;i++){A.push([R(70,250),R(60,230)]);B.push([R(300,470),R(290,470)])}
+var X1=[[90,90],[140,150],[110,120]],X2=[[400,90],[440,140],[380,120]],X3=[[90,400],[150,440],[120,420]],X4=[[400,420],[440,450],[390,400]];
+var t0=0,ph=0;
+function pt(p,c){x.beginPath();x.arc(p[0],p[1],13,0,6.3);x.fillStyle=c;x.fill();x.lineWidth=3;x.strokeStyle=&quot;#1a1f4b&quot;;x.stroke()}
+function panel(ox,title){x.save();x.translate(ox,0);x.fillStyle=&quot;#fffdf8&quot;;x.fillRect(10,10,500,520);x.strokeStyle=&quot;#ebe0c8&quot;;x.lineWidth=2;x.strokeRect(10,10,500,520);x.fillStyle=&quot;#1a1f4b&quot;;x.font=&quot;800 26px &quot;+F;x.textAlign=&quot;left&quot;;x.fillText(title,26,38)}
+function f(ts){if(!t0)t0=ts;var t=(ts-t0)/1000;x.clearRect(0,0,1018,546);x.textBaseline=&quot;middle&quot;;
+panel(0,&quot;① 能分开：调一调线的角度&quot;);
+var ang=Math.max(-0.78,0.6-t*0.35),cx=260,cy=260;
+A.forEach(function(p){pt(p,&quot;#1f55c9&quot;)});B.forEach(function(p){pt(p,&quot;#ff7a1a&quot;)});
+x.strokeStyle=&quot;#1a1f4b&quot;;x.lineWidth=6;x.beginPath();x.moveTo(cx-400*Math.cos(ang),cy-400*Math.sin(ang));x.lineTo(cx+400*Math.cos(ang),cy+400*Math.sin(ang));x.stroke();
+if(ang&lt;=-0.78){x.fillStyle=&quot;#1c8c4e&quot;;x.font=&quot;900 30px &quot;+F;x.fillText(&quot;分开了！&quot;,330,500)}
+x.restore();
+panel(508,&quot;② 分不开：一条线永远不够&quot;);
+X1.concat(X4).forEach(function(p){pt(p,&quot;#1f55c9&quot;)});X2.concat(X3).forEach(function(p){pt(p,&quot;#ff7a1a&quot;)});
+var a2=t*0.9;x.strokeStyle=&quot;rgba(26,31,75,.85)&quot;;x.lineWidth=6;x.beginPath();x.moveTo(260-400*Math.cos(a2),270-400*Math.sin(a2));x.lineTo(260+400*Math.cos(a2),270+400*Math.sin(a2));x.stroke();
+x.fillStyle=&quot;#e23d3d&quot;;x.font=&quot;900 28px &quot;+F;x.textAlign=&quot;center&quot;;x.fillText(t&gt;3?&quot;怎么转都有一边混在一起&quot;:&quot;&quot;,260,500);
+x.restore();
+if(t&gt;9){t0=ts}
+requestAnimationFrame(f)}
+requestAnimationFrame(f);
+&lt;/script&gt;"></iframe>
+
+</section>
+</div>
+<div class="slide" data-i="10"><section id="hist" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">第 1 站 · 神经网络简史 · 3 分钟</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">起起落落 80 年：神经网络的故事</h2>
+</div>
+<div style="display:flex;gap:14px;width:1664px">
+<div style="flex:1;min-width:0;background:#e3ebff;border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:6px"><p style="font-size:34px;font-weight:900;color:#1f55c9">1943</p><p style="font-size:23px">两位科学家用数学写出“人工神经元”</p></div>
+<div style="flex:1;min-width:0;background:#e3ebff;border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:6px"><p style="font-size:34px;font-weight:900;color:#1f55c9">1958</p><p style="font-size:23px">罗森布拉特造出会学习的“感知机”</p></div>
+<div style="flex:1;min-width:0;background:#ffe1e1;border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:6px"><p style="font-size:34px;font-weight:900;color:#d63333">1969</p><p style="font-size:23px">一本书指出它连简单题都做不到，研究变冷</p></div>
+<div style="flex:1;min-width:0;background:#dff5e3;border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:6px"><p style="font-size:34px;font-weight:900;color:#1c8c4e">1986</p><p style="font-size:23px">“反向传播”让多层网络能训练了</p></div>
+<div style="flex:1;min-width:0;background:#dff5e3;border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:6px"><p style="font-size:34px;font-weight:900;color:#1c8c4e">2012</p><p style="font-size:23px">深度网络在 ImageNet 比赛大胜</p></div>
+<div style="flex:1;min-width:0;background:#fff0b8;border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:6px"><p style="font-size:34px;font-weight:900;color:#b84a00">2024</p><p style="font-size:23px">两位先驱获诺贝尔物理学奖</p></div>
+</div>
+<div style="display:flex;gap:26px;width:1664px;align-items:flex-start">
+<figure style="margin:0;display:flex;flex-direction:column;gap:6px;flex:none;width:470px"><div style="width:470px;height:330px;background:#fff;border:3px solid #1a1f4b;border-radius:20px;overflow:hidden;display:flex;align-items:center;justify-content:center"><img src="assets/703f30102b3d72d7c1c3a285dd96c92b.jpg" alt="2024 年诺贝尔物理学奖得主：霍普菲尔德（左）和辛顿（右）" style="max-width:100%;max-height:100%;object-fit:contain"></div><figcaption style="font-size:22px;line-height:1.3">2024 年诺贝尔物理学奖得主：霍普菲尔德（左）和辛顿（右）<br><span style="font-size:16px;color:#5a5f8a">摄影 Arthur Petron · CC BY-SA 4.0 · 维基共享资源</span></figcaption></figure>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:14px">
+<p style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:16px 22px;font-size:27px">为什么会“冷”十多年？那时电脑太慢、数据太少，多层网络也不知道怎么训练。</p>
+<p style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:16px 22px;font-size:27px">为什么 2012 年突然变强？三样东西同时到位：<b>大量数据</b>（第 1 课的 ImageNet）、<b>更快的电脑</b>、<b>更好的训练方法</b>。</p>
+</div>
+</div>
+
+</section>
+</div>
+<div class="slide" data-i="11"><section id="marki" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">第 1 站 · 看真的 · 2 分钟</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">1958 年的“感知机”：一整个房间那么大</h2>
+</div>
+<div style="display:flex;gap:30px;width:1664px">
+<figure style="margin:0;display:flex;flex-direction:column;gap:6px;flex:none;width:640px"><div style="width:640px;height:500px;background:#fff;border:3px solid #1a1f4b;border-radius:20px;overflow:hidden;display:flex;align-items:center;justify-content:center"><img src="assets/69fdc3444a40fcc90c06d76d3b49c23f.jpg" alt="马克一号感知机，1960 年操作手册里的照片" style="max-width:100%;max-height:100%;object-fit:contain"></div><figcaption style="font-size:22px;line-height:1.3">马克一号感知机，1960 年操作手册里的照片<br><span style="font-size:16px;color:#5a5f8a">康奈尔航空实验室 · 公有领域 · 维基共享资源</span></figcaption></figure>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:14px">
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:18px 24px"><p style="font-size:27px">左边的相机，是它的“眼睛”：<b>20 × 20 = 400</b> 个感光元件，就是 400 个像素。</p></div>
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:18px 24px"><p style="font-size:27px">权重是一个个<b>真的旋钮</b>（电位器），训练时由电动机自动去拧。</p></div>
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;background:#fff0b8;padding:18px 24px"><p style="font-size:27px">它学会了分辨简单的形状和字母。当时的报纸说它“将来会走路、说话、有意识”。</p></div>
+<p style="font-size:24px;color:#5a5f8a">你的手机里，一个认人脸的网络有几百万个这样的“旋钮”。</p>
+</div>
+</div>
+
+</section>
+</div>
+<div class="slide" data-i="12"><section id="layers" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">第 2 站 · 层 · 4 分钟</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">把神经元排成一层层：输入层、隐藏层、输出层</h2>
+</div>
+<div style="width:592px;display:flex;flex-direction:column;gap:12px">
+<div style="background:#e3ebff;border-radius:20px;padding:12px 22px"><p style="font-size:27px;font-weight:900">输入层 · 眼睛</p><p style="font-size:24px">一格像素一个神经元</p></div>
+<div style="background:#ffe8d1;border-radius:20px;padding:12px 22px"><p style="font-size:27px;font-weight:900">隐藏层 · 中间的投票员</p><p style="font-size:24px">找线索、拼线索（可以有很多层）</p></div>
+<div style="background:#dff5e3;border-radius:20px;padding:12px 22px"><p style="font-size:27px;font-weight:900">输出层 · 最后的答案</p><p style="font-size:24px">0–9 每个数字一个，最亮的就是答案</p></div>
+<p style="font-size:26px;font-weight:700">层数很多的网络，叫<b style="color:#b84a00">深度</b>神经网络：“深度学习”的“深”，就是层多。</p>
+</div>
+<iframe class="emb" style="position:absolute;left:768px;top:298px;width:1024px;height:622px;border:0" data-src="&lt;style&gt;html,body{margin:0;overflow:hidden}*{box-sizing:border-box}body{font-family:&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,&quot;Noto Sans SC&quot;,system-ui,sans-serif;color:#1a1f4b}canvas{flex:none;align-self:flex-start}.fr{position:relative;border:3px solid #1a1f4b;border-radius:28px;background:#fffdf8;overflow:hidden}.hd{background:#1a1f4b;color:#fff6e5;font-size:30px;font-weight:700;line-height:42px;padding:14px 28px;height:70px;white-space:nowrap}.ok,.no{display:inline-block;width:40px;height:40px;border-radius:50%;position:relative;vertical-align:middle;flex:none}.ok{background:#1fa65a}.no{background:#e23d3d}.ok:after{content:&quot;&quot;;position:absolute;left:14px;top:7px;width:11px;height:20px;border:solid #fff;border-width:0 5px 5px 0;transform:rotate(45deg)}.no:before,.no:after{content:&quot;&quot;;position:absolute;left:17px;top:8px;width:6px;height:24px;background:#fff;border-radius:3px;transform:rotate(45deg)}.no:after{transform:rotate(-45deg)}&lt;/style&gt;&lt;script&gt;function $(i){return document.getElementById(i)}function wait(m){return new Promise(function(r){setTimeout(r,m)})}function R(a,b){return a+Math.random()*(b-a)}async function type(e,t,ms){e.textContent=&quot;&quot;;for(var i=0;i&lt;t.length;i++){e.textContent+=t[i];await wait(ms||45)}}&lt;/script&gt;&lt;style&gt;canvas{display:block}&lt;/style&gt;
+&lt;div class=&quot;fr&quot; style=&quot;width:1024px;height:622px&quot;&gt;&lt;div class=&quot;hd&quot;&gt;神经网络认数字：信号一层一层往后传&lt;/div&gt;&lt;canvas id=&quot;c&quot; width=&quot;1018&quot; height=&quot;546&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;
+&lt;script&gt;
+var x=$(&quot;c&quot;).getContext(&quot;2d&quot;),F=&#x27;&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,sans-serif&#x27;;
+var DG={7:[&quot;11111&quot;,&quot;00001&quot;,&quot;00010&quot;,&quot;00100&quot;,&quot;01000&quot;,&quot;01000&quot;,&quot;01000&quot;],3:[&quot;11110&quot;,&quot;00001&quot;,&quot;00001&quot;,&quot;01110&quot;,&quot;00001&quot;,&quot;00001&quot;,&quot;11110&quot;],0:[&quot;01110&quot;,&quot;10001&quot;,&quot;10001&quot;,&quot;10001&quot;,&quot;10001&quot;,&quot;10001&quot;,&quot;01110&quot;],8:[&quot;01110&quot;,&quot;10001&quot;,&quot;10001&quot;,&quot;01110&quot;,&quot;10001&quot;,&quot;10001&quot;,&quot;01110&quot;],4:[&quot;00010&quot;,&quot;00110&quot;,&quot;01010&quot;,&quot;10010&quot;,&quot;11111&quot;,&quot;00010&quot;,&quot;00010&quot;]};
+var SEQ=[[7,96,1,3,&quot;&quot;],[3,91,8,7,&quot;&quot;],[0,97,8,2,&quot;&quot;],[8,74,3,22,&quot;（也有点像 3）&quot;],[4,93,9,5,&quot;&quot;]],L=[[],[],[]],GP=[],i,k=0,t0=0,act,ov;
+for(i=0;i&lt;7;i++)GP.push({x:216,y:167+i*34});for(i=0;i&lt;6;i++)L[0].push({x:350,y:60+i*76});for(i=0;i&lt;5;i++)L[1].push({x:540,y:98+i*76});for(i=0;i&lt;10;i++)L[2].push({x:716,y:30+i*46});
+function fresh(){act=[L[0].map(function(){return R(.1,1)}),L[1].map(function(){return R(.1,1)})];ov=L[2].map(function(){return R(0,2)})}
+function edges(A,B,p,wA){x.lineWidth=2;A.forEach(function(a,i){B.forEach(function(c){x.strokeStyle=p&gt;0?&quot;rgba(255,122,26,&quot;+(.12+.5*wA[i]*Math.min(1,p))+&quot;)&quot;:&quot;#e4dcc8&quot;;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(c.x,c.y);x.stroke();
+if(p&gt;0&amp;&amp;p&lt;1&amp;&amp;wA[i]&gt;.45){x.fillStyle=&quot;#e85d00&quot;;x.beginPath();x.arc(a.x+(c.x-a.x)*p,a.y+(c.y-a.y)*p,5,0,6.3);x.fill()}})})}
+function nodes(A,p,wA,r){A.forEach(function(a,i){x.beginPath();x.arc(a.x,a.y,r,0,6.3);x.fillStyle=&quot;#fffdf8&quot;;x.fill();if(p&gt;=1){x.fillStyle=&quot;rgba(255,122,26,&quot;+wA[i]+&quot;)&quot;;x.fill()}x.lineWidth=4;x.strokeStyle=&quot;#1a1f4b&quot;;x.stroke()})}
+function frame(ts){if(!t0){t0=ts;fresh()}var t=ts-t0,s=SEQ[k],d=DG[s[0]],n=0,r,q;x.clearRect(0,0,1018,546);x.textBaseline=&quot;middle&quot;;
+x.fillStyle=&quot;#1a1f4b&quot;;x.font=&quot;800 30px &quot;+F;x.textAlign=&quot;center&quot;;x.fillText(&quot;手写的数字&quot;,125,110);
+var rw=[];for(r=0;r&lt;7;r++){var c=0;for(q=0;q&lt;5;q++){var lit=d[r][q]==&quot;1&quot;;if(lit){n++;c++}x.fillStyle=lit&amp;&amp;n&lt;=t/60?&quot;#1a1f4b&quot;:&quot;#fff6e5&quot;;x.fillRect(40+q*34,150+r*34,34,34);x.strokeStyle=&quot;#c9b891&quot;;x.lineWidth=2;x.strokeRect(40+q*34,150+r*34,34,34)}rw.push(c/3)}
+var p1=(t-1200)/800,p2=(t-2000)/800,p3=(t-2800)/800,g=Math.max(0,Math.min(1,(t-3600)/900)),done=t&gt;4600;
+edges(GP,L[0],p1,rw);edges(L[0],L[1],p2,act[0]);edges(L[1],L[2],p3,act[1]);nodes(L[0],p1,act[0],24);nodes(L[1],p2,act[1],24);
+L[2].forEach(function(a,j){var v=j==s[0]?s[1]:j==s[2]?s[3]:ov[j],hit=done&amp;&amp;j==s[0];x.beginPath();x.arc(a.x,a.y,17,0,6.3);x.fillStyle=hit?&quot;#ffd23f&quot;:&quot;#fffdf8&quot;;x.fill();x.lineWidth=3;x.strokeStyle=&quot;#1a1f4b&quot;;x.stroke();
+x.fillStyle=&quot;#1a1f4b&quot;;x.font=&quot;800 24px &quot;+F;x.textAlign=&quot;center&quot;;x.fillText(j,a.x,a.y+1);x.fillStyle=&quot;#ebe0c8&quot;;x.fillRect(748,a.y-13,180,26);x.fillStyle=hit?&quot;#ff7a1a&quot;:&quot;#9aa3c7&quot;;x.fillRect(748,a.y-13,180*v/100*g,26);
+if(g&gt;0){x.fillStyle=&quot;#1a1f4b&quot;;x.font=(hit?&quot;800&quot;:&quot;600&quot;)+&quot; 24px &quot;+F;x.textAlign=&quot;right&quot;;x.fillText(Math.round(v*g)+&quot;%&quot;,1000,a.y+1)}});
+x.fillStyle=&quot;#5a5f8a&quot;;x.font=&quot;700 26px &quot;+F;x.textAlign=&quot;center&quot;;x.fillText(&quot;① 找笔画&quot;,350,522);x.fillText(&quot;② 拼形状&quot;,540,522);x.fillText(&quot;③ 给每个答案打分&quot;,850,522);
+if(done){x.fillStyle=&quot;#b84a00&quot;;x.font=&quot;800 34px &quot;+F;x.fillText(&quot;机器说：是 &quot;+s[0],125,430);x.font=&quot;700 26px &quot;+F;x.fillText(s[4]||&quot;把握 &quot;+s[1]+&quot;%&quot;,125,474)}
+if(t&gt;8200){t0=0;k=(k+1)%SEQ.length}requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+&lt;/script&gt;"></iframe>
+
+</section>
+</div>
+<div class="slide" data-i="13"><section id="features" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">第 2 站 · 一层层找线索 · 3 分钟</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">前面的层找“小零件”，后面的层拼成“大东西”</h2>
+</div>
+<div style="display:flex;gap:12px;width:1664px;align-items:stretch">
+<div style="flex:1;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;align-items:center"><p style="font-size:26px;font-weight:900;color:#1f55c9">输入：像素</p>
+<svg aria-label="一格一格的像素组成数字 9" width="200" height="200" viewBox="0 0 200 200"><g fill="#1a1f4b">
+<rect x="60" y="20" width="20" height="20"/><rect x="80" y="20" width="20" height="20"/><rect x="100" y="20" width="20" height="20"/><rect x="40" y="40" width="20" height="20"/><rect x="120" y="40" width="20" height="20"/><rect x="40" y="60" width="20" height="20"/><rect x="120" y="60" width="20" height="20"/><rect x="60" y="80" width="20" height="20"/><rect x="80" y="80" width="20" height="20"/><rect x="100" y="80" width="20" height="20"/><rect x="120" y="80" width="20" height="20"/><rect x="120" y="100" width="20" height="20"/><rect x="120" y="120" width="20" height="20"/><rect x="120" y="140" width="20" height="20"/><rect x="120" y="160" width="20" height="20"/></g></svg>
+<p style="font-size:24px">一格格的点</p></div>
+<p style="align-self:center;font-size:44px;color:#9aa0c4">→</p>
+<div style="flex:1;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;align-items:center"><p style="font-size:26px;font-weight:900;color:#e85d00">第 1 层：短线</p>
+<svg aria-label="短横线、短竖线和斜线" width="200" height="200" viewBox="0 0 200 200"><g stroke="#e85d00" stroke-width="12" stroke-linecap="round"><line x1="30" y1="40" x2="90" y2="40"/><line x1="140" y1="30" x2="140" y2="90"/><line x1="40" y1="120" x2="80" y2="170"/><line x1="170" y1="120" x2="120" y2="170"/></g></svg>
+<p style="font-size:24px">横、竖、斜</p></div>
+<p style="align-self:center;font-size:44px;color:#9aa0c4">→</p>
+<div style="flex:1;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;align-items:center"><p style="font-size:26px;font-weight:900;color:#1c8c4e">第 2 层：部件</p>
+<svg aria-label="一个圈和一条长竖线" width="200" height="200" viewBox="0 0 200 200"><circle cx="70" cy="80" r="46" fill="none" stroke="#1c8c4e" stroke-width="12"/><line x1="160" y1="30" x2="160" y2="180" stroke="#1c8c4e" stroke-width="12" stroke-linecap="round"/></svg>
+<p style="font-size:24px">圈、长竖</p></div>
+<p style="align-self:center;font-size:44px;color:#9aa0c4">→</p>
+<div style="flex:1;min-width:0;background:#1a1f4b;border-radius:28px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;align-items:center"><p style="font-size:26px;font-weight:900;color:#ffd23f">输出：数字</p>
+<p style="font-size:150px;font-weight:900;color:#fff6e5;line-height:1.2">9</p>
+<p style="font-size:24px;color:#fff6e5">上面有圈 + 右边长竖</p></div>
+</div>
+<p style="background:#1a1f4b;color:#fff6e5;border-radius:28px;padding:24px 36px;font-size:44px;line-height:1.2;font-weight:900;text-align:center">没有人告诉它“9 = 圈 + 竖”：这些线索是训练时自己调出来的</p>
+
+</section>
+</div>
+<div class="slide" data-i="14"><section id="humannn" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">第 2 站 · 全班游戏 · 10 分钟</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">真人神经网络：全班一起认“笑脸”还是“哭脸”</h2>
+</div>
+<div style="display:flex;gap:26px;width:1664px">
+<div style="flex:1.3;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:22px 28px;display:flex;flex-direction:column;gap:10px">
+<h3 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:44px;line-height:1.2;font-weight:900;font-size:36px;color:#1f55c9">怎么玩</h3>
+<p style="font-size:27px"><b>第 1 排 · 眼睛</b>：每人只看图片的一小格，有黑色就举 1，没有就举 0。</p>
+<p style="font-size:27px"><b>第 2 排 · 投票员</b>：每人看前排两三个人，按自己卡片上的权重加起来，过门槛就举手。</p>
+<p style="font-size:27px"><b>最后一人 · 输出</b>：看第 2 排举手的人，喊出“笑脸”或“哭脸”。</p>
+<p style="font-size:27px"><b>老师 · 训练</b>：答错了，就请投票员改卡片上的权重，再来一次。</p>
+</div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:16px">
+<p style="background:#fff0b8;border-radius:22px;padding:16px 22px;font-size:27px;font-weight:700">谁都看不到整张图，但全班合起来认出来了！</p>
+<p style="background:#e3ebff;border-radius:22px;padding:16px 22px;font-size:27px;font-weight:700">玩完想一想：谁在“学习”？学到的东西存在哪里？</p>
+</div>
+</div>
+<p style="background:#1a1f4b;color:#fff6e5;border-radius:28px;padding:24px 36px;font-size:44px;line-height:1.2;font-weight:900;text-align:center">学到的东西，不存在任何一个人身上，而是存在“权重”里</p>
+
+</section>
+</div>
+<div class="slide" data-i="15"><section id="loss" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">第 3 站 · 损失 · 3 分钟</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">先要知道：错得有多离谱？</h2>
+</div>
+<div style="display:flex;gap:26px;width:1664px">
+<div style="flex:1;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:22px 26px;display:flex;flex-direction:column;gap:10px">
+<h3 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:44px;line-height:1.2;font-weight:900;font-size:36px;color:#1f55c9">猜体重游戏</h3>
+<p style="font-size:27px">一只猫真正的体重：<b>4 公斤</b></p>
+<table style="width:100%;font-size:26px;color:#1a1f4b">
+<tr><th style="width:34%">谁猜的</th><th style="width:33%">猜多少</th><th style="width:33%">差多少</th></tr>
+<tr><td>AI 第 1 次</td><td>9 公斤</td><td>5</td></tr>
+<tr><td>AI 第 2 次</td><td>6 公斤</td><td>2</td></tr>
+<tr><td>AI 第 3 次</td><td>4.5 公斤</td><td>0.5</td></tr>
+</table>
+</div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:16px">
+<p style="background:#fff0b8;border-radius:22px;padding:18px 24px;font-size:28px;font-weight:700">“差多少”就叫<b>损失</b>。损失越小，猜得越准。</p>
+<p style="background:#e3ebff;border-radius:22px;padding:18px 24px;font-size:28px;font-weight:700">训练的目标只有一个：把很多很多题的损失加起来，越小越好。</p>
+</div>
+</div>
+<p style="background:#1a1f4b;color:#fff6e5;border-radius:28px;padding:24px 36px;font-size:44px;line-height:1.2;font-weight:900;text-align:center">没有“错多少”的分数，机器就不知道该往哪里改</p>
+
+</section>
+</div>
+<div class="slide" data-i="16"><section id="trainloop" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">第 3 站 · 训练 · 3 分钟</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">训练：猜一猜 → 对答案 → 拧旋钮，重复很多遍</h2>
+</div>
+<div style="width:592px;display:flex;flex-direction:column;gap:12px">
+<div style="background:#e3ebff;border-radius:20px;padding:12px 22px"><p style="font-size:28px;font-weight:900">① 猜</p><p style="font-size:24px">用现在的权重算出答案</p></div>
+<div style="background:#ffe8d1;border-radius:20px;padding:12px 22px"><p style="font-size:28px;font-weight:900">② 对答案</p><p style="font-size:24px">和标签比，算出损失</p></div>
+<div style="background:#dff5e3;border-radius:20px;padding:12px 22px"><p style="font-size:28px;font-weight:900">③ 拧旋钮</p><p style="font-size:24px">每个权重往“让损失变小”的方向拧一点点</p></div>
+<p style="font-size:26px;font-weight:700">把所有练习题都做一遍，叫一个<b style="color:#b84a00">轮次</b>。常常要做几十、几百轮。</p>
+</div>
+<iframe class="emb" style="position:absolute;left:768px;top:298px;width:1024px;height:622px;border:0" data-src="&lt;style&gt;html,body{margin:0;overflow:hidden}*{box-sizing:border-box}body{font-family:&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,&quot;Noto Sans SC&quot;,system-ui,sans-serif;color:#1a1f4b}canvas{flex:none;align-self:flex-start}.fr{position:relative;border:3px solid #1a1f4b;border-radius:28px;background:#fffdf8;overflow:hidden}.hd{background:#1a1f4b;color:#fff6e5;font-size:30px;font-weight:700;line-height:42px;padding:14px 28px;height:70px;white-space:nowrap}.ok,.no{display:inline-block;width:40px;height:40px;border-radius:50%;position:relative;vertical-align:middle;flex:none}.ok{background:#1fa65a}.no{background:#e23d3d}.ok:after{content:&quot;&quot;;position:absolute;left:14px;top:7px;width:11px;height:20px;border:solid #fff;border-width:0 5px 5px 0;transform:rotate(45deg)}.no:before,.no:after{content:&quot;&quot;;position:absolute;left:17px;top:8px;width:6px;height:24px;background:#fff;border-radius:3px;transform:rotate(45deg)}.no:after{transform:rotate(-45deg)}&lt;/style&gt;&lt;script&gt;function $(i){return document.getElementById(i)}function wait(m){return new Promise(function(r){setTimeout(r,m)})}function R(a,b){return a+Math.random()*(b-a)}async function type(e,t,ms){e.textContent=&quot;&quot;;for(var i=0;i&lt;t.length;i++){e.textContent+=t[i];await wait(ms||45)}}&lt;/script&gt;&lt;style&gt;.b{display:flex;height:546px}.l{width:430px;padding:14px 20px;border-right:3px dashed #c9b891;display:flex;flex-direction:column;align-items:center;gap:6px}
+.rd{font-size:34px;font-weight:900;color:#b84a00}
+.gs{font-size:34px;font-weight:800;display:flex;align-items:center;gap:14px;height:48px}
+.dl{display:flex;gap:22px;margin-top:8px}.d{width:76px;height:76px;border-radius:50%;border:5px solid #1a1f4b;background:#ffd23f;position:relative;transition:transform .3s}
+.d:after{content:&quot;&quot;;position:absolute;left:30px;top:5px;width:6px;height:28px;background:#1a1f4b;border-radius:3px}
+.cap{font-size:26px;font-weight:700;color:#5a5f8a}
+.r{flex:1;padding:12px 20px;display:flex;flex-direction:column}
+.ac{font-size:30px;font-weight:700;color:#5a5f8a}.ac b{font-size:72px;color:#e85d00;padding-left:12px;font-variant-numeric:tabular-nums}
+canvas{display:block}&lt;/style&gt;
+&lt;div class=&quot;fr&quot; style=&quot;width:1024px;height:622px&quot;&gt;&lt;div class=&quot;hd&quot;&gt;训练：猜 → 对答案 → 拧旋钮，重复很多很多遍&lt;/div&gt;&lt;div class=&quot;b&quot;&gt;
+&lt;div class=&quot;l&quot;&gt;&lt;div class=&quot;rd&quot; id=&quot;rd&quot;&gt;&lt;/div&gt;&lt;svg id=&quot;pic&quot; width=&quot;200&quot; height=&quot;182&quot; viewBox=&quot;0 0 110 100&quot;&gt;&lt;/svg&gt;&lt;div class=&quot;cap&quot; id=&quot;tr&quot;&gt;&lt;/div&gt;&lt;div class=&quot;gs&quot;&gt;&lt;span id=&quot;gs&quot;&gt;&lt;/span&gt;&lt;i id=&quot;mk&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;dl&quot;&gt;&lt;div class=&quot;d&quot;&gt;&lt;/div&gt;&lt;div class=&quot;d&quot;&gt;&lt;/div&gt;&lt;div class=&quot;d&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;cap&quot; id=&quot;cp&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;r&quot;&gt;&lt;div class=&quot;ac&quot;&gt;正确率&lt;b id=&quot;ac&quot;&gt;50%&lt;/b&gt;&lt;/div&gt;&lt;canvas id=&quot;c&quot; width=&quot;548&quot; height=&quot;412&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;script&gt;
+var o=&#x27; stroke=&quot;#1a1f4b&quot; stroke-width=&quot;3&quot;&#x27;,fc=&#x27;&lt;circle cx=&quot;43&quot; cy=&quot;54&quot; r=&quot;4&quot;/&gt;&lt;circle cx=&quot;67&quot; cy=&quot;54&quot; r=&quot;4&quot;/&gt;&#x27;,
+CAT=&#x27;&lt;path d=&quot;M27 42l-4-34 28 18zM83 42l4-34-28 18z&quot; fill=&quot;#ff9d3d&quot;&#x27;+o+&#x27;/&gt;&lt;circle cx=&quot;55&quot; cy=&quot;58&quot; r=&quot;34&quot; fill=&quot;#ff9d3d&quot;&#x27;+o+&#x27;/&gt;&#x27;+fc+&#x27;&lt;path d=&quot;M50 66l5 5 5-5&quot; fill=&quot;none&quot;&#x27;+o+&#x27;/&gt;&lt;path d=&quot;M36 66H14M36 72H16M74 66h22M74 72h20&quot;&#x27;+o+&#x27;/&gt;&#x27;,
+DOG=&#x27;&lt;ellipse cx=&quot;22&quot; cy=&quot;50&quot; rx=&quot;13&quot; ry=&quot;28&quot; fill=&quot;#8a5a3c&quot;&#x27;+o+&#x27;/&gt;&lt;ellipse cx=&quot;88&quot; cy=&quot;50&quot; rx=&quot;13&quot; ry=&quot;28&quot; fill=&quot;#8a5a3c&quot;&#x27;+o+&#x27;/&gt;&lt;circle cx=&quot;55&quot; cy=&quot;56&quot; r=&quot;34&quot; fill=&quot;#d9a273&quot;&#x27;+o+&#x27;/&gt;&#x27;+fc+&#x27;&lt;ellipse cx=&quot;55&quot; cy=&quot;66&quot; rx=&quot;8&quot; ry=&quot;6&quot;/&gt;&lt;path d=&quot;M49 76q6 14 12 0z&quot; fill=&quot;#ff7d9c&quot;&#x27;+o+&#x27;/&gt;&#x27;;
+var x=$(&quot;c&quot;).getContext(&quot;2d&quot;),D=document.querySelectorAll(&quot;.d&quot;),h;
+function plot(){x.clearRect(0,0,548,412);x.strokeStyle=&quot;#1a1f4b&quot;;x.lineWidth=4;x.beginPath();x.moveTo(78,10);x.lineTo(78,360);x.lineTo(540,360);x.stroke();x.fillStyle=&quot;#5a5f8a&quot;;x.font=&quot;700 24px sans-serif&quot;;x.textAlign=&quot;right&quot;;x.fillText(&quot;100%&quot;,70,30);x.fillText(&quot;50%&quot;,70,194);x.textAlign=&quot;center&quot;;x.fillText(&quot;练习的轮数 →&quot;,310,396);
+x.setLineDash([8,8]);x.strokeStyle=&quot;#c9b891&quot;;x.lineWidth=2;x.beginPath();x.moveTo(78,186);x.lineTo(540,186);x.stroke();x.setLineDash([]);
+x.strokeStyle=&quot;#ff7a1a&quot;;x.lineWidth=7;x.lineJoin=&quot;round&quot;;x.beginPath();h.forEach(function(v,i){var px=78+i*7.6,py=360-(v/100)*340;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
+(async function(){for(;;){h=[50];$(&quot;cp&quot;).textContent=&quot;猜错了，就把旋钮拧一拧&quot;;for(var n=1;n&lt;=60;n++){var acc=50+47*(1-Math.exp(-n/14)),cat=Math.random()&lt;.5,ok=Math.random()*100&lt;acc,g=ok?cat:!cat;
+$(&quot;rd&quot;).textContent=&quot;第 &quot;+n+&quot; 轮&quot;;$(&quot;pic&quot;).innerHTML=cat?CAT:DOG;$(&quot;tr&quot;).textContent=&quot;正确答案：&quot;+(cat?&quot;猫&quot;:&quot;狗&quot;);$(&quot;gs&quot;).textContent=&quot;机器猜：&quot;+(g?&quot;猫&quot;:&quot;狗&quot;);$(&quot;mk&quot;).className=ok?&quot;ok&quot;:&quot;no&quot;;
+if(!ok)D.forEach(function(d){d.style.transform=&quot;rotate(&quot;+Math.round(R(-150,150))+&quot;deg)&quot;});h.push(Math.max(40,Math.min(99,acc+R(-4,4))));$(&quot;ac&quot;).textContent=Math.round(acc)+&quot;%&quot;;plot();await wait(n&lt;8?1000:n&lt;20?420:130)}
+$(&quot;rd&quot;).textContent=&quot;训练完成&quot;;$(&quot;cp&quot;).textContent=&quot;旋钮调好了，这就是「模型」&quot;;await wait(4200)}})();
+&lt;/script&gt;"></iframe>
+
+</section>
+</div>
+<div class="slide" data-i="17"><section id="hill" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">第 3 站 · 怎么知道往哪拧 · 4 分钟</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">蒙着眼睛下山：往最陡的下坡走一小步</h2>
+</div>
+<div style="width:592px;display:flex;flex-direction:column;gap:14px">
+<p style="font-size:29px">想象你蒙着眼睛站在山坡上，要走到最低的山谷。</p>
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:16px 22px;display:flex;flex-direction:column;gap:6px">
+<p style="font-size:27px">① 用脚试一试：哪边往下？</p>
+<p style="font-size:27px">② 往下坡走一小步</p>
+<p style="font-size:27px">③ 再试，再走……直到四周都不再往下</p>
+</div>
+<p style="background:#fff0b8;border-radius:22px;padding:14px 22px;font-size:27px;font-weight:700">山的高度 = 损失　你站的位置 = 旋钮的位置</p>
+<p style="font-size:24px;color:#5a5f8a">专业名字：梯度下降</p>
+</div>
+<iframe class="emb" style="position:absolute;left:768px;top:298px;width:1024px;height:622px;border:0" data-src="&lt;style&gt;html,body{margin:0;overflow:hidden}*{box-sizing:border-box}body{font-family:&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,&quot;Noto Sans SC&quot;,system-ui,sans-serif;color:#1a1f4b}canvas{flex:none;align-self:flex-start}.fr{position:relative;border:3px solid #1a1f4b;border-radius:28px;background:#fffdf8;overflow:hidden}.hd{background:#1a1f4b;color:#fff6e5;font-size:30px;font-weight:700;line-height:42px;padding:14px 28px;height:70px;white-space:nowrap}.ok,.no{display:inline-block;width:40px;height:40px;border-radius:50%;position:relative;vertical-align:middle;flex:none}.ok{background:#1fa65a}.no{background:#e23d3d}.ok:after{content:&quot;&quot;;position:absolute;left:14px;top:7px;width:11px;height:20px;border:solid #fff;border-width:0 5px 5px 0;transform:rotate(45deg)}.no:before,.no:after{content:&quot;&quot;;position:absolute;left:17px;top:8px;width:6px;height:24px;background:#fff;border-radius:3px;transform:rotate(45deg)}.no:after{transform:rotate(-45deg)}&lt;/style&gt;&lt;script&gt;function $(i){return document.getElementById(i)}function wait(m){return new Promise(function(r){setTimeout(r,m)})}function R(a,b){return a+Math.random()*(b-a)}async function type(e,t,ms){e.textContent=&quot;&quot;;for(var i=0;i&lt;t.length;i++){e.textContent+=t[i];await wait(ms||45)}}&lt;/script&gt;&lt;style&gt;canvas{position:absolute;left:3px;top:73px}&lt;/style&gt;
+&lt;div class=&quot;fr&quot; style=&quot;width:1024px;height:622px&quot;&gt;&lt;div class=&quot;hd&quot;&gt;蒙着眼下山：每一步都往最陡的下坡走&lt;/div&gt;&lt;canvas id=&quot;c&quot; width=&quot;1018&quot; height=&quot;546&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;
+&lt;script&gt;
+var x=$(&quot;c&quot;).getContext(&quot;2d&quot;),F=&#x27;&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,&quot;Noto Sans SC&quot;,sans-serif&#x27;;
+function L(w){return 0.6*Math.pow(w-6.2,2)+0.25*Math.sin(w*1.7)+1.2}
+function dL(w){return 1.2*(w-6.2)+0.425*Math.cos(w*1.7)}
+function X(w){return 60+w*72}function Y(v){return 470-v*16}
+var w=0.6,step=0,t0=0,hist=[];
+function f(ts){if(!t0)t0=ts;var t=ts-t0;
+if(t&gt;700){t0=ts;if(Math.abs(dL(w))&gt;0.05&amp;&amp;step&lt;14){hist.push(w);w=w-0.18*dL(w);step++}else{w=0.6;step=0;hist=[]}}
+x.clearRect(0,0,1018,546);x.textBaseline=&quot;middle&quot;;
+x.beginPath();for(var q=0;q&lt;=12.2;q+=0.05){var px=X(q),py=Y(L(q));if(q==0)x.moveTo(px,py);else x.lineTo(px,py)}x.lineTo(X(12.2),520);x.lineTo(X(0),520);x.closePath();x.fillStyle=&quot;#dff5e3&quot;;x.fill();
+x.beginPath();for(q=0;q&lt;=12.2;q+=0.05){px=X(q);py=Y(L(q));if(q==0)x.moveTo(px,py);else x.lineTo(px,py)}x.lineWidth=5;x.strokeStyle=&quot;#1c8c4e&quot;;x.stroke();
+hist.forEach(function(h){x.beginPath();x.arc(X(h),Y(L(h))-14,6,0,6.3);x.fillStyle=&quot;rgba(255,122,26,.45)&quot;;x.fill()});
+x.beginPath();x.arc(X(w),Y(L(w))-16,16,0,6.3);x.fillStyle=&quot;#ff7a1a&quot;;x.fill();x.lineWidth=4;x.strokeStyle=&quot;#1a1f4b&quot;;x.stroke();
+var g=dL(w);x.strokeStyle=&quot;#1f55c9&quot;;x.lineWidth=5;x.beginPath();x.moveTo(X(w),Y(L(w))-50);x.lineTo(X(w)-Math.sign(g)*60,Y(L(w))-50);x.stroke();
+x.fillStyle=&quot;#1f55c9&quot;;x.beginPath();var tx=X(w)-Math.sign(g)*60;x.moveTo(tx-Math.sign(g)*16,Y(L(w))-50);x.lineTo(tx,Y(L(w))-60);x.lineTo(tx,Y(L(w))-40);x.fill();
+x.fillStyle=&quot;#1a1f4b&quot;;x.font=&quot;800 26px &quot;+F;x.textAlign=&quot;left&quot;;x.fillText(&quot;横轴：旋钮（权重）的位置&quot;,24,32);x.fillText(&quot;高度：错得有多离谱（损失）&quot;,24,70);
+x.textAlign=&quot;right&quot;;x.font=&quot;900 34px &quot;+F;x.fillText(&quot;第 &quot;+step+&quot; 步　损失 &quot;+L(w).toFixed(2),990,40);
+x.font=&quot;700 24px &quot;+F;x.fillStyle=&quot;#5a5f8a&quot;;x.fillText(&quot;蓝色箭头 = 下坡的方向&quot;,990,84);
+requestAnimationFrame(f)}
+requestAnimationFrame(f);
+&lt;/script&gt;"></iframe>
+
+</section>
+</div>
+<div class="slide" data-i="18"><section id="lr" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">第 3 站 · 学习速度 · 3 分钟</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">步子太小走不到，步子太大会摔跤</h2>
+</div>
+<div style="width:592px;display:flex;flex-direction:column;gap:14px">
+<p style="font-size:29px">每一步走多远，叫<b style="color:#b84a00">学习速度</b>（学习率）。</p>
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;background:#e3ebff;padding:14px 22px"><p style="font-size:27px"><b>太小</b>：很稳，但要走很久很久</p></div>
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;background:#dff5e3;padding:14px 22px"><p style="font-size:27px"><b>刚好</b>：几步就到谷底</p></div>
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;background:#ffe1e1;padding:14px 22px"><p style="font-size:27px"><b>太大</b>：一下跨到对面山坡，越跳越远</p></div>
+<p style="font-size:26px;font-weight:700">等一下的实验里，你们要自己找到“刚好”的步子。</p>
+</div>
+<iframe class="emb" style="position:absolute;left:768px;top:298px;width:1024px;height:622px;border:0" data-src="&lt;style&gt;html,body{margin:0;overflow:hidden}*{box-sizing:border-box}body{font-family:&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,&quot;Noto Sans SC&quot;,system-ui,sans-serif;color:#1a1f4b}canvas{flex:none;align-self:flex-start}.fr{position:relative;border:3px solid #1a1f4b;border-radius:28px;background:#fffdf8;overflow:hidden}.hd{background:#1a1f4b;color:#fff6e5;font-size:30px;font-weight:700;line-height:42px;padding:14px 28px;height:70px;white-space:nowrap}.ok,.no{display:inline-block;width:40px;height:40px;border-radius:50%;position:relative;vertical-align:middle;flex:none}.ok{background:#1fa65a}.no{background:#e23d3d}.ok:after{content:&quot;&quot;;position:absolute;left:14px;top:7px;width:11px;height:20px;border:solid #fff;border-width:0 5px 5px 0;transform:rotate(45deg)}.no:before,.no:after{content:&quot;&quot;;position:absolute;left:17px;top:8px;width:6px;height:24px;background:#fff;border-radius:3px;transform:rotate(45deg)}.no:after{transform:rotate(-45deg)}&lt;/style&gt;&lt;script&gt;function $(i){return document.getElementById(i)}function wait(m){return new Promise(function(r){setTimeout(r,m)})}function R(a,b){return a+Math.random()*(b-a)}async function type(e,t,ms){e.textContent=&quot;&quot;;for(var i=0;i&lt;t.length;i++){e.textContent+=t[i];await wait(ms||45)}}&lt;/script&gt;&lt;style&gt;canvas{position:absolute;left:3px;top:73px}&lt;/style&gt;
+&lt;div class=&quot;fr&quot; style=&quot;width:1024px;height:622px&quot;&gt;&lt;div class=&quot;hd&quot;&gt;学习速度（步子）多大才好？&lt;/div&gt;&lt;canvas id=&quot;c&quot; width=&quot;1018&quot; height=&quot;546&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;
+&lt;script&gt;
+var x=$(&quot;c&quot;).getContext(&quot;2d&quot;),F=&#x27;&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,&quot;Noto Sans SC&quot;,sans-serif&#x27;;
+var P=[{n:&quot;太小：0.02&quot;,s:.02,c:&quot;#1f55c9&quot;,m:&quot;慢吞吞，下课了还没到&quot;},{n:&quot;刚好：0.3&quot;,s:.3,c:&quot;#1c8c4e&quot;,m:&quot;几步就到谷底&quot;},{n:&quot;太大：1.05&quot;,s:1.05,c:&quot;#e23d3d&quot;,m:&quot;跳来跳去，越跳越远&quot;}];
+P.forEach(function(p){p.w=-2.6;p.h=[]});
+function L(w){return w*w}var t0=0,k=0;
+function f(ts){if(!t0)t0=ts;if(ts-t0&gt;600){t0=ts;k++;P.forEach(function(p){if(k&gt;12){p.w=-2.6;p.h=[]}else{p.h.push(p.w);p.w=p.w-p.s*2*p.w;p.w=Math.max(-3.4,Math.min(3.4,p.w))}});if(k&gt;12)k=0}
+x.clearRect(0,0,1018,546);x.textBaseline=&quot;middle&quot;;
+P.forEach(function(p,i){var ox=8+i*336;x.save();x.translate(ox,0);
+x.fillStyle=&quot;#fffdf8&quot;;x.fillRect(0,10,326,520);x.strokeStyle=&quot;#ebe0c8&quot;;x.lineWidth=2;x.strokeRect(0,10,326,520);
+function X(w){return 163+w*40}function Y(v){return 440-v*30}
+x.beginPath();for(var q=-3.6;q&lt;=3.6;q+=.05){if(q==-3.6)x.moveTo(X(q),Y(L(q)));else x.lineTo(X(q),Y(L(q)))}x.lineWidth=4;x.strokeStyle=&quot;#9aa0c4&quot;;x.stroke();
+for(var j=1;j&lt;p.h.length;j++){x.strokeStyle=p.c;x.globalAlpha=.5;x.lineWidth=3;x.beginPath();x.moveTo(X(p.h[j-1]),Y(L(p.h[j-1]))-8);x.lineTo(X(p.h[j]),Y(L(p.h[j]))-8);x.stroke();x.globalAlpha=1}
+x.beginPath();x.arc(X(p.w),Math.max(70,Y(L(p.w))-10),13,0,6.3);x.fillStyle=p.c;x.fill();
+x.fillStyle=p.c;x.font=&quot;900 30px &quot;+F;x.textAlign=&quot;center&quot;;x.fillText(p.n,163,48);
+x.fillStyle=&quot;#1a1f4b&quot;;x.font=&quot;700 24px &quot;+F;x.fillText(p.m,163,490);
+x.restore()});
+requestAnimationFrame(f)}
+requestAnimationFrame(f);
+&lt;/script&gt;"></iframe>
+
+</section>
+</div>
+<div class="slide" data-i="19"><section id="epochs" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">第 3 站 · 训练曲线 · 3 分钟</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">看懂训练曲线：什么时候该停？</h2>
+</div>
+<div style="width:592px;display:flex;flex-direction:column;gap:14px">
+<p style="font-size:28px">横轴是练了几轮，纵轴是损失。两条线一起看：</p>
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:14px 22px"><p style="font-size:27px"><b style="color:#1f55c9">蓝线</b>：练习题的损失，一直往下</p></div>
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:14px 22px"><p style="font-size:27px"><b style="color:#e85d00">橙线</b>：考试题的损失，先降后升</p></div>
+<p style="background:#fff0b8;border-radius:22px;padding:14px 22px;font-size:27px;font-weight:700">橙线开始往上翘：又是上节课的“背答案”（过拟合）！</p>
+</div>
+<iframe class="emb" style="position:absolute;left:768px;top:298px;width:1024px;height:622px;border:0" data-src="&lt;style&gt;html,body{margin:0;overflow:hidden}*{box-sizing:border-box}body{font-family:&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,&quot;Noto Sans SC&quot;,system-ui,sans-serif;color:#1a1f4b}canvas{flex:none;align-self:flex-start}.fr{position:relative;border:3px solid #1a1f4b;border-radius:28px;background:#fffdf8;overflow:hidden}.hd{background:#1a1f4b;color:#fff6e5;font-size:30px;font-weight:700;line-height:42px;padding:14px 28px;height:70px;white-space:nowrap}.ok,.no{display:inline-block;width:40px;height:40px;border-radius:50%;position:relative;vertical-align:middle;flex:none}.ok{background:#1fa65a}.no{background:#e23d3d}.ok:after{content:&quot;&quot;;position:absolute;left:14px;top:7px;width:11px;height:20px;border:solid #fff;border-width:0 5px 5px 0;transform:rotate(45deg)}.no:before,.no:after{content:&quot;&quot;;position:absolute;left:17px;top:8px;width:6px;height:24px;background:#fff;border-radius:3px;transform:rotate(45deg)}.no:after{transform:rotate(-45deg)}&lt;/style&gt;&lt;script&gt;function $(i){return document.getElementById(i)}function wait(m){return new Promise(function(r){setTimeout(r,m)})}function R(a,b){return a+Math.random()*(b-a)}async function type(e,t,ms){e.textContent=&quot;&quot;;for(var i=0;i&lt;t.length;i++){e.textContent+=t[i];await wait(ms||45)}}&lt;/script&gt;&lt;style&gt;canvas{position:absolute;left:3px;top:73px}&lt;/style&gt;
+&lt;div class=&quot;fr&quot; style=&quot;width:1024px;height:622px&quot;&gt;&lt;div class=&quot;hd&quot;&gt;训练曲线：练得越久越好吗？&lt;/div&gt;&lt;canvas id=&quot;c&quot; width=&quot;1018&quot; height=&quot;546&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;
+&lt;script&gt;
+var x=$(&quot;c&quot;).getContext(&quot;2d&quot;),F=&#x27;&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,&quot;Noto Sans SC&quot;,sans-serif&#x27;;
+function tr(e){return 0.08+0.9*Math.exp(-e/14)}function te(e){return 0.2+0.8*Math.exp(-e/12)+0.0045*Math.max(0,e-30)*Math.max(0,e-30)/6}
+function X(e){return 110+e*8.6}function Y(v){return 470-v*400}
+var t0=0;
+function f(ts){if(!t0)t0=ts;var E=Math.min(100,(ts-t0)/70);x.clearRect(0,0,1018,546);x.textBaseline=&quot;middle&quot;;
+x.strokeStyle=&quot;#ebe0c8&quot;;x.lineWidth=2;[0,.25,.5,.75,1].forEach(function(v){x.beginPath();x.moveTo(110,Y(v));x.lineTo(970,Y(v));x.stroke()});
+x.fillStyle=&quot;#5a5f8a&quot;;x.font=&quot;700 22px &quot;+F;x.textAlign=&quot;center&quot;;x.fillText(&quot;训练轮次 →&quot;,900,505);x.save();x.translate(40,270);x.rotate(-Math.PI/2);x.fillText(&quot;错得有多离谱（损失）&quot;,0,0);x.restore();
+[[tr,&quot;#1f55c9&quot;],[te,&quot;#ff7a1a&quot;]].forEach(function(a){x.beginPath();for(var e=0;e&lt;=E;e+=.5){var v=Math.min(1.08,a[0](e));if(e==0)x.moveTo(X(e),Y(v));else x.lineTo(X(e),Y(v))}x.lineWidth=6;x.strokeStyle=a[1];x.stroke()});
+x.textAlign=&quot;left&quot;;x.font=&quot;800 26px &quot;+F;x.fillStyle=&quot;#1f55c9&quot;;x.fillText(&quot;● 练习题（训练）&quot;,130,40);x.fillStyle=&quot;#ff7a1a&quot;;x.fillText(&quot;● 考试题（测试）&quot;,380,40);
+if(E&gt;32){x.strokeStyle=&quot;#1c8c4e&quot;;x.setLineDash([8,8]);x.lineWidth=3;x.beginPath();x.moveTo(X(30),Y(1.05));x.lineTo(X(30),470);x.stroke();x.setLineDash([]);x.fillStyle=&quot;#1c8c4e&quot;;x.fillText(&quot;最好在这里停&quot;,X(30)+10,Y(.9))}
+if(E&gt;70){x.fillStyle=&quot;#e23d3d&quot;;x.fillText(&quot;考试越来越差：开始“背答案”了&quot;,X(55),Y(.62))}
+if(ts-t0&gt;10000)t0=ts;
+requestAnimationFrame(f)}
+requestAnimationFrame(f);
+&lt;/script&gt;"></iframe>
+
+</section>
+</div>
+<div class="slide" data-i="20"><section id="break" data-transition="push" style="background:#1a1f4b;color:#fff6e5;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px;display:flex;flex-direction:column;justify-content:center;gap:28px">
+<p style="font-size:28px;font-weight:700;letter-spacing:4px;color:#ffd23f">中场 · 8 分钟</p>
+<h1 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:128px;line-height:1.1;font-weight:900">休息一下</h1>
+<p style="font-size:44px;line-height:1.3;color:#c9cdf2;width:860px">回来以后，我们要训练一张真的神经网络</p>
+<iframe class="emb" style="position:absolute;left:1180px;top:298px;width:612px;height:622px;border:0" data-src="&lt;style&gt;html,body{margin:0;overflow:hidden}*{box-sizing:border-box}body{font-family:&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,&quot;Noto Sans SC&quot;,system-ui,sans-serif;color:#1a1f4b}canvas{flex:none;align-self:flex-start}.fr{position:relative;border:3px solid #1a1f4b;border-radius:28px;background:#fffdf8;overflow:hidden}.hd{background:#1a1f4b;color:#fff6e5;font-size:30px;font-weight:700;line-height:42px;padding:14px 28px;height:70px;white-space:nowrap}.ok,.no{display:inline-block;width:40px;height:40px;border-radius:50%;position:relative;vertical-align:middle;flex:none}.ok{background:#1fa65a}.no{background:#e23d3d}.ok:after{content:&quot;&quot;;position:absolute;left:14px;top:7px;width:11px;height:20px;border:solid #fff;border-width:0 5px 5px 0;transform:rotate(45deg)}.no:before,.no:after{content:&quot;&quot;;position:absolute;left:17px;top:8px;width:6px;height:24px;background:#fff;border-radius:3px;transform:rotate(45deg)}.no:after{transform:rotate(-45deg)}&lt;/style&gt;&lt;script&gt;function $(i){return document.getElementById(i)}function wait(m){return new Promise(function(r){setTimeout(r,m)})}function R(a,b){return a+Math.random()*(b-a)}async function type(e,t,ms){e.textContent=&quot;&quot;;for(var i=0;i&lt;t.length;i++){e.textContent+=t[i];await wait(ms||45)}}&lt;/script&gt;&lt;style&gt;
+.t{position:relative;width:600px;height:600px;margin:10px auto 0}
+svg{transform:rotate(-90deg)}
+#n{position:absolute;left:0;top:0;width:600px;height:600px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#s{font-size:150px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+#l{font-size:34px;font-weight:700;color:#b84a00;max-width:420px;text-align:center}
+&lt;/style&gt;
+&lt;div class=&quot;t&quot;&gt;&lt;svg width=&quot;600&quot; height=&quot;600&quot;&gt;&lt;circle cx=&quot;300&quot; cy=&quot;300&quot; r=&quot;260&quot; fill=&quot;#fffdf8&quot; stroke=&quot;#ebe0c8&quot; stroke-width=&quot;36&quot;/&gt;&lt;circle id=&quot;c&quot; cx=&quot;300&quot; cy=&quot;300&quot; r=&quot;260&quot; fill=&quot;none&quot; stroke=&quot;#ff7a1a&quot; stroke-width=&quot;36&quot; stroke-linecap=&quot;round&quot; stroke-dasharray=&quot;1634&quot; stroke-dashoffset=&quot;0&quot;/&gt;&lt;/svg&gt;&lt;div id=&quot;n&quot;&gt;&lt;span id=&quot;s&quot;&gt;&lt;/span&gt;&lt;span id=&quot;l&quot;&gt;休息时间&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;script&gt;var T=480,e=T,C=1634;function f(){var m=Math.floor(e/60),s=e%60;$(&quot;s&quot;).textContent=e&gt;0?m+&quot;:&quot;+(s&lt;10?&quot;0&quot;:&quot;&quot;)+s:&quot;时间到&quot;;$(&quot;c&quot;).style.strokeDashoffset=C*(1-e/T);if(e==-1)$(&quot;l&quot;).textContent=&quot;&quot;;if(e&gt;0){e--;setTimeout(f,1000)}else{$(&quot;s&quot;).style.fontSize=&quot;110px&quot;;$(&quot;l&quot;).textContent=&quot;回座位，准备第 4 站&quot;}}f();&lt;/script&gt;"></iframe>
+
+</section>
+</div>
+<div class="slide" data-i="21"><section id="pg-intro" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">第 4 站 · 认识工具 · 4 分钟</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">工具：TensorFlow Playground</h2>
+</div>
+<div style="display:flex;gap:14px;width:1664px">
+<div style="flex:1;min-width:0;background:#e3ebff;border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:8px"><p style="font-size:30px;font-weight:900;color:#1f55c9">① 左上</p><p style="font-size:24px"><b>▶ 开始</b>按钮、<b>Epoch</b>（轮次）、<b>Learning rate</b>（学习速度）</p></div>
+<div style="flex:1;min-width:0;background:#ffe8d1;border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:8px"><p style="font-size:30px;font-weight:900;color:#e85d00">② 左边</p><p style="font-size:24px"><b>DATA</b>：选 4 种点的分布</p></div>
+<div style="flex:1;min-width:0;background:#dff5e3;border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:8px"><p style="font-size:30px;font-weight:900;color:#1c8c4e">③ 中间</p><p style="font-size:24px"><b>+ / −</b> 加减隐藏层、加减神经元；线的粗细就是权重</p></div>
+<div style="flex:1;min-width:0;background:#fff0b8;border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:8px"><p style="font-size:30px;font-weight:900;color:#b84a00">④ 右边</p><p style="font-size:24px"><b>OUTPUT</b>：背景颜色是网络的判断；上面是两条损失曲线</p></div>
+</div>
+<div style="display:flex;gap:26px;width:1664px">
+<p style="flex:1;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:18px 24px;font-size:27px">蓝点、橙点是两类东西。背景被涂成蓝或橙，就是网络画出的“分界”。</p>
+<p style="flex:1;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:18px 24px;font-size:27px">网址：<a target="_blank" rel="noopener" href="https://playground.tensorflow.org" style="color:#1f55c9">playground.tensorflow.org</a>（英文界面，不用注册）</p>
+</div>
+<p style="background:#1a1f4b;color:#fff6e5;border-radius:28px;padding:24px 36px;font-size:44px;line-height:1.2;font-weight:900;text-align:center">先别乱按：老师示范一遍，再开始比赛</p>
+
+</section>
+</div>
+<div class="slide" data-i="22"><section id="pg-task" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">第 4 站 · 小队实验 · 15 分钟</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">三个任务：用最少的神经元，把点分开</h2>
+</div>
+<div style="display:flex;gap:20px;width:1664px">
+<div style="flex:1;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:20px 24px;display:flex;flex-direction:column;gap:8px"><h3 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:44px;line-height:1.2;font-weight:900;font-size:34px;color:#1f55c9">任务 1 · 两团</h3><p style="font-size:25px">数据选右下“两团”。</p><p style="font-size:25px">把隐藏层全部删掉，只留输入和输出。能分开吗？</p><p style="font-size:24px;color:#5a5f8a">提示：想想“一条直线”那一页</p></div>
+<div style="flex:1;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:20px 24px;display:flex;flex-direction:column;gap:8px"><h3 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:44px;line-height:1.2;font-weight:900;font-size:34px;color:#e85d00">任务 2 · 圆圈</h3><p style="font-size:25px">数据选左上“圆圈”。</p><p style="font-size:25px">没有隐藏层，行不行？加 1 层、几个神经元才够？</p><p style="font-size:24px;color:#5a5f8a">记下：用了几个神经元、几轮、Test loss</p></div>
+<div style="flex:1;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:20px 24px;display:flex;flex-direction:column;gap:8px"><h3 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:44px;line-height:1.2;font-weight:900;font-size:34px;color:#1c8c4e">任务 3 · 学习速度</h3><p style="font-size:25px">还是“圆圈”。学习速度分别试 0.003、0.03、0.3、3。</p><p style="font-size:25px">哪个最快？哪个乱跳？</p></div>
+</div>
+<div style="display:flex;gap:20px;width:1664px">
+<p style="flex:1;background:#fff0b8;border-radius:22px;padding:16px 22px;font-size:26px;font-weight:700">比赛：任务 2 里，用最少的神经元让 Test loss 小于 0.05 的小队胜！</p>
+<p style="flex:none;width:520px;background:#e3ebff;border-radius:22px;padding:16px 22px;font-size:26px;font-weight:700">每换一个设置，先按 ↺ 重新开始</p>
+</div>
+
+</section>
+</div>
+<div class="slide" data-i="23"><section id="pg-share" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">第 4 站 · 汇报 · 5 分钟</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">各队汇报：你们发现了什么？</h2>
+</div>
+<div style="display:flex;gap:26px;width:1664px">
+<div style="flex:1;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:22px 26px;display:flex;flex-direction:column;gap:10px">
+<h3 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:44px;line-height:1.2;font-weight:900;font-size:36px;color:#1f55c9">比赛结果</h3>
+<p style="font-size:27px">任务 2：最少用了几个神经元？</p>
+<p style="font-size:27px">Test loss 最低是多少？用了几轮？</p>
+</div>
+<div style="flex:1;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:22px 26px;display:flex;flex-direction:column;gap:10px">
+<h3 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:44px;line-height:1.2;font-weight:900;font-size:36px;color:#e85d00">三个发现</h3>
+<p style="font-size:27px">① 简单的题，一条线就够；</p>
+<p style="font-size:27px">② 难一点的题，要加隐藏层；</p>
+<p style="font-size:27px">③ 学习速度太大，会乱跳。</p>
+</div>
+</div>
+<p style="background:#1a1f4b;color:#fff6e5;border-radius:28px;padding:24px 36px;font-size:44px;line-height:1.2;font-weight:900;text-align:center">每一次按 ▶，你都在看机器“蒙眼下山”，自己拧旋钮</p>
+
+</section>
+</div>
+<div class="slide" data-i="24"><section id="lecun" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">真实世界 · 案例 · 3 分钟</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">最早的大用途：自动读支票上的数字</h2>
+</div>
+<div style="display:flex;gap:30px;width:1664px">
+<figure style="margin:0;display:flex;flex-direction:column;gap:6px;flex:none;width:380px"><div style="width:380px;height:440px;background:#fff;border:3px solid #1a1f4b;border-radius:20px;overflow:hidden;display:flex;align-items:center;justify-content:center"><img src="assets/581256bcbdee305c815a29134f9a263f.jpg" alt="杨立昆，2018 年" style="max-width:100%;max-height:100%;object-fit:contain"></div><figcaption style="font-size:22px;line-height:1.3">杨立昆，2018 年<br><span style="font-size:16px;color:#5a5f8a">摄影 Jérémy Barande · CC BY-SA 2.0 · 维基共享资源</span></figcaption></figure>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:14px">
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:18px 24px"><p style="font-size:27px">上世纪 90 年代，杨立昆和同事做出一种神经网络，专门认手写数字（第 1 课的 MNIST 就是他们整理的）。</p></div>
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:18px 24px"><p style="font-size:27px">美国的银行用它自动读支票上的金额。90 年代末，全美国大约一成以上的支票，都是它读的。</p></div>
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;background:#fff0b8;padding:18px 24px"><p style="font-size:27px">它的设计专门适合看图片，叫“卷积神经网络”。第 4 课我们会动手体验。</p></div>
+</div>
+</div>
+
+</section>
+</div>
+<div class="slide" data-i="25"><section id="blackbox" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">真实世界 · 想一想 · 4 分钟</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">神经网络为什么“说不出理由”？</h2>
+</div>
+<div style="display:flex;gap:26px;width:1664px">
+<div style="flex:1;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:22px 26px;display:flex;flex-direction:column;gap:10px">
+<h3 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:44px;line-height:1.2;font-weight:900;font-size:36px;color:#1c8c4e">决策树（上节课）</h3>
+<p style="font-size:27px">“因为它有斑点，而且很高，所以危险。”</p>
+<p style="font-size:25px;color:#5a5f8a">每一步都是看得懂的问题。</p>
+</div>
+<div style="flex:1;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:22px 26px;display:flex;flex-direction:column;gap:10px">
+<h3 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:44px;line-height:1.2;font-weight:900;font-size:36px;color:#d63333">神经网络</h3>
+<p style="font-size:27px">“因为第 37 号神经元乘 0.82，加上第 512 号乘 −1.3，再加……”</p>
+<p style="font-size:25px;color:#5a5f8a">几百万个数字，一起决定一个答案。</p>
+</div>
+</div>
+<div style="display:flex;gap:26px;width:1664px">
+<p style="flex:1;background:#fff0b8;border-radius:22px;padding:16px 22px;font-size:26px;font-weight:700">讨论：如果 AI 拒绝了你的入学申请，你想知道理由吗？</p>
+<p style="flex:1;background:#e3ebff;border-radius:22px;padding:16px 22px;font-size:26px;font-weight:700">科学家正在研究“让 AI 解释自己”，例如画出它在看图片的哪一块。</p>
+</div>
+
+</section>
+</div>
+<div class="slide" data-i="26"><section id="fool" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">真实世界 · 小心 · 3 分钟</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">加一点人看不出的“噪点”，就能骗过它</h2>
+</div>
+<div style="display:flex;gap:16px;width:1664px;align-items:center">
+<div style="flex:1;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:20px;display:flex;flex-direction:column;gap:8px;align-items:center"><p style="font-size:30px;font-weight:900">一张熊猫照片</p><p style="font-size:26px">AI：熊猫，把握 58%</p></div>
+<p style="font-size:56px;font-weight:900;color:#9aa0c4;flex:none">+</p>
+<div style="flex:1;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:20px;display:flex;flex-direction:column;gap:8px;align-items:center"><p style="font-size:30px;font-weight:900">一层很淡的噪点</p><p style="font-size:26px">人眼几乎看不出</p></div>
+<p style="font-size:56px;font-weight:900;color:#9aa0c4;flex:none">=</p>
+<div style="flex:1;min-width:0;background:#ffe1e1;border:3px solid #d63333;border-radius:28px;padding:20px;display:flex;flex-direction:column;gap:8px;align-items:center"><p style="font-size:30px;font-weight:900">看起来还是熊猫</p><p style="font-size:26px">AI：长臂猿，把握 99%！</p></div>
+</div>
+<p style="background:#fff0b8;border-radius:22px;padding:16px 24px;font-size:27px;font-weight:700">这叫“对抗样本”。神经网络看东西的方式，和人很不一样。</p>
+<p style="background:#1a1f4b;color:#fff6e5;border-radius:28px;padding:24px 36px;font-size:44px;line-height:1.2;font-weight:900;text-align:center">神经网络很强，但不完美：重要的地方，要有人把关</p>
+
+</section>
+</div>
+<div class="slide" data-i="27"><section id="big" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">真实世界 · 规模 · 2 分钟</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">从几个旋钮，到几千亿个旋钮</h2>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px;width:1664px">
+<div style="display:flex;gap:20px;align-items:center"><p style="width:420px;font-size:28px;font-weight:700">今天的“去公园”神经元</p><div style="width:12px;height:40px;background:#1f55c9;border-radius:8px"></div><p style="font-size:28px">4 个</p></div>
+<div style="display:flex;gap:20px;align-items:center"><p style="width:420px;font-size:28px;font-weight:700">1958 年的感知机</p><div style="width:60px;height:40px;background:#1f55c9;border-radius:8px"></div><p style="font-size:28px">几百个</p></div>
+<div style="display:flex;gap:20px;align-items:center"><p style="width:420px;font-size:28px;font-weight:700">认手写数字的小网络</p><div style="width:180px;height:40px;background:#e85d00;border-radius:8px"></div><p style="font-size:28px">约 1 万多个</p></div>
+<div style="display:flex;gap:20px;align-items:center"><p style="width:420px;font-size:28px;font-weight:700">2012 年认图片的网络</p><div style="width:520px;height:40px;background:#e85d00;border-radius:8px"></div><p style="font-size:28px">约 6000 万个</p></div>
+<div style="display:flex;gap:20px;align-items:center"><p style="width:420px;font-size:28px;font-weight:700">2020 年的大语言模型</p><div style="width:1000px;height:40px;background:#d63333;border-radius:8px"></div><p style="font-size:28px">约 1750 亿个</p></div>
+</div>
+<p style="background:#1a1f4b;color:#fff6e5;border-radius:28px;padding:24px 36px;font-size:44px;line-height:1.2;font-weight:900;text-align:center">原理没变：还是加权投票 + 下山调旋钮，只是多了很多很多</p>
+
+</section>
+</div>
+<div class="slide" data-i="28"><section id="quiz" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">收尾 · 小队抢答 · 5 分钟</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">神经网络小测验：六道题</h2>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;width:1664px">
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:16px 22px"><p style="font-size:27px"><b style="color:#1f55c9">①</b> 一个神经元做哪三件事？</p></div>
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:16px 22px"><p style="font-size:27px"><b style="color:#1f55c9">②</b> 权重越大，代表什么？</p></div>
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:16px 22px"><p style="font-size:27px"><b style="color:#1f55c9">③</b> 输入 1、0、1，权重 2、5、3，门槛 4：放不放电？</p></div>
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:16px 22px"><p style="font-size:27px"><b style="color:#1f55c9">④</b> “损失”是什么意思？</p></div>
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:16px 22px"><p style="font-size:27px"><b style="color:#1f55c9">⑤</b> 学习速度太大，会发生什么？</p></div>
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:16px 22px"><p style="font-size:27px"><b style="color:#1f55c9">⑥</b> 考试损失开始往上升，说明什么？</p></div>
+</div>
+<p style="background:#1a1f4b;color:#fff6e5;border-radius:28px;padding:24px 36px;font-size:44px;line-height:1.2;font-weight:900;text-align:center">答对一题加 1 分，全对的小队盖“神经网络”徽章</p>
+
+</section>
+</div>
+<div class="slide" data-i="29"><section id="wrap" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">收尾 · 小结 · 2 分钟</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">今天的五个词</h2>
+</div>
+<div style="display:flex;gap:16px;width:1664px">
+<div style="flex:1;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:20px 22px;display:flex;flex-direction:column;gap:8px"><h3 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:44px;line-height:1.2;font-weight:900;font-size:36px;color:#1f55c9">神经元</h3><p style="font-size:24px">乘、加、比较：一次加权投票</p></div>
+<div style="flex:1;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:20px 22px;display:flex;flex-direction:column;gap:8px"><h3 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:44px;line-height:1.2;font-weight:900;font-size:36px;color:#1f55c9">权重</h3><p style="font-size:24px">每条线索的分量：一个旋钮</p></div>
+<div style="flex:1;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:20px 22px;display:flex;flex-direction:column;gap:8px"><h3 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:44px;line-height:1.2;font-weight:900;font-size:36px;color:#1f55c9">层</h3><p style="font-size:24px">前面找小零件，后面拼大东西</p></div>
+<div style="flex:1;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:20px 22px;display:flex;flex-direction:column;gap:8px"><h3 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:44px;line-height:1.2;font-weight:900;font-size:36px;color:#1f55c9">损失</h3><p style="font-size:24px">错得有多离谱</p></div>
+<div style="flex:1;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;background:#fff0b8;padding:20px 22px;display:flex;flex-direction:column;gap:8px"><h3 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:44px;line-height:1.2;font-weight:900;font-size:36px;color:#b84a00">训练</h3><p style="font-size:24px">蒙眼下山，一点点拧旋钮</p></div>
+</div>
+<p style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:16px 24px;font-size:27px">回答开场的大问题：每个神经元只会加权投票；连成很多层，前面找线索、后面拼线索；每张票投多重，是训练时一点点调出来的。</p>
+<p style="background:#1a1f4b;color:#fff6e5;border-radius:28px;padding:24px 36px;font-size:44px;line-height:1.2;font-weight:900;text-align:center">单元一完成：数据 → 判断 → 训练，机器怎么学，你都会说了！</p>
+
+</section>
+</div>
+<div class="slide" data-i="30"><section id="homework" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">收尾 · 回家任务 · 3 分钟</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">回家任务：三颗星</h2>
+</div>
+<div style="display:flex;gap:24px;width:1664px">
+<div style="flex:1;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:22px 26px;display:flex;flex-direction:column;gap:10px"><p style="font-size:30px;font-weight:900;color:#1f55c9">★ 必做：设计一个神经元</p><p style="font-size:25px">选一个生活决定（例如“周末要不要去游泳”），写出 3–4 条线索、权重和门槛。</p><p style="font-size:25px">请家人出 3 道题考它，记下结果。</p></div>
+<div style="flex:1;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:22px 26px;display:flex;flex-direction:column;gap:10px"><p style="font-size:30px;font-weight:900;color:#e85d00">★★ 进阶：Playground 挑战</p><p style="font-size:25px">在 playground.tensorflow.org 选“异或”（右上）数据。</p><p style="font-size:25px">最少要几个神经元？截图你的结果。</p></div>
+<div style="flex:1;min-width:0;background:#1a1f4b;border-radius:28px;padding:22px 26px;display:flex;flex-direction:column;gap:10px"><p style="font-size:30px;font-weight:900;color:#ffd23f">★★★ 挑战：征服螺旋</p><p style="font-size:25px;color:#fff6e5">选“螺旋”（右下）数据，让 Test loss 小于 0.1。</p><p style="font-size:25px;color:#fff6e5">记下层数、神经元数、学习速度和轮次。</p></div>
+</div>
+<p style="background:#1a1f4b;color:#fff6e5;border-radius:28px;padding:24px 36px;font-size:44px;line-height:1.2;font-weight:900;text-align:center">下节课带来：你的神经元设计，或你的 Playground 截图</p>
+
+</section>
+</div>
+<div class="slide" data-i="31"><section id="next" data-transition="push" style="background:#1a1f4b;color:#fff6e5;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px;display:flex;flex-direction:column;justify-content:center;gap:28px">
+<p style="font-size:28px;font-weight:700;letter-spacing:4px;color:#ffd23f">下节课预告 · 第 4 课</p>
+<h1 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:128px;line-height:1.1;width:880px;font-weight:900">机器<br>怎么“看”？</h1>
+<p style="font-size:44px;line-height:1.3;color:#c9cdf2;width:860px">一张照片在电脑眼里只是一堆数字。它怎么从数字里认出猫？带上你的手，我们要训练“石头剪刀布”。</p>
+
+</section>
+</div>
+<div class="slide" data-i="32"><section id="resources" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">附录 · 课后可以继续玩</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">在线资源：神经网络</h2>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;width:1664px">
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:18px 24px"><p style="font-size:27px;font-weight:900"><a target="_blank" rel="noopener" href="https://playground.tensorflow.org" style="color:#1f55c9">TensorFlow Playground</a></p><p style="font-size:24px">在网页上训练神经网络，今天用的工具</p></div>
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:18px 24px"><p style="font-size:27px;font-weight:900"><a target="_blank" rel="noopener" href="https://adamharley.com/nn_vis/mlp/2d.html" style="color:#1f55c9">手写数字神经网络可视化</a></p><p style="font-size:24px">写一个数字，看每个神经元亮起来</p></div>
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:18px 24px"><p style="font-size:27px;font-weight:900"><a target="_blank" rel="noopener" href="https://www.3blue1brown.com/lessons/neural-networks" style="color:#1f55c9">3Blue1Brown：神经网络是什么</a></p><p style="font-size:24px">动画讲解（B 站有中文字幕版）</p></div>
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:18px 24px"><p style="font-size:27px;font-weight:900"><a target="_blank" rel="noopener" href="https://www.nobelprize.org/prizes/physics/2024/popular-information/" style="color:#1f55c9">2024 年诺贝尔物理学奖科普</a></p><p style="font-size:24px">诺贝尔奖官网，介绍神经网络的发展</p></div>
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:18px 24px"><p style="font-size:27px;font-weight:900"><a target="_blank" rel="noopener" href="https://teachablemachine.withgoogle.com" style="color:#1f55c9">Teachable Machine</a></p><p style="font-size:24px">下节课要用，可以先玩</p></div>
+<div style="background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:18px 24px"><p style="font-size:27px;font-weight:900"><a target="_blank" rel="noopener" href="https://quickdraw.withgoogle.com" style="color:#1f55c9">Quick, Draw! 你画我猜</a></p><p style="font-size:24px">背后也是一张神经网络</p></div>
+</div>
+
+</section>
+</div>
+<div class="slide" data-i="33"><section id="prep" data-transition="fade" style="background:#fff6e5;color:#1a1f4b;font-family:'Noto Sans SC',Arial,sans-serif;font-size:36px;line-height:1.4;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:28px;font-weight:700;letter-spacing:2px;line-height:1.2;color:#b84a00">附录 · 给老师</p>
+<h2 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:76px;line-height:1.1;font-weight:900">课前准备清单</h2>
+</div>
+<div style="display:flex;gap:24px;width:1664px">
+<div style="flex:1;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:22px 26px;display:flex;flex-direction:column;gap:8px"><h3 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:44px;line-height:1.2;font-weight:900;font-size:34px;color:#1f55c9">设备和网站</h3><p style="font-size:24px">每队 1 台电脑；在学校网络下试开 playground.tensorflow.org 和 adamharley.com/nn_vis</p></div>
+<div style="flex:1;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:22px 26px;display:flex;flex-direction:column;gap:8px"><h3 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:44px;line-height:1.2;font-weight:900;font-size:34px;color:#e85d00">打印</h3><p style="font-size:24px">笑脸 / 哭脸格子图各 1 张；投票员权重卡；每队 1 张 Playground 记录表</p></div>
+<div style="flex:1;min-width:0;background:#fffdf8;border:3px solid #1a1f4b;border-radius:28px;padding:22px 26px;display:flex;flex-direction:column;gap:8px"><h3 style="font-family:'Noto Sans SC',Arial,sans-serif;font-size:44px;line-height:1.2;font-weight:900;font-size:34px;color:#1c8c4e">黑板</h3><p style="font-size:24px">比赛记分表：队名 ｜ 神经元数 ｜ 轮次 ｜ Test loss</p></div>
+</div>
+<p style="background:#fff0b8;border-radius:22px;padding:16px 24px;font-size:26px;font-weight:700">动画页在放映模式下自动播放；编辑视图里也会动。这份课件没有语音讲解，每页的讲法都在备注里。</p>
+
+</section>
+</div></div></div>
+<div id="bar"><a href="./">← 本课</a><button id="pv">◀</button><span id="num"></span><button id="nx">▶</button><select id="jump"></select><button id="rp">↻ 重播动画</button><span id="sp"></span><button id="fs">全屏</button></div>
+<script>
+var S=[].slice.call(document.querySelectorAll('.slide')),cur=0,J=document.getElementById('jump');
+S.forEach(function(s,i){var h=s.querySelector('h1,h2'),o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+(h?h.textContent.replace(/\s+/g,' ').slice(0,28):'');J.appendChild(o)});
+function fit(){var w=document.getElementById('wrap'),k=Math.min(w.clientWidth/1920,w.clientHeight/1080);document.getElementById('stage').style.transform='scale('+k+')'}
+function show(i){i=Math.max(0,Math.min(S.length-1,i));S[cur].classList.remove('on');S[cur].querySelectorAll('iframe.emb').forEach(function(f){f.removeAttribute('srcdoc')});cur=i;S[i].classList.add('on');S[i].querySelectorAll('iframe.emb').forEach(function(f){f.srcdoc=f.dataset.src});document.getElementById('num').textContent=(i+1)+' / '+S.length;J.value=i;try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
+function replay(){S[cur].querySelectorAll('iframe.emb').forEach(function(f){f.removeAttribute('srcdoc');setTimeout(function(){f.srcdoc=f.dataset.src},30)})}
+function full(){if(!document.fullscreenElement){(document.documentElement.requestFullscreen||function(){}).call(document.documentElement)}else document.exitFullscreen()}
+document.addEventListener('fullscreenchange',function(){document.body.classList.toggle('full',!!document.fullscreenElement);setTimeout(fit,50)});
+pv.onclick=function(){show(cur-1)};nx.onclick=function(){show(cur+1)};rp.onclick=replay;fs.onclick=full;J.onchange=function(){show(+J.value)};
+document.addEventListener('keydown',function(e){if(e.target.tagName=='SELECT')return;var k=e.key;if(k=='ArrowRight'||k=='PageDown'||k==' '){e.preventDefault();show(cur+1)}else if(k=='ArrowLeft'||k=='PageUp'){e.preventDefault();show(cur-1)}else if(k=='f'||k=='F')full();else if(k=='r'||k=='R')replay()});
+var tx=null;document.getElementById('stage').addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});document.getElementById('stage').addEventListener('touchend',function(e){if(tx==null)return;var d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>40)show(cur+(d<0?1:-1));tx=null});
+document.getElementById('stage').addEventListener('click',function(e){if(e.target.closest('a'))return;var r=this.getBoundingClientRect();show(e.clientX<r.left+r.width*0.3?cur-1:cur+1)});
+window.addEventListener('resize',fit);fit();var h=parseInt(location.hash.slice(1));show(h>0?h-1:0);
+</script></body></html>
