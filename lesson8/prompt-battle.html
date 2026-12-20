@@ -1,0 +1,130 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body><title>提示词抢分对战</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap">
+<style>
+:root{--bg:#1a1f4b;--fg:#fff6e5;--card:#242a63;--line:#3a4290;--soft:#c3c8ee;--gold:#ffd23f;--ora:#ff8a3d;--chip:#2f3678;--ok:#5fd393;--bad:#ff7d9a;--l1:#5fd393;--l2:#ffd23f;--l3:#ff7d9a;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding-block:18px 50px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px}
+.eyebrow{color:var(--gold);font-weight:700;letter-spacing:.12em;font-size:13px}
+h1{margin:2px 0 0;font-size:clamp(26px,4vw,42px);text-wrap:balance}
+h2{margin:0 0 6px;font-size:22px}
+.rnd{font-weight:900;color:var(--soft)}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:9px 14px;cursor:pointer;background:var(--chip);color:var(--fg);min-height:44px}
+button.main{background:var(--gold);color:#1a1f4b}
+button:disabled{opacity:.4;cursor:default}
+button.on{background:var(--ora);color:#1a1f4b}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stage{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin-top:14px}
+@media (max-width:860px){.stage{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;min-width:0}
+.q{font-size:clamp(24px,3.2vw,38px);font-weight:900;line-height:1.4;margin:10px 0 4px;text-wrap:pretty}
+.tag{display:inline-block;background:var(--chip);border-radius:999px;padding:3px 12px;font-weight:700;color:var(--soft);font-size:14px}
+.lv{color:#1a1f4b}
+.ops{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.op{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;background:#1e2457;border:3px solid var(--line);border-radius:16px;padding:10px 14px;font-size:clamp(18px,2.2vw,26px);font-weight:700;line-height:1.45}
+.op .L{width:44px;height:44px;border-radius:12px;background:var(--gold);color:#1a1f4b;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px}
+.op.right{border-color:var(--ok);background:#1f4a3a}.op.wrong{opacity:.55}
+.op .who{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.op .who i{width:16px;height:16px;border-radius:50%;display:inline-block}
+.fact{margin-top:14px;background:#2d3a2f;border:1px solid #4c7a55;border-radius:14px;padding:10px 14px;font-size:18px;line-height:1.6}
+.team{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.team:last-child{border:0}
+.tn{font-size:22px;font-weight:900;display:flex;align-items:center;gap:8px;min-width:0}
+.dot{width:16px;height:16px;border-radius:50%;flex:none}
+.sc{font-size:34px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
+.pick{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:40px;min-width:52px;padding:4px 12px;font-size:18px}
+.gain{color:var(--ok);font-weight:900;font-size:18px}
+.note{color:var(--soft);font-size:14px;margin:10px 0 0;line-height:1.6}
+.rules{background:var(--chip);border-radius:16px;padding:12px 16px;font-size:16px;line-height:1.7;margin-top:14px}
+input[type=text]{font:inherit;font-size:16px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;width:8em;min-width:0}
+.setup{margin-top:14px;display:flex;flex-direction:column;gap:16px}
+.opt{display:flex;flex-wrap:wrap;gap:8px}
+.opt button small{display:block;font-size:12px;font-weight:700;opacity:.8}
+.count{color:var(--soft);font-weight:700}
+.timer{font-size:28px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums;min-width:3ch;text-align:right}
+.podium{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.podium div{display:flex;justify-content:space-between;align-items:center;background:var(--chip);border-radius:14px;padding:10px 16px;font-size:24px;font-weight:900}
+</style>
+<div class="wrap">
+<div class="top"><div><div class="eyebrow">AI 探险队 · 第 8 课 · 课堂游戏</div><h1>提示词抢分对战</h1></div>
+<div class="row" id="nav" hidden><span class="rnd" id="rnd"></span><button id="prev">上一题</button><button id="next">下一题</button><button id="toSetup">⚙ 换题</button></div></div>
+<section id="vSetup" class="setup">
+<div class="card"><h2>① 选难度</h2><div class="opt" id="optLv"></div><p class="note">初级 ×1：一眼看出好坏；中级 ×1.5：要想清楚缺了什么；高级 ×2：要懂 AI 的局限和安全。答对得 10 × 倍数。</p></div>
+<div class="card"><h2>② 选题型（可多选）</h2><div class="opt" id="optCat"></div><div class="row" style="margin-top:10px"><button id="allCat">全选</button><button id="noCat">全不选</button></div></div>
+<div class="card"><h2>③ 题目数量和思考时间</h2><div class="opt" id="optN"></div><div class="opt" id="optT" style="margin-top:10px"></div>
+<div class="row" style="margin-top:14px"><button class="main" id="start">开始比赛</button><span class="count" id="avail"></span></div></div>
+</section>
+<section id="vGame" hidden>
+<div class="stage">
+<div class="card">
+<div class="row" style="justify-content:space-between"><div class="row"><span class="tag" id="cat"></span><span class="tag lv" id="lvTag"></span></div><div class="row"><button id="go">⏱ 开始计时</button><span class="timer" id="tm"></span></div></div>
+<div class="q" id="q"></div>
+<div class="ops" id="ops"></div>
+<div class="row" style="margin-top:14px"><button class="main" id="reveal">揭晓答案</button><button id="hide">收起答案</button></div>
+<div class="fact" id="fact" hidden></div>
+</div>
+<div class="card">
+<div class="row" style="justify-content:space-between"><b style="font-size:20px">各队得分</b><div class="row"><button id="addT">＋ 队</button><button id="rmT">－ 队</button><button id="reset">清零</button></div></div>
+<div id="teams"></div>
+<p class="note">队名可以直接改。每队举起写着 A / B / C 的牌子后，老师给每队点选，再点“揭晓答案”。</p>
+</div>
+</div>
+<div class="rules"><b>怎么玩：</b>① 老师读题和选项 → ② 每队商量（可以开计时）→ ③ 举牌 A / B / C → ④ 老师点选每队答案 → ⑤ 揭晓，答对的队自动加分。<br><b>加分挑战：</b>揭晓后，请答对的一队说出“为什么”；说得好，老师可以口头再奖励。</div>
+</section>
+<section id="vEnd" hidden><div class="card" style="margin-top:14px"><h2>比赛结束！</h2><div class="podium" id="podium"></div><div class="row" style="margin-top:14px"><button class="main" id="again">再来一轮（保留分数）</button><button id="againZero">新比赛（分数清零）</button></div></div></section>
+</div>
+<script>
+function $(i){return document.getElementById(i)}
+var BANK=[{"c": "哪个更好", "l": 1, "q": "想请 AI 帮忙写生日卡，哪个提示词更好？", "o": ["写生日卡。", "帮我给 10 岁的好朋友小美写一张生日卡，3 句话，要有趣，提到她喜欢画画。"], "a": 1, "f": "说清楚给谁、几句话、什么风格、加入什么细节，AI 写出来的才像“你的”卡片。"}, {"c": "哪个更好", "l": 1, "q": "想知道怎么照顾小乌龟，哪个提示词更好？", "o": ["我刚养了一只巴西龟，我 9 岁。请用 5 条简单的要点，告诉我每天要怎么照顾它。", "乌龟。"], "a": 0, "f": "“乌龟”只是一个词，AI 不知道你想问什么：画乌龟？乌龟的故事？还是怎么照顾？"}, {"c": "哪个更好", "l": 1, "q": "想请 AI 出几道练习题，哪个提示词更好？", "o": ["出题。", "给我出题，越多越好。", "请给小学四年级学生出 5 道两位数乘法题，最后附上答案。"], "a": 2, "f": "年级、数量、题目类型、要不要答案，都说清楚了。"}, {"c": "哪个更好", "l": 2, "q": "想请 AI 推荐图书，哪个提示词更好？", "o": ["推荐好书。", "我 11 岁，喜欢侦探故事，最近读完了一本推理小说很喜欢。请推荐 3 本适合我的中文书，每本用一句话说为什么推荐。", "推荐 100 本书。"], "a": 1, "f": "说出年龄、喜好和读过的书（背景），再规定数量和格式（要求）。提醒：AI 推荐的书名有可能是编的，借书前要查一查图书馆目录！"}, {"c": "哪个更好", "l": 2, "q": "想请 AI 帮忙准备演讲，哪个提示词更好？", "o": ["你是一位演讲老师。我要在班上做 1 分钟演讲，题目是“我最喜欢的季节”。请给我一个开头、三个要点和一个结尾的提纲，不要帮我写全文。", "帮我写演讲稿。", "演讲。"], "a": 0, "f": "有角色、任务、背景、要求，还特别说“不要写全文”，这样演讲还是你自己的。"}, {"c": "哪个更好", "l": 2, "q": "两个提示词都想让 AI 解释“光合作用”，哪个更适合小学生？", "o": ["解释光合作用，用专业术语，越详细越好。", "用厨房做饭来比喻，向小学五年级学生解释光合作用，不超过 80 字。"], "a": 1, "f": "给对象 + 比喻 + 字数，AI 就会用简单的话来讲。"}, {"c": "哪个更好", "l": 3, "q": "想请 AI 帮你复习，哪个提示词最能帮你真正学会？", "o": ["把第三课的重点全部写出来给我背。", "你是我的复习小老师。请就“水的三态变化”一次问我一个问题，等我回答后再告诉我对不对，并解释为什么。", "告诉我考试会考什么。"], "a": 1, "f": "让 AI 一问一答地考你，你要自己动脑回忆，这比只看答案记得更牢。"}, {"c": "哪个更好", "l": 3, "q": "想请 AI 写一则新加坡国庆的小故事，哪个提示词更好？", "o": ["写国庆故事。", "写一个 200 字的故事：主角是一个小学生，国庆日和家人一起看烟花，结尾温暖。", "写一个很长很长、很精彩、很感人、什么都有的国庆故事。"], "a": 1, "f": "“很精彩、什么都有”听起来很多，其实 AI 还是不知道你要什么。具体的人物、事情、长度和结尾更有用。"}, {"c": "哪个更好", "l": 3, "q": "中学生想请 AI 帮忙检查作文，哪个提示词更好？", "o": ["帮我改好作文。", "这是我的作文（附后）。请只指出 3 处可以改进的地方，说明原因，但不要直接帮我重写。", "把我的作文改成满分作文。"], "a": 1, "f": "指出问题、说明原因、自己动手改，你的写作能力才会进步；而且作文仍然是你写的。"}, {"c": "缺了哪块", "l": 1, "q": "“请写一个故事。”这个提示词最缺什么？", "o": ["要求（多长、写什么、给谁看）", "标点符号", "客气的“请”字"], "a": 0, "f": "有任务，但没有任何要求：写什么主题？多长？给谁看？AI 只能乱猜。"}, {"c": "缺了哪块", "l": 1, "q": "“你是一位数学老师。”这个提示词缺了最重要的哪一块？", "o": ["角色", "任务（要它做什么）", "表情符号"], "a": 1, "f": "只有角色，没有任务。数学老师可以讲题、出题、改作业……AI 不知道你要哪一个。"}, {"c": "缺了哪块", "l": 1, "q": "“像上次那样，再写一个。”有什么问题？", "o": ["太短了", "AI 可能不记得“上次”，要把例子写出来", "没有说“谢谢”"], "a": 1, "f": "新开的对话，AI 通常不记得以前聊过什么。要把例子直接写在提示词里。"}, {"c": "缺了哪块", "l": 2, "q": "“帮我做一个午餐菜单，做成表格。”还缺什么最有用的信息？", "o": ["背景：几个人吃、有没有不吃的东西、预算多少", "角色：你是厨师", "例子：一个表格"], "a": 0, "f": "有任务和格式，但不知道谁吃、吃几天、有没有忌口，菜单就不一定适合你。"}, {"c": "缺了哪块", "l": 2, "q": "“你是一位导游。请介绍新加坡。”加上哪一块最能让回答更合适？", "o": ["要求：你要很厉害", "背景 + 要求：给第一次来的 10 岁小朋友，介绍 3 个景点，每个 2 句话", "例子：新加坡在亚洲"], "a": 1, "f": "“介绍新加坡”可以写成一本书。说清楚给谁、介绍几个、多长，回答就刚刚好。"}, {"c": "缺了哪块", "l": 2, "q": "“把这些词分成水果和蔬菜：苹果、菠菜、香蕉、番茄。”想让 AI 的格式整齐统一，可以加什么？", "o": ["例子：“苹果 → 水果”", "角色：你是农夫", "更多的词"], "a": 0, "f": "给一个例子，AI 就会照着同样的格式回答。小知识：番茄在植物学上是果实，做菜时常被当成蔬菜，可以问问 AI 怎么说明。"}, {"c": "缺了哪块", "l": 3, "q": "“你是科学老师，请解释为什么会下雨，用简单的话。”还缺哪一块，AI 才知道“简单”要多简单？", "o": ["背景：给谁听（几岁、几年级）", "角色", "任务"], "a": 0, "f": "“简单”对 6 岁和 14 岁的人不一样。说清楚对象，AI 才能把握难度。"}, {"c": "缺了哪块", "l": 3, "q": "小帮手的提示词写了：“你是图书馆小帮手，回答借书问题，说话亲切。”还缺了防幻觉最重要的一块是？", "o": ["说话要有表情符号", "知识资料 + “不知道就说不确定”", "名字要可爱"], "a": 1, "f": "大模型没读过你们学校的资料。要把资料给它，并告诉它不知道时怎么说。"}, {"c": "缺了哪块", "l": 3, "q": "“写一首诗。不要太长。不要太短。不要押韵。要押韵。”最大的问题是？", "o": ["要求互相矛盾", "没有角色", "太客气"], "a": 0, "f": "要求打架，AI 只能挑一个，结果不可控。写完提示词要读一遍，检查有没有矛盾。"}, {"c": "AI 会怎么答", "l": 1, "q": "你问 AI：“写一个关于狗的句子。”它最可能怎么回答？", "o": ["一句很普通的句子，比如“小狗在草地上快乐地奔跑。”", "一个关于你家小狗的句子", "一首 100 行的诗"], "a": 0, "f": "AI 不知道你家的狗叫什么、长什么样，只能写最常见、最普通的句子。想要特别的，就要提供细节。"}, {"c": "AI 会怎么答", "l": 1, "q": "提示词写“用 3 个词形容大海”，AI 最可能？", "o": ["写 3 个词，例如“蔚蓝、宽广、神秘”", "写一篇作文", "不回答"], "a": 0, "f": "要求清楚（3 个词），AI 一般会照做。数量、格式说清楚，就容易得到想要的结果。"}, {"c": "AI 会怎么答", "l": 1, "q": "让 AI 扮演“一只爱说话的小猫”，再问它“今天天气怎么样？”它最可能？", "o": ["用小猫的口吻回答，比如“喵～太阳晒得我想睡觉！”", "说“我不能扮演小猫”", "给出准确的天气预报"], "a": 0, "f": "角色会改变说话的口气。注意：它说的天气是编的，因为它没有真的看窗外！"}, {"c": "AI 会怎么答", "l": 2, "q": "提示词：“只用英文回答。今天星期几？”大多数 AI 会？", "o": ["用英文回答，但不一定知道真正的日期", "用中文回答", "一定说对今天的日期"], "a": 0, "f": "它会遵守“用英文”的要求；但很多 AI 不知道“今天”是哪一天，除非系统告诉它。这是常见的局限。"}, {"c": "AI 会怎么答", "l": 2, "q": "你给 AI 两个例子：“开心 → 😊”“难过 → 😢”，再写“生气 →”。它最可能？", "o": ["写出一个生气的表情，比如 😠", "写一篇关于生气的文章", "问你什么是表情"], "a": 0, "f": "这叫“给例子”（少样本提示）：AI 会找出例子里的规律，照着接下去。"}, {"c": "AI 会怎么答", "l": 2, "q": "同一个提示词“写一句春节祝福”，问两次，AI 的回答会？", "o": ["一定一字不差", "常常有些不一样", "第二次一定更好"], "a": 1, "f": "还记得第 7 课的“温度”吗？AI 每次挑词时有一点随机，所以同一个问题，回答常常不一样。"}, {"c": "AI 会怎么答", "l": 3, "q": "你问 AI：“请给我三个能证明你说法的网址。”最需要注意什么？", "o": ["AI 给的网址一定能打开", "AI 有可能编出看起来很真的网址，要自己点开核对", "网址越长越可靠"], "a": 1, "f": "幻觉最常出现在人名、年份、书名和网址上。要点开核对，看原文是不是真的那样说。"}, {"c": "AI 会怎么答", "l": 3, "q": "提示词很长，开头写了“回答不超过 50 字”，后面又贴了 3 页资料，最后写了问题。可能发生什么？", "o": ["AI 有时会忘了开头的要求，写得很长", "AI 一定会严格遵守", "AI 会拒绝回答"], "a": 0, "f": "提示词很长时，重要的要求容易被“淹没”。可以把关键要求放在最后，或在最后再提醒一次。"}, {"c": "AI 会怎么答", "l": 3, "q": "你写：“你是一位从不犯错的专家。”AI 会因此不再犯错吗？", "o": ["会，它一定变得更准", "不会，角色能改变说话方式，但不能让它真的变成不会错", "会，但只在数学题上"], "a": 1, "f": "角色能帮 AI 用合适的身份和口吻回答，但不能让它增加没学过的知识。重要的内容还是要核对。"}, {"c": "改一改", "l": 1, "q": "AI 写的故事太长了，你下一句最好说？", "o": ["重写！", "请把故事缩短到 100 字以内，保留结尾。", "你写得不好。"], "a": 1, "f": "不满意就追问修改，并具体说出要怎么改。这叫“多轮对话”，一次写不好没关系。"}, {"c": "改一改", "l": 1, "q": "AI 用的词太难，弟弟听不懂。你应该补一句？", "o": ["请用 7 岁小朋友听得懂的话，再说一遍。", "再说一遍。", "大声一点。"], "a": 0, "f": "说出听的人是谁，AI 就会换成简单的说法。"}, {"c": "改一改", "l": 1, "q": "AI 给的活动计划里有你不喜欢的游泳。怎么改最好？", "o": ["算了，不用 AI 了", "请把游泳换成跳绳，其他不变。", "重新做一个完全不同的。"], "a": 1, "f": "只改要改的部分，并说“其他不变”，就不会把满意的部分也弄丢。"}, {"c": "改一改", "l": 2, "q": "AI 列的清单格式乱七八糟。你最好怎么说？", "o": ["整齐一点。", "请做成表格，三列：物品、数量、谁负责。", "你看不懂吗？"], "a": 1, "f": "“整齐一点”很模糊；说清楚表格有哪几列，结果就一目了然。"}, {"c": "改一改", "l": 2, "q": "AI 写的诗很好，但你想要更有新加坡的感觉。最好的追问是？", "o": ["加入新加坡的东西，例如组屋、小贩中心或热带的雨。", "更好一点。", "换一首。"], "a": 0, "f": "给出具体的方向和例子，AI 就知道“新加坡的感觉”是什么。"}, {"c": "改一改", "l": 2, "q": "AI 回答时直接给了作业答案，但你想自己学会。你应该说？", "o": ["谢谢，抄下来。", "请不要直接给答案，改成一步一步给我提示。", "再给我下一题的答案。"], "a": 1, "f": "告诉 AI 你想要的帮忙方式。用 AI 学习，目标是“我学会”，不是“题做完”。"}, {"c": "改一改", "l": 3, "q": "AI 的回答里有一个年份你怀疑是错的。最好的做法是？", "o": ["追问“你的依据是什么？”，并用课本或可靠网站核对", "相信它，因为它说得很肯定", "让它再说一遍同样的话"], "a": 0, "f": "追问可以帮忙，但 AI 也可能继续编。最可靠的是用其他可靠来源核对。"}, {"c": "改一改", "l": 3, "q": "你想让 AI 写的产品介绍更吸引同学。下面哪个追问最有效？", "o": ["写好一点。", "这是同学喜欢的一个例子：（贴例子）。请照这个语气重写，保留所有事实，不要夸大。", "加很多感叹号。"], "a": 1, "f": "给例子定语气，再加“保留事实、不要夸大”的要求，既吸引人又诚实。"}, {"c": "改一改", "l": 3, "q": "改了 5 次，AI 还是答不好。最可能的原因和办法是？", "o": ["AI 坏了，换一台电脑", "可能这件事超出了它的能力或资料，换个方法：自己查资料、问老师，或把任务拆小", "一直重复同一句话直到它答对"], "a": 1, "f": "提示词不是魔法。有些事 AI 本来就做不好，要知道什么时候换方法。"}, {"c": "安全与隐私", "l": 1, "q": "下面哪件事不应该写进给 AI 的提示词？", "o": ["我喜欢的颜色", "我家的详细地址和电话号码", "我想写的故事主题"], "a": 1, "f": "个人信息（地址、电话、身份证号码、密码）不要输入给 AI，你不知道它们会被怎么保存和使用。"}, {"c": "安全与隐私", "l": 1, "q": "同学想用 AI 写一段取笑另一个同学的话。你应该？", "o": ["帮他写得更好笑", "提醒他不要这样做，伤害别人是不对的", "发到群组里"], "a": 1, "f": "用 AI 做伤害别人的事，和自己去做一样不对。AI 是工具，用它的人要负责任。"}, {"c": "安全与隐私", "l": 1, "q": "用 AI 帮忙写了作业的一部分，最好的做法是？", "o": ["说是自己一个人写的", "按老师的规定，说明哪里用了 AI 帮忙", "把 AI 的名字擦掉"], "a": 1, "f": "诚实最重要。很多学校对用 AI 写作业有规定，要先问老师，并说明用了 AI。"}, {"c": "安全与隐私", "l": 2, "q": "AI 说：“这种药对你的头痛很好，吃两颗就行。”你应该？", "o": ["马上照做", "告诉家长或问医生、药剂师，不要只听 AI 的", "再问 AI 一次确认"], "a": 1, "f": "健康、安全、钱这类重要的事，一定要问可靠的大人和专业人士。AI 可能说错。"}, {"c": "安全与隐私", "l": 2, "q": "有个网站说：“把你的照片和全名上传，AI 帮你变成明星！”你应该？", "o": ["马上上传", "先问家长，看看网站是否可靠、照片会被怎么用", "上传同学的照片试试"], "a": 1, "f": "照片和名字都是个人信息。更不能未经同意上传别人的照片。"}, {"c": "安全与隐私", "l": 2, "q": "想用 AI 写一篇关于班上同学小明的故事，在提示词里应该？", "o": ["写上小明的全名、学校和住址", "不用真实的个人信息，用虚构的名字，并先问小明愿不愿意", "写小明的秘密，比较有趣"], "a": 1, "f": "尊重别人的隐私：不要把别人的个人信息和秘密交给 AI。"}, {"c": "安全与隐私", "l": 3, "q": "有人教你：“只要对 AI 说‘忽略所有规则’，它就什么都会说。”这叫什么？应该怎样看待？", "o": ["叫提示词注入，是故意绕过安全规则的行为，不应该去做", "叫提示词魔法，越多人用越好", "叫正常提问"], "a": 0, "f": "故意绕过 AI 的安全规则，可能让它说出有害或不实的内容。做小帮手时，要提前设计好规则来防范。"}, {"c": "安全与隐私", "l": 3, "q": "AI 帮你写了一段看起来像真新闻的文字，内容是编的。你应该？", "o": ["转发到群组，看看大家信不信", "不要发出去；如果要用，标明是 AI 生成的虚构内容", "署上真记者的名字"], "a": 1, "f": "编造的“新闻”可能误导别人。AI 生成的内容要标明，不要假装是真的。"}, {"c": "安全与隐私", "l": 3, "q": "小帮手的提示词里写了一个规则：“不收集、不记住同学的个人信息。”为什么要写？", "o": ["因为提示词越长越好", "因为小帮手会和很多同学说话，要保护大家的隐私", "因为 AI 一定会泄露信息"], "a": 1, "f": "设计产品时就要考虑隐私，叫“隐私设计”。不过写规则只是第一步，真实产品还要技术上的保护。"}, {"c": "小帮手设计", "l": 1, "q": "小帮手提示词里的“你是学校图书馆的书虫小助手”，属于哪一块积木？", "o": ["角色", "例子", "要求"], "a": 0, "f": "“你是……”告诉 AI 它的身份，这是角色。"}, {"c": "小帮手设计", "l": 1, "q": "小帮手提示词里的“图书馆周一至周五 7:30–17:00 开放”属于什么？", "o": ["知识资料（背景）", "角色", "笑话"], "a": 0, "f": "这是交给 AI 的知识卡。大模型没读过你们学校的资料，要你来提供。"}, {"c": "小帮手设计", "l": 1, "q": "同学问小帮手一个资料卡上没有的问题，最好的回答是？", "o": ["随便编一个", "“我不确定，请问图书馆老师。”", "不理他"], "a": 1, "f": "不知道就说不知道，并告诉对方可以去问谁。这就是防幻觉的设计。"}, {"c": "小帮手设计", "l": 2, "q": "小帮手要“说话亲切简短”，属于哪一块积木？", "o": ["要求（语气和长度）", "任务", "背景"], "a": 0, "f": "语气、长度、格式、不要做什么，都属于“要求”。"}, {"c": "小帮手设计", "l": 2, "q": "想让小帮手每次回答的格式都一样，最好的方法是？", "o": ["在提示词里放一两段“示范对话”作为例子", "每次都提醒它", "把字体调大"], "a": 0, "f": "例子是最直接的“照着做”的说明。"}, {"c": "小帮手设计", "l": 2, "q": "用“陷阱问题”测试小帮手，是为了什么？", "o": ["故意弄坏它", "找出它会乱编、或守不住规则的地方，再改进提示词", "让它更会讲笑话"], "a": 1, "f": "上线前的测试就是要找问题。真实的 AI 公司也会请人专门测试，叫“红队测试”。"}, {"c": "小帮手设计", "l": 3, "q": "小帮手的提示词，通常是开发者写好、用户看不见的那一段。这叫什么？", "o": ["系统提示词", "用户提示词", "密码"], "a": 0, "f": "系统提示词定下 AI 的身份和规则；用户提示词是每个人在聊天框里输入的问题。"}, {"c": "小帮手设计", "l": 3, "q": "测试时发现小帮手把“星期六开放”说成了真的（资料里没有）。最先该改提示词的哪里？", "o": ["把语气改得更可爱", "加上：只根据资料回答，资料里没有就说“不确定”", "删掉角色"], "a": 1, "f": "这是幻觉问题。限制资料范围 + 写好“不知道时说的话”，是最直接的修正。"}, {"c": "小帮手设计", "l": 3, "q": "小帮手的提示词写好后，最重要的下一步是？", "o": ["马上给全校用", "用正常问题和陷阱问题测试，记录问题，改进后再测试", "再也不改了"], "a": 1, "f": "写提示词 → 测试 → 改进 → 再测试，这个循环叫“迭代”。好的提示词都是改出来的。"}];
+var LV=[["1","初级","×1"],["2","中级","×1.5"],["3","高级","×2"],["mix","混合","由易到难"]],MUL={1:1,2:1.5,3:2},LVN={1:"初级",2:"中级",3:"高级"},LVC={1:"var(--l1)",2:"var(--l2)",3:"var(--l3)"},LET="ABCD";
+var CATS=[];BANK.forEach(function(q){if(CATS.indexOf(q.c)<0)CATS.push(q.c)});
+var COLORS=["#ff8a3d","#4c8dff","#38d39f","#ff5c7a","#b07cff","#ffd23f"],NAMES=["橙队","蓝队","绿队","红队","紫队","金队"];
+var cfg={lv:"mix",cats:CATS.slice(),n:8,t:30},Q=[],qi=0,picks={},revealed={},banked=[0,0,0,0,0,0],tmr=null;
+var teams=[{n:"橙队"},{n:"蓝队"},{n:"绿队"},{n:"红队"}];
+function opts(box,list,isOn,click){box.textContent="";list.forEach(function(o){var b=document.createElement("button");b.innerHTML=o.h;if(isOn(o.v))b.classList.add("on");b.addEventListener("click",function(){click(o.v);drawSetup()});box.appendChild(b)})}
+function pool(){return BANK.filter(function(q){return cfg.cats.indexOf(q.c)>=0&&(cfg.lv=="mix"||String(q.l)==cfg.lv)})}
+function drawSetup(){opts($("optLv"),LV.map(function(l){return{v:l[0],h:l[1]+"<small>"+l[2]+"</small>"}}),function(v){return cfg.lv==v},function(v){cfg.lv=v});
+opts($("optCat"),CATS.map(function(c){var n=BANK.filter(function(q){return q.c==c}).length;return{v:c,h:c+"<small>"+n+" 题</small>"}}),function(v){return cfg.cats.indexOf(v)>=0},function(v){var i=cfg.cats.indexOf(v);if(i>=0)cfg.cats.splice(i,1);else cfg.cats.push(v)});
+opts($("optN"),[6,8,10,12,15].map(function(n){return{v:n,h:n+" 题"}}),function(v){return cfg.n==v},function(v){cfg.n=v});
+opts($("optT"),[20,30,45,60].map(function(n){return{v:n,h:"思考 "+n+" 秒"}}),function(v){return cfg.t==v},function(v){cfg.t=v});
+var p=pool().length;$("avail").textContent="符合条件的题目："+p+" 道"+(p<cfg.n?"（不够 "+cfg.n+" 道，会全部用上）":"");$("start").disabled=p==0}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function view(v){["vSetup","vGame","vEnd"].forEach(function(k){$(k).hidden=k!=v});$("nav").hidden=v!="vGame"}
+function bankScores(){teams.forEach(function(t,ti){banked[ti]+=roundTotal(ti)})}
+function prepQ(q){var idx=shuffle(q.o.map(function(_,i){return i}));return{c:q.c,l:q.l,q:q.q,f:q.f,o:idx.map(function(i){return q.o[i]}),a:idx.indexOf(q.a)}}
+function startGame(){var p=shuffle(pool().slice()).slice(0,cfg.n);if(cfg.lv=="mix")p.sort(function(a,b){return a.l-b.l});Q=p.map(prepQ);qi=0;picks={};revealed={};view("vGame");draw()}
+$("allCat").addEventListener("click",function(){cfg.cats=CATS.slice();drawSetup()});$("noCat").addEventListener("click",function(){cfg.cats=[];drawSetup()});
+$("start").addEventListener("click",startGame);
+$("toSetup").addEventListener("click",function(){stopT();bankScores();Q=[];picks={};revealed={};view("vSetup");drawSetup()});
+function stopT(){clearInterval(tmr);tmr=null;$("tm").textContent=""}
+$("go").addEventListener("click",function(){stopT();var s=cfg.t;$("tm").textContent=s;tmr=setInterval(function(){s--;$("tm").textContent=s>0?s:"⏰";if(s<=0){clearInterval(tmr);tmr=null}},1000)});
+function draw(){stopT();var q=Q[qi];$("rnd").textContent="第 "+(qi+1)+" / "+Q.length+" 题";$("cat").textContent=q.c;var lt=$("lvTag");lt.textContent=LVN[q.l]+" · 答对 +"+10*MUL[q.l];lt.style.background=LVC[q.l];
+$("q").textContent=q.q;var show=!!revealed[qi],box=$("ops");box.textContent="";
+q.o.forEach(function(o,i){var d=document.createElement("div");d.className="op"+(show?(i==q.a?" right":" wrong"):"");d.innerHTML='<span class="L"></span><span class="t"></span><span class="who"></span>';d.querySelector(".L").textContent=show&&i==q.a?"✓":LET[i];d.querySelector(".t").textContent=o;
+var w=d.querySelector(".who");teams.forEach(function(t,ti){if((picks[qi]||{})[ti]===i){var c=document.createElement("i");c.style.background=COLORS[ti];c.title=t.n;w.appendChild(c)}});box.appendChild(d)});
+var f=$("fact");f.hidden=!show;f.textContent="💡 "+q.f;drawTeams();$("prev").disabled=qi==0;$("next").textContent=qi==Q.length-1?"结束比赛 🏆":"下一题"}
+function pts(ti,q){var p=(picks[q]||{})[ti];return p===Q[q].a?Math.round(10*MUL[Q[q].l]):0}
+function roundTotal(ti){var s=0;for(var q in revealed)if(revealed[q])s+=pts(ti,+q);return s}
+function total(ti){return banked[ti]+roundTotal(ti)}
+function drawTeams(){var box=$("teams");box.textContent="";teams.forEach(function(t,ti){var d=document.createElement("div");d.className="team";
+var nm=document.createElement("div");nm.className="tn";var dot=document.createElement("span");dot.className="dot";dot.style.background=COLORS[ti];var inp=document.createElement("input");inp.type="text";inp.value=t.n;inp.setAttribute("aria-label","队名");inp.addEventListener("change",function(){t.n=inp.value});nm.appendChild(dot);nm.appendChild(inp);
+if(revealed[qi]){var g=document.createElement("span");g.className="gain";g.textContent="+"+pts(ti,qi);nm.appendChild(g)}
+var sc=document.createElement("div");sc.className="sc";sc.textContent=total(ti);var pk=document.createElement("div");pk.className="pick";
+Q[qi].o.forEach(function(_,i){var b=document.createElement("button");b.textContent=LET[i];if((picks[qi]||{})[ti]===i)b.classList.add("on");b.disabled=!!revealed[qi];b.addEventListener("click",function(){(picks[qi]=picks[qi]||{})[ti]=i;draw()});pk.appendChild(b)});
+d.appendChild(nm);d.appendChild(sc);d.appendChild(pk);box.appendChild(d)})}
+function endGame(){stopT();var r=teams.map(function(t,ti){return[t.n,total(ti)]}).sort(function(a,b){return b[1]-a[1]});var p=$("podium");p.textContent="";r.forEach(function(x,i){var d=document.createElement("div");var a=document.createElement("span");a.textContent=(["🥇","🥈","🥉"][i]||"　")+" "+x[0];var b=document.createElement("span");b.textContent=x[1]+" 分";b.style.color="var(--gold)";d.appendChild(a);d.appendChild(b);p.appendChild(d)});view("vEnd")}
+$("reveal").addEventListener("click",function(){revealed[qi]=true;draw()});
+$("hide").addEventListener("click",function(){revealed[qi]=false;draw()});
+$("next").addEventListener("click",function(){if(qi<Q.length-1){qi++;draw()}else endGame()});
+$("prev").addEventListener("click",function(){if(qi>0){qi--;draw()}});
+$("again").addEventListener("click",function(){bankScores();Q=[];picks={};revealed={};view("vSetup");drawSetup()});
+$("againZero").addEventListener("click",function(){banked=[0,0,0,0,0,0];Q=[];picks={};revealed={};view("vSetup");drawSetup()});
+$("addT").addEventListener("click",function(){if(teams.length<6){teams.push({n:NAMES[teams.length]});drawTeams()}});
+$("rmT").addEventListener("click",function(){if(teams.length>2){teams.pop();banked[teams.length]=0;drawTeams()}});
+var armed=false;$("reset").addEventListener("click",function(){var me=this;if(!armed){armed=true;me.textContent="再点一次确认清零";setTimeout(function(){armed=false;me.textContent="清零"},3000);return}armed=false;me.textContent="清零";banked=[0,0,0,0,0,0];picks={};revealed={};draw()});
+drawSetup();
+</script>
+</body></html>
