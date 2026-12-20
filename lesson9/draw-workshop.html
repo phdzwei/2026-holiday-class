@@ -1,0 +1,167 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body><title>画图提示词工坊</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap">
+<style>
+:root{--bg:#1a1f4b;--fg:#fff6e5;--card:#242a63;--line:#3a4290;--soft:#c3c8ee;--gold:#ffd23f;--ora:#ff8a3d;--chip:#2f3678;--ok:#5fd393;--bad:#ff7d9a;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.55}
+.wrap{max-width:1200px;margin:0 auto;padding-block:18px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+.eyebrow{color:var(--gold);font-weight:700;letter-spacing:.12em;font-size:13px}
+h1{margin:2px 0 0;font-size:clamp(26px,4.4vw,42px);line-height:1.2;text-wrap:balance}
+h2{margin:0 0 8px;font-size:22px}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:8px 13px;cursor:pointer;background:var(--chip);color:var(--fg);min-height:42px}
+button.on{background:var(--gold);color:#1a1f4b}
+button.main{background:var(--gold);color:#1a1f4b}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--chip);border-radius:14px;padding:4px;gap:4px}
+.seg button{min-height:38px;background:transparent}
+.seg button.on{background:var(--gold);color:#1a1f4b}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px;margin-top:14px;align-items:start}
+@media (max-width:900px){.cols{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;min-width:0}
+.blk{margin-top:12px}.blk:first-child{margin-top:0}
+.bh{display:flex;align-items:center;gap:8px;font-weight:900;margin-bottom:6px;flex-wrap:wrap}
+.tag{border-radius:8px;padding:1px 9px;font-size:13px;color:#1a1f4b;font-weight:900}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:38px;padding:5px 11px;font-size:15px}
+.adv{font-size:12px;color:var(--bad)}
+canvas{width:100%;height:auto;display:block;border-radius:16px;background:#fff;aspect-ratio:4/3}
+.prompt{background:#11153a;border:1px dashed var(--line);border-radius:14px;padding:10px 14px;font-size:17px;margin-top:10px;min-height:48px}
+.guess{margin-top:8px;font-size:14px;color:var(--soft)}
+.guess b{color:var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note{color:var(--soft);font-size:13px;margin:8px 0 0}
+.sticky{position:sticky;top:max(10px,env(safe-area-inset-top,0px))}
+@media (max-width:900px){.sticky{position:static}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two .lab{font-size:13px;color:var(--soft);font-weight:700;margin-bottom:4px}
+.res{margin-top:10px;background:#1e2457;border-radius:14px;padding:10px 14px}
+.stars{color:var(--gold);font-size:30px;letter-spacing:4px}
+input[type=text]{font:inherit;font-size:16px;background:#11153a;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;min-width:0}
+.label{background:#fff6e5;color:#1a1f4b;border-radius:14px;padding:12px 14px;margin-top:10px;font-size:15px;line-height:1.7;white-space:pre-wrap}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:15px;font-weight:700;margin-top:6px}
+.chk input{width:20px;height:20px;accent-color:var(--gold);flex:none;margin-top:2px}
+</style>
+<div class="wrap">
+<div class="top"><div><div class="eyebrow">AI 探险队 · 第 9 课 · 生成式创作</div><h1>画图提示词工坊</h1></div>
+<div class="row"><div class="seg" role="group" aria-label="模式"><button id="mFree">自由创作</button><button id="mGoal">挑战：复刻这幅画</button></div>
+<div class="seg" role="group" aria-label="组别"><button id="gp">小学</button><button id="gs">中学</button></div></div></div>
+<div class="cols">
+<div class="card" id="blocks"></div>
+<div class="sticky">
+<div class="card">
+<div id="goalBox" hidden><div class="two"><div><div class="lab">🎯 目标画（猜猜它的提示词）</div><canvas id="cv2" width="640" height="480" aria-label="目标图"></canvas></div><div><div class="lab">🖌 你的提示词画出来</div><canvas id="cv3" width="640" height="480" aria-label="你的图"></canvas></div></div>
+<div class="row" style="margin-top:10px"><button class="main" id="check">对比一下</button><button id="nextGoal">换一幅</button><span id="goalNo" class="note"></span></div><div class="res" id="goalRes" hidden></div></div>
+<div id="freeBox"><canvas id="cv" width="640" height="480" aria-label="模拟 AI 画出的图"></canvas>
+<div class="row" style="margin-top:10px"><button class="main" id="regen">🎲 同样的提示词，再生成一次</button><button id="clearB">全部清空</button></div></div>
+<div class="prompt" id="ptxt"></div><div class="guess" id="guess"></div>
+<p class="note">图是网页用程序画的“示意图”，模拟 AI 画图的效果，不是真的 AI。没选的积木，模拟 AI 会自己“猜”。</p>
+</div>
+<div class="card" style="margin-top:14px" id="labelCard"><h2>给作品贴标签</h2>
+<div class="two"><input type="text" id="lTitle" placeholder="作品名" aria-label="作品名"><input type="text" id="lName" placeholder="作者（用昵称，不写真名）" aria-label="作者昵称"></div>
+<label class="chk"><input type="checkbox" id="lEdit">我自己又修改过（例如加了字、重新涂色）</label>
+<div class="label" id="lOut"></div></div>
+</div></div></div>
+<script>
+function $(i){return document.getElementById(i)}
+var B=[
+{k:"sub",n:"主体",c:"#6f9bff",o:["一只猫","一个机器人","一只恐龙","一头鲸鱼","一只小鸟"]},
+{k:"act",n:"动作",c:"#ff8a3d",o:["坐着","跳起来","在睡觉","在飞"]},
+{k:"scn",n:"场景",c:"#5fd393",o:["在海边","在太空","在森林里","在城市组屋楼下","在海底"]},
+{k:"time",n:"时间天气",c:"#ffd23f",o:["白天","日落时","夜晚","下雨天"]},
+{k:"sty",n:"风格",c:"#c49bff",o:["卡通风格","水彩风格","像素风格","铅笔素描","剪纸风格"]},
+{k:"cmp",n:"构图",c:"#ff7d9a",o:["近景特写","放在正中间","远景"]},
+{k:"col",n:"色调",c:"#7fd6ff",o:["暖色调","冷色调","鲜艳的颜色"]},
+{k:"add",n:"细节",c:"#ffb86b",o:["戴着帽子","围着红围巾","拿着一把伞"],s:1},
+{k:"neg",n:"不要",c:"#ff9aa8",o:["不要太阳和月亮","不要背景里的东西"],s:1,multi:1}];
+var grp="p",mode="free",sel={},seed=1,goals=[],gi=0;
+try{if(location.hash=="#s")grp="s"}catch(e){}
+function R(s){var x=Math.sin(s*9301+49297)*233280;return x-Math.floor(x)}
+function blocks(){return B.filter(function(b){return grp=="s"||!b.s})}
+function drawBlocks(){var box=$("blocks");box.textContent="";blocks().forEach(function(b){var d=document.createElement("div");d.className="blk";
+d.innerHTML='<div class="bh"><span class="tag" style="background:'+b.c+'">'+b.n+'</span>'+(b.s?'<span class="adv">中学挑战</span>':'')+(b.multi?'<span class="adv">可多选</span>':'')+'</div><div class="chips"></div>';
+var ch=d.querySelector(".chips");b.o.forEach(function(o,i){var e=document.createElement("button");e.textContent=o;var on=b.multi?((sel[b.k]||[]).indexOf(i)>=0):sel[b.k]===i;if(on)e.classList.add("on");e.setAttribute("aria-pressed",on);
+e.addEventListener("click",function(){if(b.multi){var a=sel[b.k]||[],j=a.indexOf(i);if(j>=0)a.splice(j,1);else a.push(i);sel[b.k]=a}else{sel[b.k]=sel[b.k]===i?undefined:i}drawBlocks();render()});ch.appendChild(e)});box.appendChild(d)})}
+function resolve(s,sd){var p={},g=[];blocks().forEach(function(b,bi){if(b.multi){p[b.k]=s[b.k]||[];return}if(s[b.k]!==undefined)p[b.k]=s[b.k];else if(b.s)p[b.k]=-1;else{p[b.k]=Math.floor(R(sd*7+bi*13)*b.o.length);g.push([b.n,b.o[p[b.k]]])}});return{p:p,g:g}}
+function promptText(s){var b={};B.forEach(function(x){b[x.k]=x});function o(k){return s[k]!==undefined&&s[k]>=0?b[k].o[s[k]]:""}
+var t=[o("sub"),o("scn"),o("act")].join("")+(o("add")?"，"+o("add"):"");var r=[t,o("time"),o("sty"),o("cmp"),o("col")].filter(Boolean);(s.neg||[]).forEach(function(i){r.push(b.neg.o[i])});return r.join("，")}
+// ---------- painter ----------
+function paint(cv,p,sd){var W=640,H=480,c=cv.getContext("2d"),sty=p.sty,pix=sty==2,sk=sty==3,cut=sty==4,toon=sty==0,wc=sty==1;
+var off=document.createElement("canvas");off.width=W;off.height=H;var x=off.getContext("2d");
+var neg=p.neg||[],noSun=neg.indexOf(0)>=0,noBg=neg.indexOf(1)>=0,scn=p.scn,tm=scn==1?2:p.time;
+var LW=toon?5:sk?2.5:wc?2:0;
+function rnd(i){return R(sd*31+i)}
+function shape(f,fill){x.beginPath();f();if(fill&&!sk){x.fillStyle=fill;x.fill()}if(LW){x.lineWidth=LW;x.strokeStyle=sk?"#333":"#1a1f4b";x.stroke()}}
+function circ(X,Y,r,f){shape(function(){x.arc(X,Y,r,0,7)},f)}
+function rect(X,Y,w,h,f){shape(function(){x.rect(X,Y,w,h)},f)}
+function ell(X,Y,a,b,f){shape(function(){x.ellipse(X,Y,a,b,0,0,7)},f)}
+if(cut){x.shadowColor="rgba(0,0,0,.35)";x.shadowOffsetX=4;x.shadowOffsetY=5}
+// sky
+var SK=[["#8fd3ff","#e6f6ff"],["#ff9a5a","#ffd68a"],["#0b1440","#2a3470"],["#7a8696","#b4bcc6"]][tm];
+if(scn==1)SK=["#05071a","#151a44"];if(scn==4)SK=["#0a5a8a","#2aa0c8"];
+var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,SK[0]);g.addColorStop(1,SK[1]);x.fillStyle=sk?"#fafafa":g;x.fillRect(0,0,W,H);
+var hz=330;
+if(!noBg){
+if(scn==1){for(var i=0;i<80;i++){x.fillStyle="#fff";x.fillRect(rnd(i)*W,rnd(i+99)*H,2,2)}circ(520,110,60,"#d98a4a");shape(function(){x.ellipse(520,110,95,18,-0.3,0,7)},null)}
+else if(scn==4){for(var i=0;i<14;i++)circ(rnd(i)*W,rnd(i+5)*H*0.8,4+rnd(i+9)*8,"rgba(255,255,255,.5)");for(var i=0;i<6;i++){var sx=40+i*110+rnd(i)*30;shape(function(){x.moveTo(sx,H);x.quadraticCurveTo(sx+30,H-90,sx,H-170)},null);x.lineWidth=10;x.strokeStyle="#2f9a5a";x.stroke()}}
+else{
+if(!noSun&&scn!=1){if(tm==0)circ(540,80,42,"#ffe14a");if(tm==1)circ(320,hz,70,"#ff7a3a");if(tm==2)circ(530,80,34,"#f4f1d0")}
+if(tm==2)for(var i=0;i<40;i++){x.fillStyle="#fff";x.fillRect(rnd(i)*W,rnd(i+50)*hz*0.8,2,2)}
+if(scn==0){rect(0,hz,W,60,tm==2?"#1a3a6a":"#2a8acb");rect(0,hz+60,W,H,"#f0d49a")}
+if(scn==2){rect(0,hz,W,H,"#5aa04a");for(var i=0;i<7;i++){var tx=rnd(i+3)*W,th=110+rnd(i+8)*60;rect(tx-8,hz-th*0.4,16,th*0.6,"#7a4a2a");shape(function(){x.moveTo(tx-50,hz-th*0.3);x.lineTo(tx,hz-th-20);x.lineTo(tx+50,hz-th*0.3);x.closePath()},"#2f7a3a")}}
+if(scn==3){rect(0,hz,W,H,"#9a9aa6");for(var i=0;i<5;i++){var bx=i*135+10,bh=150+rnd(i)*90;rect(bx,hz-bh,115,bh,["#e8d7b0","#cfe3f0","#f0c8c0","#d8e8c8","#e0d0f0"][i]);for(var r=0;r<6;r++)for(var q=0;q<3;q++){x.fillStyle=tm==2?"#ffe58a":"#5a7a9a";x.fillRect(bx+14+q*34,hz-bh+14+r*30,20,14)}}}
+}}else{rect(0,hz,W,H,scn==4?"#1a7aa8":"#cfc6b2")}
+if(scn==4&&!noBg){}
+// subject
+var cm=p.cmp,sc=[1.8,1,0.55][cm],cx=320+(cm==2?(rnd(7)-0.5)*260:0),cy=[430,350,hz+10][cm],act=p.act;
+var subC=[["#f2a03a","#ffd09a"],["#b8c4d8","#6f9bff"],["#5ac06a","#c8f0a0"],["#3a6ac0","#cfe0ff"],["#ff5a6a","#ffd23f"]][p.sub];
+if(act==1)cy-=70*sc;if(act==3)cy-=150*sc;
+x.save();x.translate(cx,cy);x.scale(sc,sc);
+if(act==1||act==3){x.lineWidth=4;x.strokeStyle="rgba(255,255,255,.7)";for(var i=0;i<3;i++){x.beginPath();x.moveTo(-90-i*14,20+i*18);x.lineTo(-130-i*14,20+i*18);x.stroke()}}
+if(act==3&&p.sub!=4){shape(function(){x.moveTo(-10,-40);x.quadraticCurveTo(-110,-120,-120,-30);x.closePath()},"#fff");shape(function(){x.moveTo(10,-40);x.quadraticCurveTo(110,-120,120,-30);x.closePath()},"#fff")}
+var sl=act==2;
+if(p.sub==0){ell(0,0,70,50,subC[0]);circ(55,-50,38,subC[0]);shape(function(){x.moveTo(30,-78);x.lineTo(38,-112);x.lineTo(55,-86);x.closePath()},subC[0]);shape(function(){x.moveTo(62,-86);x.lineTo(80,-110);x.lineTo(84,-76);x.closePath()},subC[0]);shape(function(){x.moveTo(-65,0);x.quadraticCurveTo(-120,-20,-100,-70)},null);}
+if(p.sub==1){rect(-50,-60,100,110,subC[0]);rect(-38,-120,76,60,subC[0]);rect(-4,-140,8,20,"#ff5a6a");rect(-60,50,30,30,"#6a7a90");rect(30,50,30,30,"#6a7a90");rect(-30,-20,60,30,subC[1])}
+if(p.sub==2){ell(0,0,80,48,subC[0]);ell(70,-60,30,40,subC[0]);ell(95,-92,36,22,subC[0]);shape(function(){x.moveTo(-70,0);x.lineTo(-150,30);x.lineTo(-70,25);x.closePath()},subC[0]);for(var i=0;i<4;i++)shape(function(){x.moveTo(-40+i*25,-45);x.lineTo(-28+i*25,-70);x.lineTo(-16+i*25,-45);x.closePath()},"#ffb03a")}
+if(p.sub==3){ell(0,0,120,55,subC[0]);shape(function(){x.moveTo(-110,0);x.lineTo(-170,-40);x.lineTo(-160,20);x.closePath()},subC[0]);ell(10,25,90,25,subC[1]);if(act!=2){x.lineWidth=4;x.strokeStyle="#cfe9ff";x.beginPath();x.moveTo(40,-55);x.quadraticCurveTo(30,-100,10,-110);x.moveTo(40,-55);x.quadraticCurveTo(50,-100,70,-110);x.stroke()}}
+if(p.sub==4){ell(0,0,45,36,subC[0]);circ(38,-28,24,subC[0]);shape(function(){x.moveTo(58,-30);x.lineTo(80,-24);x.lineTo(58,-18);x.closePath()},subC[1]);shape(function(){x.moveTo(-10,-10);x.quadraticCurveTo(-40,act==3?-80:-30,-60,act==3?-70:5);x.closePath()},"#c8303a")}
+var ex=[62,0,95,60,44][p.sub],ey=[-55,-95,-95,-15,-34][p.sub];
+x.fillStyle="#1a1f4b";x.strokeStyle="#1a1f4b";x.lineWidth=3;x.shadowColor="transparent";
+if(sl){x.beginPath();x.moveTo(ex-14,ey);x.lineTo(ex-4,ey);x.moveTo(ex+6,ey);x.lineTo(ex+16,ey);x.stroke();x.font="900 32px sans-serif";x.fillText("Z z",ex+30,ey-40)}
+else{x.beginPath();x.arc(ex-9,ey,5,0,7);x.arc(ex+11,ey,5,0,7);x.fill()}
+if(cut){x.shadowColor="rgba(0,0,0,.35)"}
+var hx=[55,0,95,40,38][p.sub],hy=[-88,-120,-114,-55,-52][p.sub];
+if(p.add==0){rect(hx-28,hy-8,56,10,"#3a3a6a");rect(hx-18,hy-38,36,32,"#3a3a6a")}
+if(p.add==1){rect(hx-30,hy+[52,60,40,30,34][p.sub],60,14,"#e0303a")}
+if(p.add==2){x.lineWidth=5;x.strokeStyle="#5a3a2a";x.beginPath();x.moveTo(hx+40,hy+70);x.lineTo(hx+40,hy-30);x.stroke();shape(function(){x.arc(hx+40,hy-30,50,Math.PI,0)},"#3a7aff")}
+x.restore();
+if(tm==3&&scn!=1&&scn!=4){x.strokeStyle="rgba(220,235,255,.7)";x.lineWidth=2;for(var i=0;i<90;i++){var rx=rnd(i+200)*W,ry=rnd(i+300)*H;x.beginPath();x.moveTo(rx,ry);x.lineTo(rx-6,ry+16);x.stroke()}}
+// post
+c.clearRect(0,0,W,H);c.save();
+if(pix){var s2=document.createElement("canvas");s2.width=80;s2.height=60;var q=s2.getContext("2d");q.drawImage(off,0,0,80,60);c.imageSmoothingEnabled=false;c.drawImage(s2,0,0,W,H)}
+else if(sk){c.filter="grayscale(1) contrast(1.3)";c.drawImage(off,0,0);c.filter="none";c.globalAlpha=.25;c.strokeStyle="#666";for(var i=0;i<60;i++){var a=rnd(i+500)*W;c.beginPath();c.moveTo(a,H);c.lineTo(a+80,H-120);c.stroke()}}
+else if(wc){c.filter="blur(2.5px) saturate(1.2)";c.drawImage(off,0,0);c.filter="none";c.globalAlpha=.55;c.drawImage(off,0,0);c.globalAlpha=.12;for(var i=0;i<30;i++){c.fillStyle=["#ff9a6a","#6ab0ff","#ffe06a"][i%3];c.beginPath();c.arc(rnd(i+700)*W,rnd(i+800)*H,20+rnd(i+900)*40,0,7);c.fill()}}
+else c.drawImage(off,0,0);
+c.restore();
+if(p.col>=0&&!sk){c.save();c.globalCompositeOperation="soft-light";c.fillStyle=["#ff8a2a","#2a6aff","#ff2aa0"][p.col];c.globalAlpha=p.col==2?.35:.55;c.fillRect(0,0,W,H);c.restore();if(p.col==2){c.save();c.filter="saturate(1.6)";c.globalAlpha=.5;c.drawImage(cv,0,0);c.restore()}}
+}
+function render(){var r=resolve(sel,seed);$("ptxt").textContent=promptText(sel)||"（还没选积木：选得越少，AI 猜得越多）";
+$("guess").innerHTML=r.g.length?"你没说的，模拟 AI 自己猜了："+r.g.map(function(g){return g[0]+" → <b>"+g[1]+"</b>"}).join("　"):"✅ 每块积木都说清楚了，AI 不用猜";
+if(mode=="free")paint($("cv"),r.p,seed);else paint($("cv3"),r.p,seed);drawLabel()}
+function drawLabel(){var t=$("lTitle").value.trim()||"未命名",n=$("lName").value.trim()||"（昵称）",pt=promptText(sel)||"（无）";
+$("lOut").textContent="《"+t+"》\n提示词作者："+n+"\n提示词："+pt+"\n图片：由（模拟）AI 生成"+($("lEdit").checked?"，作者又做了修改":"")+"\n🏷 AI 生成内容"}
+function makeGoals(){goals=[];for(var i=0;i<6;i++){var s={};blocks().forEach(function(b,bi){if(b.multi){s[b.k]=[];return}if(b.s){s[b.k]=R(i*17+bi)<.5?Math.floor(R(i*5+bi*3)*b.o.length):undefined;return}s[b.k]=Math.floor(R(i*11+bi*7+3)*b.o.length)});goals.push(s)}}
+function showGoal(){var s=goals[gi];paint($("cv2"),resolve(s,99).p,99);$("goalNo").textContent="第 "+(gi+1)+" / "+goals.length+" 幅";$("goalRes").hidden=true;render()}
+$("check").addEventListener("click",function(){var s=goals[gi],ok=0,tot=0,miss=[];blocks().forEach(function(b){if(b.multi)return;if(s[b.k]===undefined&&b.s)return;tot++;if(sel[b.k]===s[b.k])ok++;else miss.push(b.n)});
+var st=ok==tot?3:ok>=tot-2?2:ok>=tot/2?1:0;var r=$("goalRes");r.hidden=false;r.innerHTML='<div class="stars">'+"★".repeat(st)+'<span style="color:#4a5290">'+"★".repeat(3-st)+'</span></div>对了 '+ok+" / "+tot+" 块积木。"+(miss.length?"再看看：<b>"+miss.join("、")+"</b>":"🎉 完全复刻！你会用 AI 画画的“语言”了。")});
+$("nextGoal").addEventListener("click",function(){gi=(gi+1)%goals.length;sel={};drawBlocks();showGoal()});
+$("regen").addEventListener("click",function(){seed=Math.floor(Math.random()*1e6);render()});
+$("clearB").addEventListener("click",function(){sel={};drawBlocks();render()});
+function setMode(m){mode=m;$("mFree").classList.toggle("on",m=="free");$("mGoal").classList.toggle("on",m=="goal");$("freeBox").hidden=m!="free";$("goalBox").hidden=m!="goal";$("labelCard").hidden=m!="free";sel={};drawBlocks();if(m=="goal"){makeGoals();gi=0;showGoal()}else render()}
+function setGrp(g){grp=g;$("gp").classList.toggle("on",g=="p");$("gs").classList.toggle("on",g=="s");setMode(mode)}
+$("mFree").addEventListener("click",function(){setMode("free")});$("mGoal").addEventListener("click",function(){setMode("goal")});
+$("gp").addEventListener("click",function(){setGrp("p")});$("gs").addEventListener("click",function(){setGrp("s")});
+["lTitle","lName"].forEach(function(i){$(i).addEventListener("input",drawLabel)});$("lEdit").addEventListener("change",drawLabel);
+sel={sub:0,scn:0,time:1,sty:1};setGrp(grp);sel={sub:0,scn:0,time:1,sty:1};drawBlocks();render();
+</script>
+</body></html>

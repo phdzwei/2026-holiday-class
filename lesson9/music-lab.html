@@ -1,0 +1,231 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body><title>AI 作曲实验室</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap">
+<style>
+:root{--bg:#1a1f4b;--fg:#fff6e5;--card:#242a63;--line:#3a4290;--soft:#c3c8ee;--gold:#ffd23f;--ora:#ff8a3d;--chip:#2f3678;--ok:#5fd393;--bad:#ff7d9a;--pur:#c49bff;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.55}
+.wrap{max-width:1240px;margin:0 auto;padding-block:18px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{color:var(--gold);font-weight:700;letter-spacing:.12em;font-size:13px}
+h1{margin:2px 0 4px;font-size:clamp(26px,4.4vw,42px);line-height:1.2;text-wrap:balance}
+h2{margin:0 0 10px;font-size:21px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h2 .n{background:var(--gold);color:#1a1f4b;border-radius:50%;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.lead{color:var(--soft);margin:0;max-width:72ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;min-width:0;margin-top:14px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media (max-width:860px){.g2{grid-template-columns:1fr}}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:8px 13px;cursor:pointer;background:var(--chip);color:var(--fg);min-height:42px}
+button.on{background:var(--gold);color:#1a1f4b}
+button.main{background:var(--gold);color:#1a1f4b}
+button.play{background:var(--ok);color:#1a1f4b}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lab{font-size:13px;color:var(--soft);font-weight:700;margin:10px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:38px;padding:5px 11px;font-size:15px}
+.songs{display:flex;flex-wrap:wrap;gap:6px}
+.song{display:flex;align-items:center;gap:6px;background:#1e2457;border-radius:12px;padding:4px 6px 4px 10px;font-weight:700;font-size:15px}
+.song input{width:20px;height:20px;accent-color:var(--gold)}
+.song button{min-height:32px;padding:2px 9px;font-size:14px}
+label.sl{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:15px;font-weight:700}
+label.sl output{text-align:right;color:var(--gold);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--gold)}
+.chk{display:flex;gap:8px;align-items:center;font-weight:700;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--gold)}
+.sl small,.hint{color:var(--soft);font-weight:400;font-size:13px}
+.chal{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.chal button{text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;background:#1e2457}
+.chal button small{font-weight:400;color:var(--soft);font-size:13px}
+.rollwrap{overflow-x:auto;border-radius:14px;background:#11153a;margin-top:8px}
+canvas#roll{display:block;height:420px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--soft);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.tokens{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;background:#11153a;border-radius:12px;padding:8px 10px;margin-top:8px;max-height:90px;overflow:auto;word-break:break-all;color:var(--soft)}
+.tokens b{color:var(--gold)}
+.cands{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.cand{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-weight:700}
+.cand .t{height:20px;background:#11153a;border-radius:10px;overflow:hidden}
+.cand .f{display:block;height:100%;background:#6f9bff;border-radius:10px;transition:width .4s}
+.cand.pick .f{background:var(--ora)}
+.cand.off .f{background:var(--bad)}
+.ctx{font-size:14px;color:var(--soft)}
+.report{display:flex;flex-direction:column;gap:8px}
+.score{font-size:30px;color:var(--gold);letter-spacing:4px}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;background:#1e2457;border-radius:12px;padding:8px 12px;align-items:start}
+.item .m{font-size:20px}
+.item .why{color:var(--soft);font-size:14px}
+.note{color:var(--soft);font-size:13px;margin:8px 0 0}
+</style>
+<div class="wrap">
+<div class="eyebrow">AI 探险队 · 第 9 课 · 生成式创作</div>
+<h1>AI 作曲实验室</h1>
+<p class="lead">AI 作曲和第 7 课的大模型很像：先把歌曲变成一串“音符词元”，读很多首歌，学会“下一个音最可能是什么”，再一个音一个音接下去。来训练你的迷你作曲 AI，看看什么时候它写得好听，什么时候会“翻车”！</p>
+
+<div class="card"><h2><span class="n">1</span>训练数据：让 AI 读哪些歌？</h2>
+<div class="songs" id="songs"></div>
+<div class="tokens" id="tokEx"></div>
+<p class="note">音乐变成词元：每个音符 = 音高 + 时长。例如 <b>sol♩</b> 是“sol，一拍”（♪ 半拍、♩ 一拍、♩. 一拍半、半 = 两拍）。这些都是很老的传统儿歌和民歌，可以自由使用。</p></div>
+
+<div class="g2">
+<div class="card"><h2><span class="n">2</span>提示词：你想要什么样的音乐？</h2>
+<div class="lab">心情</div><div class="chips" id="pMood"></div>
+<div class="lab">速度</div><div class="chips" id="pSpeed"></div>
+<div class="lab">乐器</div><div class="chips" id="pInst"></div>
+<div class="lab">风格</div><div class="chips" id="pStyle"></div>
+<div class="lab">长度</div><div class="chips" id="pLen"></div>
+<div class="prompt tokens" id="ptxt" style="color:var(--fg)"></div></div>
+<div class="card"><h2><span class="n">3</span>AI 的“大脑”设置</h2>
+<label class="sl">回头看几个音<input type="range" id="ord" min="1" max="4" value="2"><output id="ordO">2</output></label>
+<p class="hint" style="margin:0 0 8px">看得太少：没有方向乱走；看得太多：只会照抄读过的歌。</p>
+<label class="sl">温度（大胆）<input type="range" id="tmp" min="0.1" max="3" step="0.1" value="0.9"><output id="tmpO">0.9</output></label>
+<p class="hint" style="margin:0 0 8px">温度低：总选最常见的音；温度高：什么奇怪的音都敢选。</p>
+<label class="chk"><input type="checkbox" id="aaba" checked>有结构：A A B A（主旋律重复）</label>
+<label class="chk" style="margin-top:6px"><input type="checkbox" id="endT" checked>结尾回到 do（听起来“结束了”）</label>
+<label class="chk" style="margin-top:6px"><input type="checkbox" id="bass" checked>加低音伴奏</label>
+</div></div>
+
+<div class="card"><h2><span class="n">4</span>挑战：先猜一猜，再生成</h2><div class="chal" id="chal"></div></div>
+
+<div class="card"><h2><span class="n">5</span>生成和播放</h2>
+<div class="row"><button class="main" id="gen">🎼 一键作曲</button><button id="step">👣 一个音一个音生成</button><button class="play" id="play" disabled>▶ 播放</button><button id="stop">■ 停止</button><button id="clr">清空</button></div>
+<div class="rollwrap"><canvas id="roll" height="420" aria-label="钢琴卷帘：生成的旋律"></canvas></div>
+<div class="legend"><span><i style="background:#6f9bff"></i>在调上的音</span><span><i style="background:#ff7d9a"></i>跑调的音</span><span><i style="background:#c49bff"></i>和训练歌曲一模一样的片段</span><span><i style="background:#5fd393"></i>低音伴奏</span></div>
+<div class="g2" style="margin-top:10px">
+<div><div class="lab" style="margin-top:0">下一个音：AI 的候选和概率</div><div class="ctx" id="ctx">点“一个音一个音生成”，看 AI 怎么选下一个音。</div><div class="cands" id="cands"></div></div>
+<div><div class="lab" style="margin-top:0">AI 质检报告</div><div class="report" id="report"><p class="note" style="margin:0">生成一段音乐后，这里会说明它哪里好、哪里不好，以及为什么。</p></div></div>
+</div>
+<div class="tokens" id="outTok"></div>
+</div>
+<p class="note">这是一个“迷你作曲 AI”（N 元模型），只读过几首歌，所以很简单。真正的 AI 音乐模型读过海量的音乐，还会直接生成声音波形，但“猜下一个”和“好不好取决于数据和设置”的道理是一样的。声音由你的浏览器实时合成，不会上传任何东西。</p>
+</div>
+<script>
+function $(i){return document.getElementById(i)}
+// pitch: semitones from C4; dur: eighths
+function S(str){return str.trim().split(/\s+/).map(function(t){var m=t.match(/^([-\d]+)(?::(\d))?$/);return[+m[1],+(m[2]||2)]})}
+var SONGS=[
+{n:"小星星",st:"kid",on:1,s:S("0 0 7 7 9 9 7:4 5 5 4 4 2 2 0:4 7 7 5 5 4 4 2:4 7 7 5 5 4 4 2:4 0 0 7 7 9 9 7:4 5 5 4 4 2 2 0:4")},
+{n:"两只老虎",st:"kid",on:1,s:S("0 2 4 0 0 2 4 0 4 5 7:4 4 5 7:4 7:1 9:1 7:1 5:1 4 0 7:1 9:1 7:1 5:1 4 0 0 -5 0:4 0 -5 0:4")},
+{n:"欢乐颂",st:"kid",on:1,s:S("4 4 5 7 7 5 4 2 0 0 2 4 4:3 2:1 2:4 4 4 5 7 7 5 4 2 0 0 2 4 2:3 0:1 0:4 2 2 4 0 2 4:1 5:1 4 0 2 4:1 5:1 4 2 0 2 -5:4 4 4 5 7 7 5 4 2 0 0 2 4 2:3 0:1 0:4")},
+{n:"玛丽有只小羊羔",st:"kid",on:1,s:S("4 2 0 2 4 4 4:4 2 2 2:4 4 7 7:4 4 2 0 2 4 4 4 4 2 2 4 2 0:4")},
+{n:"茉莉花（简化）",st:"cn",on:0,s:S("4 4:1 7:1 9:1 12:1 12:1 9:1 7 7:1 9:1 7:4 4 4:1 7:1 9:1 12:1 12:1 9:1 7 7:1 9:1 7:4 7 7 7 4:1 7:1 9 9 7:4 4 2:1 4:1 7 4:1 2:1 0 0:1 2:1 0:4")}];
+var JP={0:"do",2:"re",4:"mi",5:"fa",7:"sol",9:"la",11:"si"},DS={1:"♪",2:"♩",3:"♩.",4:"半",6:"半.",8:"全"};
+function pname(p){var o=Math.floor(p/12),k=((p%12)+12)%12,n=JP[k]||("#"+(JP[k-1]||"?"));return(o<0?"低":o>0?"高":"")+n}
+function tname(t){var a=t.split("_");return pname(+a[0])+DS[+a[1]]}
+// ---------- prompt ----------
+var P={mood:0,speed:1,inst:0,style:0,len:1},CONF=false;
+var OPT={mood:["开心（大调）","伤心（小调）"],speed:["慢","中","快"],inst:["钢琴","八音盒","电子","笛子"],style:["儿歌","中国风（五声音阶）"],len:["16 个音","32 个音","48 个音"]},LEN=[16,32,48],BPM=[72,104,140];
+function chips(id,k){var b=$(id);b.textContent="";OPT[k].forEach(function(o,i){var e=document.createElement("button");e.textContent=o;if(P[k]==i&&!(CONF&&(k=="mood"||k=="speed")))e.classList.add("on");if(CONF&&(k=="mood"||k=="speed")&&(i==0||i==OPT[k].length-1))e.classList.add("on");e.addEventListener("click",function(){CONF=false;P[k]=i;drawPrompt()});b.appendChild(e)})}
+function drawPrompt(){chips("pMood","mood");chips("pSpeed","speed");chips("pInst","inst");chips("pStyle","style");chips("pLen","len");
+$("ptxt").textContent="提示词：“"+(CONF?"又开心又伤心、又快又慢":(["开心","伤心"][P.mood]+"、"+["慢慢的","不快不慢的","很快的"][P.speed]))+"，"+["儿歌","中国风"][P.style]+"，用"+OPT.inst[P.inst]+"演奏，"+LEN[P.len]+" 个音”"}
+// ---------- songs ----------
+function drawSongs(){var b=$("songs");b.textContent="";SONGS.forEach(function(s,i){var d=document.createElement("label");d.className="song";var c=document.createElement("input");c.type="checkbox";c.checked=!!s.on;c.addEventListener("change",function(){s.on=c.checked?1:0;train()});d.appendChild(c);d.appendChild(document.createTextNode(s.n));var pb=document.createElement("button");pb.textContent="▶";pb.setAttribute("aria-label","播放 "+s.n);pb.addEventListener("click",function(e){e.preventDefault();playSeq(s.s.map(function(x){return x[0]+"_"+x[1]}),true)});d.appendChild(pb);b.appendChild(d)});
+var s=SONGS[0].s.slice(0,8);$("tokEx").innerHTML="《小星星》变成词元：<b>"+s.map(function(x){return tname(x[0]+"_"+x[1])}).join(" ")+"</b> ……"}
+// ---------- model ----------
+var MAXK=4,CNT={},VOCAB=[];
+for(var p=-5;p<=19;p++)[1,2,4].forEach(function(d){VOCAB.push(p+"_"+d)});
+var TRI={};function train(){CNT={};TRI={};SONGS.forEach(function(s){if(!s.on)return;var seq=[];for(var i=0;i<MAXK;i++)seq.push("^");s.s.forEach(function(x){seq.push(x[0]+"_"+x[1])});seq.push("$");for(var i=2;i<s.s.length;i++)TRI[s.s[i-2][0]+","+s.s[i-1][0]+","+s.s[i][0]]=1;
+for(var i=MAXK;i<seq.length;i++)for(var k=0;k<=MAXK;k++){var c=seq.slice(i-k,i).join(" ");(CNT[c]=CNT[c]||{})[seq[i]]=(CNT[c][seq[i]]||0)+1}})}
+function dist(ctx,K,T){var used=0,c=null;for(var k=K;k>=0;k--){var key=ctx.slice(ctx.length-k).join(" ");if(k==0)key="";if(CNT[key]){c=CNT[key];used=k;break}}
+var o={},z=0;if(c){for(var t in c){if(t=="$")continue;o[t]=Math.pow(c[t],1/T);z+=o[t]}}
+var eps=Math.min(.6,.004+(T>1?.07*(T-1)*(T-1)+.02*(T-1):0));if(!z)eps=1;
+var out={};VOCAB.forEach(function(t){out[t]=eps/VOCAB.length});for(var t in o)out[t]=(out[t]||0)+(1-eps)*o[t]/z;return{p:out,used:used}}
+var rng=Math.random;
+function sample(p){var r=rng(),a=0,last=null;for(var t in p){a+=p[t];last=t;if(r<=a)return t}return last}
+function genPhrase(n,K,T,ctx){var out=[];ctx=ctx||[];for(var i=0;i<MAXK;i++)if(ctx.length<MAXK)ctx.unshift("^");while(out.length<n){var d=dist(ctx,K,T),t=sample(d.p);out.push(t);ctx.push(t)}return out}
+// ---------- generation ----------
+var UNIQ=[],MEL=[],stepCtx=null,stepCount=0;
+function opts(){return{K:+$("ord").value,T:+$("tmp").value,N:LEN[P.len]}}
+function finish(m){if($("endT").checked&&m.length){var l=m[m.length-1].split("_"),p=+l[0];m[m.length-1]=(Math.abs(p-12)<Math.abs(p)?12:0)+"_4"}return m}
+function genAll(){var o=opts();train();var m;
+if($("aaba").checked&&o.N>=16){var q=Math.round(o.N/4),A=genPhrase(q,o.K,o.T,[]),Bp=genPhrase(q,o.K,o.T,A.slice());m=A.concat(A,Bp,A);UNIQ=A.concat(Bp)}else{m=genPhrase(o.N,o.K,o.T,[]);UNIQ=m}
+MEL=finish(m);stepCtx=null;afterGen();$("ctx").textContent="一键作曲完成。想看 AI 怎么一步步选音，点“一个音一个音生成”。";$("cands").textContent=""}
+function stepOne(){var o=opts();train();if(!stepCtx){MEL=[];stepCtx=[];for(var i=0;i<MAXK;i++)stepCtx.push("^")}
+if(MEL.length>=o.N){stepCtx=null;MEL=finish(MEL);afterGen();return}
+var d=dist(stepCtx,o.K,o.T),t=sample(d.p);var top=Object.keys(d.p).sort(function(a,b){return d.p[b]-d.p[a]}).slice(0,6).filter(function(k){return d.p[k]>.004||k==t});if(top.indexOf(t)<0){top.pop();top.push(t)}
+var c=$("cands");c.textContent="";top.forEach(function(k){var e=document.createElement("div");e.className="cand"+(k==t?" pick":"")+(inScale(+k.split("_")[0])?"":" off");e.innerHTML='<span></span><span class="t"><span class="f"></span></span><span></span>';e.children[0].textContent=(k==t?"👉 ":"")+tname(k);e.children[2].textContent=(d.p[k]*100).toFixed(d.p[k]<.01?1:0)+"%";c.appendChild(e);requestAnimationFrame(function(){e.querySelector(".f").style.width=Math.max(2,d.p[k]*100)+"%"})});
+var look=stepCtx.slice(stepCtx.length-d.used).filter(function(x){return x!="^"});
+$("ctx").innerHTML="AI 回头看了 <b>"+d.used+"</b> 个音："+(look.length?look.map(tname).join(" "):"（开头）")+(d.used<o.K?"　<span style='color:var(--bad)'>（读过的歌里没有这样的接法，只能少看几个音）</span>":"");
+stepCtx.push(t);MEL.push(t);UNIQ=MEL;playSeq([t],false,true);afterGen(true)}
+// ---------- analysis ----------
+var MAJ=[0,2,4,5,7,9,11],PENT=[0,2,4,7,9];
+function inScale(p){var k=((p%12)+12)%12;return(P.style==1?PENT:MAJ).indexOf(k)>=0||(P.style==1&&MAJ.indexOf(k)>=0&&false)}
+function copyMarks(m){var mark=m.map(function(){return 0}),best={len:0,song:""};SONGS.forEach(function(s){if(!s.on)return;var t=s.s.map(function(x){return x[0]+"_"+x[1]});
+for(var i=0;i<m.length;i++)for(var j=0;j<t.length;j++){var L=0;while(i+L<m.length&&j+L<t.length&&m[i+L]==t[j+L])L++;if(L>=8)for(var q=0;q<L;q++)mark[i+q]=1;if(L>best.len)best={len:L,song:s.n}}});return{mark:mark,best:best}}
+function analyze(m){var ps=m.map(function(t){return+t.split("_")[0]}),n=m.length,R=[],sc=100,o=opts();
+var off=ps.filter(function(p){return!inScale(p)}).length/n;
+var cm=copyMarks(m),cu=copyMarks(UNIQ.length?UNIQ:m),cr=cu.mark.filter(Boolean).length/Math.max(1,(UNIQ.length?UNIQ:m).length);cm.best=cu.best;
+var tri=0,tn=0;for(var i=2;i<n;i++){tn++;if(!TRI[ps[i-2]+","+ps[i-1]+","+ps[i]])tri++}tri/=Math.max(1,tn);
+var um=UNIQ.length?UNIQ:m,up=um.map(function(t){return+t.split("_")[0]}),run=1,mr=1;for(var i=1;i<up.length;i++){run=up[i]==up[i-1]?run+1:1;mr=Math.max(mr,run)}
+var loop=0;for(var L=3;L<=6;L++)for(var i=0;i+3*L<=um.length;i++){var a=um.slice(i,i+L).join(),b=um.slice(i+L,i+2*L).join(),c=um.slice(i+2*L,i+3*L).join();if(a==b&&b==c)loop=Math.max(loop,L)}
+var leaps=0;for(var i=1;i<n;i++)if(Math.abs(ps[i]-ps[i-1])>7)leaps++;leaps/=Math.max(1,n-1);
+var endOk=((ps[n-1]%12)+12)%12==0;
+var cnPent=ps.filter(function(p){return PENT.indexOf(((p%12)+12)%12)>=0}).length/n,cnData=SONGS[4].on;
+function add(ok,t,why){R.push({ok:ok,t:t,why:why})}
+if(off>.12){sc-=Math.min(40,off*150);add(0,"跑调的音很多（"+Math.round(off*100)+"%）","温度太高（"+o.T+"），AI 连读过的歌里从来没出现的音也敢选。→ 把温度调低到 0.7–1.0。")}else if(off>0){sc-=6;add(1,"有 "+Math.round(off*n)+" 个音不太和谐","偶尔大胆一下也许是惊喜，也可能是噪音。")}else add(1,"所有的音都在调上","AI 选的都是读过的歌里常见的音。");
+if(leaps>.15){sc-=20;add(0,"跳来跳去，很难唱（大跳 "+Math.round(leaps*100)+"%）","温度高或者“回头看”太少，旋律没有方向。")}
+if(cr>.6){sc-=25;add(0,"几乎照抄了《"+cm.best.song+"》（"+Math.round(cr*100)+"% 一模一样）","训练数据太少，或者“回头看”太多（"+o.K+" 个音）：AI 只会背歌。这样的作品不算原创，还可能侵犯版权！→ 多给几首歌，或少看几个音。")}else if(cr>.25)add(1,"有一些片段和《"+cm.best.song+"》一样","借用一点常见的旋律很正常，但太多就是抄袭了。");else add(1,"没有照抄训练歌曲","AI 把学到的规律重新组合，写出了新的旋律。");
+if(mr>=6||loop){sc-=22;add(0,loop?"卡住了，一直重复同一小段":"同一个音连续重复 "+mr+" 次","温度太低（"+o.T+"）：每次都选概率最高的那个音，就像复读机。→ 把温度调高一点。")}
+if(tri>.2&&off<=.12){sc-=20;add(0,"旋律东一下西一下，没有方向（"+Math.round(tri*100)+"% 的走法在读过的歌里没出现过）","AI 只回头看 "+o.K+" 个音，不知道整句话要往哪里走。→ 让它多看 2–3 个音。")}
+if(!endOk){sc-=10;add(0,"结尾没有回到 do","听起来像没唱完。→ 勾选“结尾回到 do”。")}else add(1,"结尾回到了 do","听起来“结束了”。");
+if(!$("aaba").checked&&n>=24){sc-=10;add(0,"没有重复的主旋律","好听的歌常常有一段会重复（副歌）。迷你 AI 只看前面几个音，记不住整首歌的结构。→ 勾选“A A B A 结构”。")}
+if(P.style==1){if(cnPent<.9||!cnData){sc-=20;add(0,"不太像中国风（五声音阶的音只占 "+Math.round(cnPent*100)+"%）",cnData?"还混进了 fa、si 这些五声音阶以外的音。":"训练数据里没有中国风的歌！AI 没学过，就写不出来。→ 勾选《茉莉花》，最好只用它。")}else add(1,"有中国风的味道","几乎都是 do re mi sol la 五声音阶。")}
+if(CONF){sc-=25;add(0,"忽快忽慢、一会儿开心一会儿伤心","提示词互相矛盾，AI 不知道听哪一个，只好两样轮流来。→ 提示词要一致。")}
+var dataN=SONGS.filter(function(s){return s.on}).length;if(dataN<=1)add(0,"只读了 "+dataN+" 首歌","数据太少，AI 学不到多少规律。");
+sc=Math.max(5,Math.min(100,Math.round(sc)));return{sc:sc,R:R,mark:cm.mark,tri:tri,cr:cr}}
+function drawReport(a){var b=$("report");b.textContent="";var st=a.sc>=85?5:a.sc>=70?4:a.sc>=55?3:a.sc>=35?2:1;var h=document.createElement("div");h.innerHTML='<span class="score">'+"★".repeat(st)+'<span style="color:#4a5290">'+"★".repeat(5-st)+'</span></span> <b>'+a.sc+' 分</b>';b.appendChild(h);
+a.R.sort(function(x,y){return x.ok-y.ok}).forEach(function(r){var d=document.createElement("div");d.className="item";d.innerHTML='<span class="m">'+(r.ok?"✅":"⚠️")+'</span><span><b></b><br><span class="why"></span></span>';d.querySelector("b").textContent=r.t;d.querySelector(".why").textContent=r.why;b.appendChild(d)})}
+// ---------- roll ----------
+var LO=-7,HI=20,playX=-1,lastA=null;
+function units(m){return m.reduce(function(a,t){return a+ +t.split("_")[1]},0)}
+function drawRoll(){var cv=$("roll"),u=Math.max(32,units(MEL)),px=Math.max(14,Math.min(26,900/u)),Wd=60+u*px+20,Ht=420;cv.width=Wd;cv.height=Ht;cv.style.width=Wd+"px";var c=cv.getContext("2d"),rows=HI-LO,rh=(Ht-20)/rows;
+c.fillStyle="#11153a";c.fillRect(0,0,Wd,Ht);for(var p=LO;p<HI;p++){var y=Ht-20-(p-LO+1)*rh,k=((p%12)+12)%12;c.fillStyle=MAJ.indexOf(k)>=0?"#181d4a":"#13173d";c.fillRect(60,y,Wd-60,rh);if(JP[k]){c.fillStyle=k==0?"#ffd23f":"#8a90c8";c.font="12px sans-serif";c.textAlign="right";c.textBaseline="middle";c.fillText(pname(p),(k==5||k==0)?56:40,y+rh/2)}}
+for(var x=0;x<=u;x+=8){c.strokeStyle="#2c336e";c.beginPath();c.moveTo(60+x*px,0);c.lineTo(60+x*px,Ht-20);c.stroke()}
+var a=lastA,t0=0,mk=a?a.mark:[];
+if($("bass").checked)bassLine(MEL).forEach(function(b){var y=Ht-20-(b.p-LO+1)*rh;if(b.p>=LO){c.fillStyle="rgba(95,211,147,.45)";c.fillRect(60+b.t*px+1,y+1,b.d*px-2,rh-2)}});
+MEL.forEach(function(t,i){var q=t.split("_"),p=+q[0],d=+q[1],y=Ht-20-(p-LO+1)*rh;c.fillStyle=!inScale(p)?"#ff7d9a":mk[i]?"#c49bff":"#6f9bff";c.fillRect(60+t0*px+1,y+1,d*px-2,rh-2);t0+=d});
+if(playX>=0){c.fillStyle="#ffd23f";c.fillRect(60+playX*px,0,3,Ht-20)}
+c.fillStyle="#8a90c8";c.font="12px sans-serif";c.textAlign="left";c.fillText("时间 →（每一格 = 1 小节）",64,Ht-6)}
+function bassLine(m){var out=[],t=0,bar=[],BT=0;function flush(){if(!bar.length)return;var best=0,bs=-1;[[0,4,7],[5,9,0],[7,11,2],[9,0,4]].forEach(function(ch,ci){var s=0;bar.forEach(function(p){if(ch.indexOf(((p%12)+12)%12)>=0)s++});if(s>bs){bs=s;best=ci}});out.push({p:[0,5,7,9][best]-12,t:BT,d:8});bar=[]}
+m.forEach(function(x){var q=x.split("_"),d=+q[1];if(Math.floor(t/8)*8!=BT){flush();BT=Math.floor(t/8)*8}bar.push(+q[0]);t+=d});flush();return out}
+function afterGen(stepping){lastA=MEL.length?analyze(MEL):null;drawRoll();$("play").disabled=!MEL.length;$("outTok").innerHTML=MEL.length?"生成的词元：<b>"+MEL.map(tname).join(" ")+"</b>":"";if(!stepping&&lastA)drawReport(lastA);else if(stepping&&MEL.length>=opts().N)drawReport(lastA)}
+// ---------- audio ----------
+var AC=null,stopAt=0,timers=[];
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state=="suspended")AC.resume();return AC}
+function voice(t,f,dur,inst,vol){var a=AC,o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);vol=vol||.25;
+if(inst==0){o.type="triangle";g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+Math.max(.3,dur*1.3))}
+if(inst==1){o.type="sine";f*=2;g.gain.setValueAtTime(vol*.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.9)}
+if(inst==2){o.type="square";vol*=.35;g.gain.setValueAtTime(vol,t);g.gain.setValueAtTime(vol,t+dur*.85);g.gain.linearRampToValueAtTime(0,t+dur)}
+if(inst==3){o.type="sine";var l=a.createOscillator(),lg=a.createGain();l.frequency.value=5.5;lg.gain.value=f*.012;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+dur+.1);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.08);g.gain.setValueAtTime(vol,t+dur*.8);g.gain.linearRampToValueAtTime(0,t+dur)}
+o.frequency.setValueAtTime(f,t);o.start(t);o.stop(t+Math.max(dur,1)+.2)}
+function moodP(p,minor){if(!minor)return p;var k=((p%12)+12)%12;return k==4||k==9||k==11?p-1:p}
+function playSeq(m,plain,quick){if(!ac())return;stopAll();var t=AC.currentTime+.05,u=0,bars=[];
+m.forEach(function(x){var q=x.split("_"),p=+q[0],d=+q[1],bar=Math.floor(u/8),minor=CONF?bar%2==1:P.mood==1,bpm=CONF?(bar%2?60:170):BPM[P.speed],sec=d*30/bpm;if(plain){minor=false;bpm=104;sec=d*30/bpm}
+var pp=moodP(p,minor);voice(t,440*Math.pow(2,(pp+60-69)/12),sec,plain?0:P.inst);
+if(!plain&&!quick){(function(uu,tt){timers.push(setTimeout(function(){playX=uu;drawRoll()},(tt-AC.currentTime)*1000))})(u,t)}
+bars.push({u:u,t:t,minor:minor,sec:sec});t+=sec;u+=d});
+if(!plain&&!quick&&$("bass").checked){bassLine(m).forEach(function(b){var st=bars.filter(function(x){return x.u>=b.t})[0];if(!st)return;var bpm=CONF?(Math.floor(b.t/8)%2?60:170):BPM[P.speed];voice(st.t,440*Math.pow(2,(moodP(b.p,st.minor)+60-69)/12),8*30/bpm,0,.16)})}
+if(!plain&&!quick)timers.push(setTimeout(function(){playX=-1;drawRoll()},(t-AC.currentTime)*1000+200))}
+function stopAll(){timers.forEach(clearTimeout);timers=[];if(AC){try{AC.close()}catch(e){}AC=null;ac()}playX=-1}
+// ---------- challenges ----------
+function setSongs(a){SONGS.forEach(function(s,i){s.on=a.indexOf(i)>=0?1:0});drawSongs()}
+function setP(k,t,ab,en){$("ord").value=k;$("ordO").textContent=k;$("tmp").value=t;$("tmpO").textContent=t;$("aaba").checked=ab;$("endT").checked=en}
+var CH=[
+{t:"🎯 写一首好听的儿歌",d:"数据充足、设置合适",f:function(){setSongs([0,1,2,3]);setP(2,1.1,1,1);CONF=false;P.style=0;P.mood=0}},
+{t:"📋 抄袭机",d:"只读 1 首歌，回头看 4 个音",f:function(){setSongs([0]);setP(4,.5,0,1);CONF=false;P.style=0}},
+{t:"🌀 乱弹琴",d:"温度调到 2.8",f:function(){setSongs([0,1,2,3]);setP(2,2.8,0,0);CONF=false;P.style=0}},
+{t:"🔁 复读机",d:"温度 0.1，只看 1 个音",f:function(){setSongs([0,1,2,3]);setP(1,.1,0,0);CONF=false;P.style=0}},
+{t:"🀄 不会的风格",d:"要中国风，但没读过中国风的歌",f:function(){setSongs([0,1,2,3]);setP(2,.9,1,1);CONF=false;P.style=1}},
+{t:"🤯 矛盾的提示词",d:"又开心又伤心、又快又慢",f:function(){setSongs([0,1,2,3]);setP(2,.8,1,1);CONF=true;P.style=0}},
+{t:"🧭 没有方向",d:"只看 1 个音，没有结构",f:function(){setSongs([0,1,2,3]);setP(1,1.1,0,0);CONF=false;P.style=0;P.len=2}},
+{t:"🀄✅ 真正的中国风",d:"只读《茉莉花》，再作曲",f:function(){setSongs([4]);setP(2,1.3,1,1);CONF=false;P.style=1}}];
+function drawChal(){var b=$("chal");CH.forEach(function(c){var e=document.createElement("button");e.innerHTML="<span></span><small></small>";e.children[0].textContent=c.t;e.children[1].textContent=c.d;e.addEventListener("click",function(){c.f();drawPrompt();train();MEL=[];UNIQ=[];stepCtx=null;drawRoll();$("report").innerHTML='<p class="note" style="margin:0">先猜一猜：这样设置，写出来的音乐会怎样？想好了再点“一键作曲”。</p>';$("cands").textContent="";$("outTok").textContent="";$("gen").scrollIntoView({behavior:"smooth",block:"center"})});b.appendChild(e)})}
+$("gen").addEventListener("click",function(){genAll();playSeq(MEL)});
+$("step").addEventListener("click",stepOne);
+$("play").addEventListener("click",function(){playSeq(MEL)});
+$("stop").addEventListener("click",function(){stopAll();drawRoll()});
+$("clr").addEventListener("click",function(){stopAll();MEL=[];stepCtx=null;lastA=null;drawRoll();$("cands").textContent="";$("outTok").textContent=""});
+$("ord").addEventListener("input",function(){$("ordO").textContent=this.value});$("tmp").addEventListener("input",function(){$("tmpO").textContent=this.value});
+["aaba","endT","bass"].forEach(function(i){$(i).addEventListener("change",function(){if(MEL.length){lastA=analyze(MEL);drawRoll();drawReport(lastA)}})});
+drawSongs();drawPrompt();drawChal();train();drawRoll();
+</script>
+</body></html>
